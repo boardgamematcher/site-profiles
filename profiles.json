@@ -92,6 +92,26 @@
       "image_selector": "#bigpic",
       "name": "Philibert Product Page",
       "price_selector": "#our_price_display",
+      "product_overlay": {
+        "anchor_selector": "body",
+        "insert_position": "beforeend",
+        "title_fallbacks": [
+          "h1#product_name",
+          {
+            "selector": "script[type=\"application/ld+json\"]",
+            "type": "json_ld"
+          },
+          {
+            "attr": "content",
+            "flags": "i",
+            "selector": "meta[property=\"og:title\"]",
+            "strip_prefix_pattern": "^Acheter\\s+",
+            "strip_suffix_pattern": "\\s+-\\s+Jeu de société.*$",
+            "type": "meta"
+          },
+          "h1"
+        ]
+      },
       "sale_price_selector": "#old_price_display",
       "selector": "h1.product-title",
       "threshold": 0.9,
@@ -371,6 +391,11 @@
       "image_selector": "img.product",
       "name": "Ludiprix Product Page",
       "price_selector": ".grand-total",
+      "product_overlay": {
+        "anchor_selector": "body",
+        "bgg_link_selector": "a[href*='boardgamegeek.com/boardgame/']",
+        "insert_position": "beforeend"
+      },
       "selector": ".productname h1",
       "threshold": 0.9,
       "url_pattern": "ludiprix\\.fr/item/show/"
@@ -662,6 +687,21 @@
       "url_pattern": "coolshop\\.(dk|de|se|no|fi|nl|pl|is|co|com)/"
     },
     {
+      "domain": "parkage.com",
+      "filters": {
+        "deduplicate": true,
+        "trim": true
+      },
+      "name": "Parkage Product Page",
+      "product_overlay": {
+        "anchor_selector": "body",
+        "insert_position": "beforeend"
+      },
+      "selector": "h1",
+      "threshold": 0.9,
+      "url_pattern": "parkage\\.com/fr/\\d+-[^/?#]+/?(?:[?#]|$)"
+    },
+    {
       "card_selector": ".MuiPaper-root:has(:is(a[href^=\"/fr/0\"],a[href^=\"/fr/1\"],a[href^=\"/fr/2\"],a[href^=\"/fr/3\"],a[href^=\"/fr/4\"],a[href^=\"/fr/5\"],a[href^=\"/fr/6\"],a[href^=\"/fr/7\"],a[href^=\"/fr/8\"],a[href^=\"/fr/9\"]))",
       "catalog_badges": true,
       "domain": "parkage.com",
@@ -678,5 +718,5 @@
       "url_pattern": "parkage\\.com/fr/recherche"
     }
   ],
-  "version": "1.3.3"
+  "version": "1.4.0"
 }
