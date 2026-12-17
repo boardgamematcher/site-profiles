@@ -159,6 +159,70 @@
           "description": "Optional CSS selector for the main/featured product on a product-detail page. Candidates matched by this selector are marked is_primary=true and listed first. The regular 'selector' is then used for related/secondary items.",
           "type": "string"
         },
+        "product_overlay": {
+          "description": "Optional configuration for rendering an interactive BGM overlay card on retail product detail pages.",
+          "properties": {
+            "anchor_selector": {
+              "description": "Optional CSS selector for the DOM element relative to which the overlay is inserted (defaults to 'body').",
+              "type": "string"
+            },
+            "bgg_link_selector": {
+              "description": "Optional CSS selector targeting a BoardGameGeek link on the product page for unambiguous catalog matching by BGG ID.",
+              "type": "string"
+            },
+            "insert_position": {
+              "default": "beforeend",
+              "description": "insertAdjacentElement position relative to anchor_selector.",
+              "enum": [
+                "beforebegin",
+                "afterbegin",
+                "beforeend",
+                "afterend"
+              ],
+              "type": "string"
+            },
+            "title_fallbacks": {
+              "description": "Ordered fallback strategies tried when the profile's primary selector yields no title. Each item can be a CSS selector string or an extractor descriptor object.",
+              "items": {
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "properties": {
+                      "attr": {
+                        "type": "string"
+                      },
+                      "flags": {
+                        "type": "string"
+                      },
+                      "selector": {
+                        "type": "string"
+                      },
+                      "strip_prefix_pattern": {
+                        "type": "string"
+                      },
+                      "strip_suffix_pattern": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "enum": [
+                          "selector",
+                          "json_ld",
+                          "meta"
+                        ],
+                        "type": "string"
+                      }
+                    },
+                    "type": "object"
+                  }
+                ]
+              },
+              "type": "array"
+            }
+          },
+          "type": "object"
+        },
         "selector": {
           "description": "CSS selector targeting game/product name elements on the page. Required for DOM-based scraping; not required when 'data_source' is set.",
           "type": "string"
