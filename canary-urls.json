@@ -1,0 +1,107 @@
+{
+  "description": "Live catalog URLs used by scripts/check-live-shops.mjs to detect DOM selector breakages across curated FR, DE, US, UK, and CA board game shops.",
+  "shops": [
+    {
+      "name": "Philibert Search / Category",
+      "region": "FR",
+      "url": "https://www.philibertnet.com/fr/10808-jeux-de-societe",
+      "minItems": 5
+    },
+    {
+      "name": "Parkage Search",
+      "region": "FR",
+      "url": "https://www.parkage.com/fr/recherche?q=wingspan",
+      "minItems": 5
+    },
+    {
+      "name": "Ludiprix Search",
+      "region": "FR",
+      "url": "https://ludiprix.fr/item/search/?tags=2",
+      "minItems": 5
+    },
+    {
+      "name": "Esprit Jeu",
+      "region": "FR",
+      "url": "https://www.espritjeu.com/jeux-de-societe",
+      "minItems": 5
+    },
+    {
+      "name": "Le Passe-Temps",
+      "region": "FR",
+      "url": "https://www.le-passe-temps.com/12-jeux-de-societe",
+      "minItems": 5
+    },
+    {
+      "name": "Ludisphere",
+      "region": "FR",
+      "url": "https://ludisphere.fr/collections/jeux-de-societe-famille",
+      "minItems": 5
+    },
+    {
+      "name": "Zatu Games",
+      "region": "UK",
+      "url": "https://www.board-game.co.uk/category/board-games/",
+      "minItems": 5
+    },
+    {
+      "name": "BoardGameBliss",
+      "region": "CA",
+      "url": "https://www.boardgamebliss.com/collections/all",
+      "minItems": 5
+    },
+    {
+      "name": "Fantasywelt",
+      "region": "DE",
+      "url": "https://www.fantasywelt.de/Brettspiele",
+      "minItems": 5
+    },
+    {
+      "name": "Spiele-Offensive",
+      "region": "DE",
+      "url": "https://www.spiele-offensive.de/index.php?cmd=neuheiten",
+      "minItems": 5
+    },
+    {
+      "name": "Milan Spiele",
+      "region": "DE",
+      "url": "https://www.milan-spiele.de/index.php?cPath=1",
+      "minItems": 5
+    },
+    {
+      "name": "brettspielversand.de",
+      "region": "DE",
+      "url": "https://www.brettspielversand.de/Brettspiele",
+      "minItems": 5
+    },
+    {
+      "name": "Kutami",
+      "region": "DE",
+      "url": "https://www.kutami.de/brettspiele",
+      "minItems": 5
+    },
+    {
+      "name": "Spieletaxi",
+      "region": "DE",
+      "url": "https://spieletaxi.de/Gesellschaftsspiele",
+      "minItems": 5
+    },
+    {
+      "name": "Miniature Market",
+      "region": "US",
+      "url": "https://www.miniaturemarket.com/board-games.html",
+      "minItems": 5
+    },
+    {
+      "name": "GameNerdz",
+      "region": "US",
+      "url": "https://www.gamenerdz.com/board-games",
+      "minItems": 5
+    },
+    {
+      "name": "CoolStuffInc",
+      "region": "US",
+      "url": "https://www.coolstuffinc.com/main_boardGame.php",
+      "minItems": 5
+    }
+  ]
+}

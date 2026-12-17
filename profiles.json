@@ -427,7 +427,8 @@
       "url_pattern": "coolstuffinc\\.com"
     },
     {
-      "card_selector": ".product-search-row",
+      "card_selector": ".card.product-box",
+      "catalog_badges": true,
       "domain": "miniaturemarket.com",
       "filters": {
         "deduplicate": true,
@@ -435,10 +436,10 @@
         "include": null,
         "trim": true
       },
-      "image_selector": "img",
+      "image_selector": ".product-image-wrapper img",
       "name": "Miniature Market",
-      "price_selector": ".price",
-      "selector": "a.productLink",
+      "price_selector": ".product-price",
+      "selector": "a.product-name",
       "threshold": 0.8,
       "url_pattern": "miniaturemarket\\.com"
     },
@@ -479,6 +480,7 @@
     },
     {
       "card_selector": ".store-pass-product",
+      "catalog_badges": true,
       "domain": "gamenerdz.com",
       "filters": {
         "deduplicate": true,
@@ -559,6 +561,7 @@
     },
     {
       "card_selector": "li.ala",
+      "catalog_badges": true,
       "domain": "spiele-offensive.de",
       "filters": {
         "deduplicate": true,
@@ -593,7 +596,8 @@
       "url_pattern": "thalia\\.de"
     },
     {
-      "card_selector": ".card, .product-card",
+      "card_selector": ".p-c",
+      "catalog_badges": true,
       "domain": "kutami.de",
       "filters": {
         "deduplicate": true,
@@ -601,15 +605,16 @@
         "include": null,
         "trim": true
       },
-      "image_selector": "img",
+      "image_selector": ".img-ct img",
       "name": "Kutami",
-      "price_selector": ".price-item--regular, .price",
-      "selector": ".card__heading a, .product-card__title",
+      "price_selector": ".price",
+      "selector": "a.title",
       "threshold": 0.8,
       "url_pattern": "kutami\\.de"
     },
     {
-      "card_selector": ".product-miniature",
+      "card_selector": ".productbox-inner",
+      "catalog_badges": true,
       "domain": "spieletaxi.de",
       "filters": {
         "deduplicate": true,
@@ -617,10 +622,10 @@
         "include": null,
         "trim": true
       },
-      "image_selector": "img",
+      "image_selector": ".productbox-image img",
       "name": "Spieletaxi",
       "price_selector": ".price",
-      "selector": ".product-title, h3 a",
+      "selector": ".productbox-title a",
       "threshold": 0.8,
       "url_pattern": "spieletaxi\\.de"
     },
@@ -673,5 +678,5 @@
       "url_pattern": "parkage\\.com/fr/recherche"
     }
   ],
-  "version": "1.3.2"
+  "version": "1.3.3"
 }
