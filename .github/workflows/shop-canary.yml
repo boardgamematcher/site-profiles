@@ -113,10 +113,11 @@ jobs:
             }
 
       - name: Notify Discord webhook on DOM breakage
-        if: always() && steps.canary.outcome == 'failure' && secrets.DISCORD_WEBHOOK_URL != ''
+        if: always() && steps.canary.outcome == 'failure'
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
         run: |
+          [ -n "$DISCORD_WEBHOOK_URL" ] || exit 0
           BROKEN_LINES=$(grep '❌ BROKEN' canary-report.md | head -n 10 || true)
           PAYLOAD=$(node -e '
             const lines = process.argv[1];
