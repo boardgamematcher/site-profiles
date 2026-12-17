@@ -5,11 +5,13 @@ on:
     paths:
       - profiles.json
       - schema.json
+      - .github/workflows/**
   push:
     branches: [main]
     paths:
       - profiles.json
       - schema.json
+      - .github/workflows/**
 
 jobs:
   validate:
