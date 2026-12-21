@@ -81,7 +81,7 @@
       "url_pattern": "philibertnet\\.com/(?:fr|en|de|es|it)/?$"
     },
     {
-      "card_selector": "#center_column",
+      "card_selector": "body#product, #center_column",
       "domain": "philibertnet.com",
       "filters": {
         "deduplicate": true,
@@ -89,9 +89,9 @@
         "include": null,
         "trim": true
       },
-      "image_selector": "#bigpic",
+      "image_selector": "#cover img, #bigpic",
       "name": "Philibert Product Page",
-      "price_selector": "#our_price_display",
+      "price_selector": ".product-prices .price, #our_price_display",
       "product_overlay": {
         "anchor_selector": "body",
         "insert_position": "beforeend",
@@ -113,7 +113,7 @@
         ]
       },
       "sale_price_selector": "#old_price_display",
-      "selector": "h1.product-title",
+      "selector": "h1.product-title, h1#product_name",
       "threshold": 0.9,
       "url_pattern": "philibertnet\\.com/(?:fr|en|de|es|it)/[^/]+/\\d+-"
     },
