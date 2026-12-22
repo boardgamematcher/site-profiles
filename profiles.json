@@ -136,6 +136,30 @@
       "url_pattern": "philibertnet\\.com/"
     },
     {
+      "domain": "amazon.com",
+      "filters": {
+        "deduplicate": true,
+        "exclude": [],
+        "include": null,
+        "trim": true
+      },
+      "name": "Amazon Product Page",
+      "product_overlay": {
+        "anchor_selector": "body",
+        "insert_position": "beforeend",
+        "title_fallbacks": [
+          {
+            "attr": "content",
+            "selector": "meta[property=\"og:title\"]",
+            "type": "meta"
+          }
+        ]
+      },
+      "selector": "#productTitle",
+      "threshold": 0.9,
+      "url_pattern": "amazon\\.(?:com|fr|de|co\\.uk|es|it|nl|se|pl|ca|com\\.au|co\\.jp|be|at|com\\.mx|com\\.br|in|sg)/(?:[^?#]*/)?(?:dp|gp/product)/[A-Z0-9]{10}(?:[/?#]|$)"
+    },
+    {
       "card_selector": "div[data-component-type=\"s-search-result\"]",
       "domain": "amazon.com",
       "filters": {
@@ -310,6 +334,7 @@
     },
     {
       "card_selector": ".product-miniature",
+      "catalog_badges": true,
       "domain": "ludum.fr",
       "filters": {
         "deduplicate": true,
@@ -699,7 +724,7 @@
       },
       "selector": "h1.product__title, h1",
       "threshold": 0.9,
-      "url_pattern": "(?:zatu\\.com/products/|board-game\\.co\\.uk/product/)[^/?#]+"
+      "url_pattern": "(?:zatu\\.com/(?:[a-z]{2}(?:-[a-z]{2})?/)?products/|board-game\\.co\\.uk/product/)[^/?#]+"
     },
     {
       "card_selector": ".product-card",
@@ -717,7 +742,7 @@
       "sale_price_selector": ".f-price-item--regular",
       "selector": ".product-card__title a",
       "threshold": 0.8,
-      "url_pattern": "board-game\\.co\\.uk"
+      "url_pattern": "(?:zatu\\.com|board-game\\.co\\.uk)"
     },
     {
       "card_selector": ".store-pass-product",
@@ -944,7 +969,275 @@
       "selector": ":is(a[href^=\"/fr/0\"],a[href^=\"/fr/1\"],a[href^=\"/fr/2\"],a[href^=\"/fr/3\"],a[href^=\"/fr/4\"],a[href^=\"/fr/5\"],a[href^=\"/fr/6\"],a[href^=\"/fr/7\"],a[href^=\"/fr/8\"],a[href^=\"/fr/9\"]) > span.MuiTypography-body1",
       "threshold": 0.8,
       "url_pattern": "parkage\\.com/fr/recherche"
+    },
+    {
+      "domain": "rebel.pl",
+      "filters": {
+        "deduplicate": true,
+        "exclude": [],
+        "include": null,
+        "trim": true
+      },
+      "name": "Rebel.pl Product Page",
+      "product_overlay": {
+        "anchor_selector": "body",
+        "insert_position": "beforeend",
+        "title_fallbacks": [
+          {
+            "selector": "script[type=\"application/ld+json\"]",
+            "type": "json_ld"
+          },
+          {
+            "attr": "content",
+            "selector": "meta[property=\"og:title\"]",
+            "type": "meta"
+          },
+          "h1"
+        ]
+      },
+      "selector": "h1.product__title, h1",
+      "threshold": 0.9,
+      "url_pattern": "rebel\\.pl/(?!akcesoria/)[^?#]+-\\d+\\.html(?:[?#]|$)"
+    },
+    {
+      "card_selector": ".product",
+      "catalog_badges": true,
+      "domain": "rebel.pl",
+      "filters": {
+        "deduplicate": true,
+        "exclude": [
+          "(?:[Kk]oszulki|[Kk]oszulek) (?:na karty|ochronne)",
+          "[Ww]yprask[ai]",
+          "[Ii]nsert (?:do |dla |kompatybiln)",
+          "[Ss]egregator(?:y)? na karty",
+          "[Pp]ude[lł]k[oa] na karty",
+          "[Mm]ata do gry",
+          "[Zz]estaw ko[sś]ci|[Kk]o[sś]ci do gry",
+          "\\b[Bb]ooster\\b|\\b[Dd]eck [Bb]ox\\b|\\b[Ss]leeves?\\b"
+        ],
+        "include": null,
+        "trim": true
+      },
+      "image_selector": "img.product__image",
+      "name": "Rebel.pl",
+      "price_selector": ".price.product__price",
+      "selector": "h3.product__title.d-lg-block a, h3.product__title a",
+      "threshold": 0.8,
+      "url_pattern": "rebel\\.pl/(?!akcesoria/|koszulki|kolekcjonerskie)"
+    },
+    {
+      "bgg_id_selector": "a[href*='boardgamegeek.com/boardgame/']",
+      "card_selector": "#box_danegry",
+      "domain": "planszomania.pl",
+      "filters": {
+        "deduplicate": true,
+        "exclude": [],
+        "include": null,
+        "trim": true
+      },
+      "image_selector": ".box_okladka img",
+      "name": "Planszomania Product Page",
+      "price_selector": "#price_tag strong",
+      "product_overlay": {
+        "anchor_selector": "body",
+        "bgg_link_selector": "a[href*='boardgamegeek.com/boardgame/']",
+        "insert_position": "beforeend",
+        "title_fallbacks": [
+          {
+            "attr": "content",
+            "selector": "meta[property=\"og:title\"]",
+            "type": "meta"
+          },
+          "h1"
+        ]
+      },
+      "selector": ".box_item_name h1, h1",
+      "threshold": 0.9,
+      "url_pattern": "planszomania\\.pl/(?!akcesoria/|karciane-kolekcjonerskie/|puzzle/|ksiazki-i-czasopisma/)[^/]+/\\d+/[^/?#]+\\.html(?:[?#]|$)"
+    },
+    {
+      "card_selector": "tr:has(td.td_itemlist_gamebox)",
+      "catalog_badges": true,
+      "domain": "planszomania.pl",
+      "filters": {
+        "deduplicate": true,
+        "exclude": [
+          "(?:[Kk]oszulki|[Kk]oszulek) (?:na karty|ochronne)",
+          "[Ww]yprask[ai]",
+          "[Ii]nsert (?:do |dla |kompatybiln)",
+          "[Ss]egregator(?:y)? na karty",
+          "[Pp]ude[lł]k[oa] na karty",
+          "[Mm]ata do gry",
+          "[Zz]estaw ko[sś]ci|[Kk]o[sś]ci do gry",
+          "\\b[Bb]ooster\\b|\\b[Dd]eck [Bb]ox\\b|\\b[Ss]leeves?\\b"
+        ],
+        "include": null,
+        "trim": true
+      },
+      "image_selector": "td.td_itemlist_gamebox img",
+      "name": "Planszomania",
+      "price_selector": "td.td_itemlist_cena_even, td.td_itemlist_cena_odd",
+      "sale_price_selector": ".stara_cena",
+      "selector": "h2 a",
+      "threshold": 0.8,
+      "url_pattern": "planszomania\\.pl/(?!akcesoria/|karciane-kolekcjonerskie/|puzzle/|ksiazki-i-czasopisma/|cart/)"
+    },
+    {
+      "domain": "dungeondice.it",
+      "filters": {
+        "deduplicate": true,
+        "exclude": [],
+        "include": null,
+        "trim": true
+      },
+      "name": "DungeonDice Product Page",
+      "product_overlay": {
+        "anchor_selector": "body",
+        "insert_position": "beforeend",
+        "title_fallbacks": [
+          {
+            "selector": "script[type=\"application/ld+json\"]",
+            "type": "json_ld"
+          },
+          {
+            "attr": "content",
+            "selector": "meta[property=\"og:title\"]",
+            "type": "meta"
+          },
+          "h1"
+        ]
+      },
+      "selector": "h1",
+      "threshold": 0.9,
+      "url_pattern": "dungeondice\\.it/(?:it/)?(?:[^/]+/)?\\d+-[^/?#]+\\.html(?:[?#]|$)"
+    },
+    {
+      "card_selector": "article.js-product-miniature",
+      "catalog_badges": true,
+      "domain": "dungeondice.it",
+      "filters": {
+        "deduplicate": true,
+        "exclude": [
+          "[Bb]ustine (?:protettive|(?:per )?carte)",
+          "[Ii]nserto (?:per |compatibile)",
+          "[Tt]appetino (?:da gioco|neoprene)",
+          "[Pp]ortamazzo|[Pp]ortadadi",
+          "[Rr]accoglitore (?:per )?carte",
+          "[Ss]et di dadi|[Tt]orre lanciadadi|[Vv]assoio lanciadadi",
+          "[Ss]egnalini (?:in legno|acrilici)",
+          "\\b[Bb]ooster\\b|\\b[Ss]leeves?\\b|\\b[Dd]eck [Bb]ox\\b"
+        ],
+        "include": null,
+        "trim": true
+      },
+      "image_selector": "img",
+      "name": "DungeonDice",
+      "price_selector": ".e-list-product-price span[itemprop=\"price\"], .e-list-product-price",
+      "sale_price_selector": ".e-list-product-price .regular-price",
+      "selector": "h3.e-list-product-title",
+      "threshold": 0.8,
+      "url_pattern": "dungeondice\\.it/(?!.*(?:bustine|accessori|dadi|tappetin))"
+    },
+    {
+      "domain": "play-in.com",
+      "filters": {
+        "deduplicate": true,
+        "exclude": [],
+        "include": null,
+        "trim": true
+      },
+      "name": "Playin Product Page",
+      "product_overlay": {
+        "anchor_selector": "body",
+        "insert_position": "beforeend",
+        "title_fallbacks": [
+          {
+            "selector": "script[type=\"application/ld+json\"]",
+            "type": "json_ld"
+          },
+          {
+            "attr": "content",
+            "selector": "meta[property=\"og:title\"]",
+            "type": "meta"
+          },
+          "h1"
+        ]
+      },
+      "selector": "h1",
+      "threshold": 0.9,
+      "url_pattern": "play-in\\.com/(?:fr|en)/(?:produit|product)/\\d+/[^/?#]+"
+    },
+    {
+      "card_selector": "li:has(a[href*=\"/produit/\"]):has(img), li:has(a[href*=\"/product/\"]):has(img)",
+      "catalog_badges": true,
+      "domain": "play-in.com",
+      "filters": {
+        "deduplicate": true,
+        "exclude": [
+          "\\b[Bb]ooster\\b|\\b[Dd]isplay\\b|\\b[Pp]ok[eé]box\\b|\\b[Tt]ripack\\b|\\bETB\\b|\\b[Cc]offret [Dd]resseur\\b",
+          "\\b[Dd]eck de [Dd][eé]marrage\\b|\\b[Dd]eck de [Ss]tructure\\b|\\b[Ss]tarter [Dd]eck\\b|\\b[Ss]tructure [Dd]eck\\b",
+          "\\b[Pp]rot[eè]ge[- ][Cc]artes?\\b|\\b[Ss]leeves?\\b|\\b[Pp]ortfolio\\b|\\b[Cc]lasseur\\b|\\b[Tt]apis de [Jj]eu\\b|\\b[Dd]eck [Bb]ox\\b|\\b[Bb]o[iî]te de [Rr]angement\\b"
+        ],
+        "include": null,
+        "trim": true
+      },
+      "image_selector": "img",
+      "name": "Playin Board Games",
+      "selector": "a[href*=\"/produit/\"], a[href*=\"/product/\"]",
+      "threshold": 0.8,
+      "url_pattern": "play-in\\.com/(?:fr|en)/(?:gamme/5/jeux-de-societe|categorie/(?:6|7|8|325|332)/|caracteristique/|offre/5[0-3]/)"
+    },
+    {
+      "domain": "chaoscards.co.uk",
+      "filters": {
+        "deduplicate": true,
+        "exclude": [],
+        "include": null,
+        "trim": true
+      },
+      "name": "Chaos Cards Product Page",
+      "product_overlay": {
+        "anchor_selector": "body",
+        "insert_position": "beforeend",
+        "title_fallbacks": [
+          {
+            "selector": "script[type=\"application/ld+json\"]",
+            "type": "json_ld"
+          },
+          {
+            "attr": "content",
+            "selector": "meta[property=\"og:title\"]",
+            "type": "meta"
+          },
+          "h1"
+        ]
+      },
+      "selector": "h1",
+      "threshold": 0.9,
+      "url_pattern": "chaoscards\\.co\\.uk/prod/(?!(?:[^/]*?(?:accessories|sleeve|single-card|booster|pokemon|magic-the-gathering|yu-gi-oh|one-piece|lorcana|digimon|gundam|star-wars-unlimited|binder|deck-box|playmat|jigsaw)))[^/]+/[^/?#]+"
+    },
+    {
+      "card_selector": ".prod-el",
+      "catalog_badges": true,
+      "domain": "chaoscards.co.uk",
+      "filters": {
+        "deduplicate": true,
+        "exclude": [
+          "\\b[Bb]ooster(?: [Bb]ox| [Pp]ack)?\\b|\\b[Ee]lite [Tt]rainer [Bb]ox\\b|\\bETB\\b|\\b[Ss]ingle [Cc]ards?\\b",
+          "\\b[Ss]leeves?\\b|\\b[Dd]eck [Bb]ox\\b|\\b[Bb]inder\\b|\\b[Pp]ortfolio\\b|\\b[Pp]lay[- ]?[Mm]at\\b|\\b[Gg]ift [Tt]in\\b|\\b[Bb]lister\\b",
+          "\\b[Ss]tarter [Dd]eck\\b|\\b[Ss]tructure [Dd]eck\\b|\\b[Oo]rganiz(?:er|ator)\\b|\\b[Jj]igsaw [Pp]uzzle\\b"
+        ],
+        "include": null,
+        "trim": true
+      },
+      "image_selector": "img.prod-el__image",
+      "name": "Chaos Cards Board Games",
+      "price_selector": ".prod-el__pricing-price",
+      "sale_price_selector": ".prod-el__pricing-small",
+      "selector": "h6.prod-el__title",
+      "threshold": 0.8,
+      "url_pattern": "chaoscards\\.co\\.uk/shop/board-games/(?!accessories-board-games|board-games-organizers|jigsaw-puzzle|promotional-items-board-games)[^/?#]+"
     }
   ],
-  "version": "1.4.0"
+  "version": "1.5.0"
 }

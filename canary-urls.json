@@ -1,5 +1,5 @@
 {
-  "description": "Live catalog URLs used by scripts/check-live-shops.mjs to detect DOM selector breakages across curated FR, DE, US, UK, and CA board game shops.",
+  "description": "Live catalog and product-page URLs used by scripts/check-live-shops.mjs to detect DOM selector breakages across curated FR, DE, PL, IT, US, UK, and CA board game shops.",
   "shops": [
     {
       "name": "Philibert Search / Category",
@@ -38,10 +38,112 @@
       "minItems": 5
     },
     {
+      "name": "Ludum",
+      "region": "FR",
+      "url": "https://www.ludum.fr/12-jeux-de-societe",
+      "minItems": 5
+    },
+    {
+      "name": "Playin Board Games",
+      "region": "FR",
+      "url": "https://www.play-in.com/fr/gamme/5/jeux-de-societe/catalogue",
+      "minItems": 5
+    },
+    {
+      "name": "Playin Promotions",
+      "region": "FR",
+      "url": "https://www.play-in.com/fr/offre/53/promotions",
+      "minItems": 5
+    },
+    {
       "name": "Zatu Games",
       "region": "UK",
       "url": "https://www.board-game.co.uk/category/board-games/",
       "minItems": 5
+    },
+    {
+      "name": "Zatu Games Product Page",
+      "region": "UK",
+      "url": "https://zatu.com/en-fr/products/pandemic-2013",
+      "minItems": 1
+    },
+    {
+      "name": "Chaos Cards Board Games",
+      "region": "UK",
+      "url": "https://www.chaoscards.co.uk/shop/board-games/all-board-games",
+      "minItems": 5
+    },
+    {
+      "name": "Rebel.pl",
+      "region": "PL",
+      "url": "https://www.rebel.pl/gry-planszowe/",
+      "minItems": 5
+    },
+    {
+      "name": "Rebel.pl Product Page",
+      "region": "PL",
+      "url": "https://www.rebel.pl/gry-planszowe/talisman-magia-i-miecz-5.-edycja-2023549.html",
+      "minItems": 1
+    },
+    {
+      "name": "Planszomania",
+      "region": "PL",
+      "url": "https://www.planszomania.pl/strategiczne/",
+      "minItems": 5
+    },
+    {
+      "name": "Planszomania Product Page",
+      "region": "PL",
+      "url": "https://www.planszomania.pl/strategiczne/32131/Moonrollers.html",
+      "minItems": 1
+    },
+    {
+      "name": "DungeonDice",
+      "region": "IT",
+      "url": "https://www.dungeondice.it/253-giochi-da-tavolo",
+      "minItems": 5
+    },
+    {
+      "name": "DungeonDice Offers",
+      "region": "IT",
+      "url": "https://www.dungeondice.it/366-offerte-a-tempo?disponibilita=disponibile-subito",
+      "minItems": 5
+    },
+    {
+      "name": "Amazon.de Product Page",
+      "region": "DE",
+      "url": "https://www.amazon.de/dp/B099K434C4",
+      "minItems": 1
+    },
+    {
+      "name": "Amazon.com Product Page",
+      "region": "US",
+      "url": "https://www.amazon.com/dp/B077MZ2MPW",
+      "minItems": 1
+    },
+    {
+      "name": "Amazon.pl Product Page",
+      "region": "PL",
+      "url": "https://www.amazon.pl/dp/B07BYWG7S1",
+      "minItems": 1
+    },
+    {
+      "name": "Amazon.it Product Page",
+      "region": "IT",
+      "url": "https://www.amazon.it/dp/B0CR1Q4TCJ",
+      "minItems": 1
+    },
+    {
+      "name": "Amazon.fr Product Page",
+      "region": "FR",
+      "url": "https://www.amazon.fr/dp/B07FCLL8JB",
+      "minItems": 1
+    },
+    {
+      "name": "Amazon.co.uk Product Page",
+      "region": "UK",
+      "url": "https://www.amazon.co.uk/dp/B077MZ2MPW",
+      "minItems": 1
     },
     {
       "name": "BoardGameBliss",
