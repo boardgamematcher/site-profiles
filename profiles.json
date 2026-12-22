@@ -89,7 +89,7 @@
         "include": null,
         "trim": true
       },
-      "image_selector": "#cover img, #bigpic",
+      "image_selector": "#cover .product-image__item img, #cover > img, #bigpic",
       "name": "Philibert Product Page",
       "price_selector": ".product-prices .price, #our_price_display",
       "product_overlay": {
@@ -105,15 +105,15 @@
             "attr": "content",
             "flags": "i",
             "selector": "meta[property=\"og:title\"]",
-            "strip_prefix_pattern": "^Acheter\\s+",
-            "strip_suffix_pattern": "\\s+-\\s+Jeu de société.*$",
+            "strip_prefix_pattern": "^(?:Acheter|Buy)\\s+",
+            "strip_suffix_pattern": "\\s+-\\s+(?:(?:(?!\\s+-\\s+).)+\\s+-\\s+)?(?:Jeux? de soci[eé]t[eé]|Board games).*$",
             "type": "meta"
           },
           "h1"
         ]
       },
-      "sale_price_selector": "#old_price_display",
-      "selector": "h1.product-title, h1#product_name",
+      "sale_price_selector": ".product-prices .price-old, #old_price_display",
+      "selector": "h1.product-title, h1#product-title, h1#product_name",
       "threshold": 0.9,
       "url_pattern": "philibertnet\\.com/(?:fr|en|de|es|it)/[^/]+/\\d+-"
     },
