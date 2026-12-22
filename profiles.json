@@ -538,7 +538,7 @@
       "url_pattern": "brettspielversand\\.de"
     },
     {
-      "card_selector": "li.first, li",
+      "card_selector": "div.product",
       "domain": "milan-spiele.de",
       "filters": {
         "deduplicate": true,
@@ -549,7 +549,7 @@
       "image_selector": "img",
       "name": "Milan Spiele",
       "price_selector": ".price",
-      "selector": "a p",
+      "selector": ".title a",
       "threshold": 0.8,
       "url_pattern": "milan-spiele\\.de"
     },

@@ -71,10 +71,22 @@ async function checkShop(context, entry, profiles) {
   }
 
   const page = await context.newPage();
+  const blockedApiResponses = [];
+  page.on('response', (res) => {
+    const status = res.status();
+    const type = res.request().resourceType();
+    if ((type === 'xhr' || type === 'fetch') && (status === 403 || status === 429 || status === 503)) {
+      blockedApiResponses.push(`${status} ${res.url().slice(0, 80)}`);
+    }
+  });
   try {
     const resp = await page.goto(entry.url, { waitUntil: 'domcontentloaded', timeout: 25000 });
     const httpStatus = resp?.status() ?? null;
-    await page.waitForTimeout(2000);
+    const waitSelector = profile.card_selector || profile.selector;
+    if (waitSelector) {
+      await page.waitForSelector(waitSelector, { timeout: 8000 }).catch(() => {});
+    }
+    await page.waitForTimeout(1000);
 
     const title = await page.title().catch(() => '');
     const bodyText = await page.evaluate(() => (document.body?.innerText || '').slice(0, 1000));
@@ -152,11 +164,16 @@ async function checkShop(context, entry, profiles) {
     }, profile);
 
     const minItems = entry.minItems ?? 5;
-    const status = metrics.validItems >= minItems ? 'OK' : 'BROKEN';
+    let status = metrics.validItems >= minItems ? 'OK' : 'BROKEN';
+    if (status === 'BROKEN' && metrics.validItems === 0 && blockedApiResponses.length > 0) {
+      status = 'BLOCKED';
+    }
     const detail =
       status === 'OK'
         ? `samples: ${metrics.samples.map((s) => `"${s.slice(0, 35)}"`).join(', ')}`
-        : `cards=${metrics.cards} (card_selector="${profile.card_selector || ''}"), titles=${metrics.titleMatches} (selector="${profile.selector || ''}"), valid=${metrics.validItems} < ${minItems}`;
+        : status === 'BLOCKED'
+          ? `Bot/WAF blocked catalog API (${blockedApiResponses[0]})`
+          : `cards=${metrics.cards} (card_selector="${profile.card_selector || ''}"), titles=${metrics.titleMatches} (selector="${profile.selector || ''}"), valid=${metrics.validItems} < ${minItems}`;
 
     return {
       ...entry,
