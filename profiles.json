@@ -244,6 +244,30 @@
       "url_pattern": "fnac\\.com"
     },
     {
+      "domain": "espritjeu.com",
+      "filters": {
+        "deduplicate": true,
+        "exclude": [],
+        "include": null,
+        "trim": true
+      },
+      "name": "Esprit Jeu Product Page",
+      "product_overlay": {
+        "anchor_selector": "body",
+        "insert_position": "beforeend",
+        "title_fallbacks": [
+          {
+            "selector": "script[type=\"application/ld+json\"]",
+            "type": "json_ld"
+          },
+          "h1"
+        ]
+      },
+      "selector": "h1.fa_designation, h1",
+      "threshold": 0.9,
+      "url_pattern": "espritjeu\\.com/[^/?#]+\\.html(?:[?#]|$)"
+    },
+    {
       "card_selector": ".product_box",
       "catalog_badges": true,
       "domain": "espritjeu.com",
@@ -261,6 +285,30 @@
       "url_pattern": "espritjeu\\.com"
     },
     {
+      "domain": "ludum.fr",
+      "filters": {
+        "deduplicate": true,
+        "exclude": [],
+        "include": null,
+        "trim": true
+      },
+      "name": "Ludum Product Page",
+      "product_overlay": {
+        "anchor_selector": "body",
+        "insert_position": "beforeend",
+        "title_fallbacks": [
+          {
+            "selector": "script[type=\"application/ld+json\"]",
+            "type": "json_ld"
+          },
+          "h1"
+        ]
+      },
+      "selector": "h1",
+      "threshold": 0.9,
+      "url_pattern": "ludum\\.fr/[^/]+/\\d+-[^/?#]+\\.html"
+    },
+    {
       "card_selector": ".product-miniature",
       "domain": "ludum.fr",
       "filters": {
@@ -275,6 +323,30 @@
       "selector": "h2",
       "threshold": 0.8,
       "url_pattern": "ludum\\.fr"
+    },
+    {
+      "domain": "le-passe-temps.com",
+      "filters": {
+        "deduplicate": true,
+        "exclude": [],
+        "include": null,
+        "trim": true
+      },
+      "name": "Le Passe-Temps Product Page",
+      "product_overlay": {
+        "anchor_selector": "body",
+        "insert_position": "beforeend",
+        "title_fallbacks": [
+          {
+            "selector": "script[type=\"application/ld+json\"]",
+            "type": "json_ld"
+          },
+          "h1"
+        ]
+      },
+      "selector": "h1.nq-c-Product-title, h1",
+      "threshold": 0.9,
+      "url_pattern": "le-passe-temps\\.com/[^/]+/\\d+-[^/?#]+\\.html"
     },
     {
       "card_selector": ".nq-c-ProductListItem",
@@ -310,6 +382,30 @@
       "url_pattern": "okkazeo\\.com"
     },
     {
+      "domain": "lepion.com",
+      "filters": {
+        "deduplicate": true,
+        "exclude": [],
+        "include": null,
+        "trim": true
+      },
+      "name": "Le Pion Product Page",
+      "product_overlay": {
+        "anchor_selector": "body",
+        "insert_position": "beforeend",
+        "title_fallbacks": [
+          {
+            "selector": "script[type=\"application/ld+json\"]",
+            "type": "json_ld"
+          },
+          "h1"
+        ]
+      },
+      "selector": "h1.product_title, h1",
+      "threshold": 0.9,
+      "url_pattern": "lepion\\.com/produit/[^/?#]+"
+    },
+    {
       "card_selector": "li.product",
       "catalog_badges": true,
       "domain": "lepion.com",
@@ -326,6 +422,30 @@
       "selector": ".woocommerce-loop-product__title",
       "threshold": 0.8,
       "url_pattern": "lepion\\.com"
+    },
+    {
+      "domain": "gamersdream.shop",
+      "filters": {
+        "deduplicate": true,
+        "exclude": [],
+        "include": null,
+        "trim": true
+      },
+      "name": "Gamers Dream Product Page",
+      "product_overlay": {
+        "anchor_selector": "body",
+        "insert_position": "beforeend",
+        "title_fallbacks": [
+          {
+            "selector": "script[type=\"application/ld+json\"]",
+            "type": "json_ld"
+          },
+          "h1"
+        ]
+      },
+      "selector": "h1",
+      "threshold": 0.9,
+      "url_pattern": "gamersdream\\.shop/(?:collections/[^/]+/)?products/[^/?#]+"
     },
     {
       "card_selector": ".product-card",
@@ -346,6 +466,30 @@
       "url_pattern": "gamersdream\\.shop"
     },
     {
+      "domain": "ludisphere.fr",
+      "filters": {
+        "deduplicate": true,
+        "exclude": [],
+        "include": null,
+        "trim": true
+      },
+      "name": "Ludisphere Product Page",
+      "product_overlay": {
+        "anchor_selector": "body",
+        "insert_position": "beforeend",
+        "title_fallbacks": [
+          {
+            "selector": "script[type=\"application/ld+json\"]",
+            "type": "json_ld"
+          },
+          "h1"
+        ]
+      },
+      "selector": "h1.h1, h1",
+      "threshold": 0.9,
+      "url_pattern": "ludisphere\\.fr/(?:collections/[^/]+/)?products/[^/?#]+"
+    },
+    {
       "card_selector": ".card",
       "catalog_badges": true,
       "domain": "ludisphere.fr",
@@ -361,6 +505,30 @@
       "selector": ".card__heading a",
       "threshold": 0.8,
       "url_pattern": "ludisphere\\.fr"
+    },
+    {
+      "domain": "ludifolie.com",
+      "filters": {
+        "deduplicate": true,
+        "exclude": [],
+        "include": null,
+        "trim": true
+      },
+      "name": "Ludifolie Product Page",
+      "product_overlay": {
+        "anchor_selector": "body",
+        "insert_position": "beforeend",
+        "title_fallbacks": [
+          {
+            "selector": "script[type=\"application/ld+json\"]",
+            "type": "json_ld"
+          },
+          "h1"
+        ]
+      },
+      "selector": "h1",
+      "threshold": 0.9,
+      "url_pattern": "ludifolie\\.com/[^/]+/\\d+-[^/?#]+\\.html"
     },
     {
       "card_selector": ".product-miniature",
@@ -469,6 +637,30 @@
       "url_pattern": "miniaturemarket\\.com"
     },
     {
+      "domain": "boardgamebliss.com",
+      "filters": {
+        "deduplicate": true,
+        "exclude": [],
+        "include": null,
+        "trim": true
+      },
+      "name": "BoardGameBliss Product Page",
+      "product_overlay": {
+        "anchor_selector": "body",
+        "insert_position": "beforeend",
+        "title_fallbacks": [
+          {
+            "selector": "script[type=\"application/ld+json\"]",
+            "type": "json_ld"
+          },
+          "h1"
+        ]
+      },
+      "selector": "h1.product-title, h1",
+      "threshold": 0.9,
+      "url_pattern": "boardgamebliss\\.com/(?:collections/[^/]+/)?products/[^/?#]+"
+    },
+    {
       "card_selector": ".card",
       "catalog_badges": true,
       "domain": "boardgamebliss.com",
@@ -484,6 +676,30 @@
       "selector": ".card__title a",
       "threshold": 0.8,
       "url_pattern": "boardgamebliss\\.com"
+    },
+    {
+      "domain": "board-game.co.uk",
+      "filters": {
+        "deduplicate": true,
+        "exclude": [],
+        "include": null,
+        "trim": true
+      },
+      "name": "Zatu Games Product Page",
+      "product_overlay": {
+        "anchor_selector": "body",
+        "insert_position": "beforeend",
+        "title_fallbacks": [
+          {
+            "selector": "script[type=\"application/ld+json\"]",
+            "type": "json_ld"
+          },
+          "h1"
+        ]
+      },
+      "selector": "h1.product__title, h1",
+      "threshold": 0.9,
+      "url_pattern": "(?:zatu\\.com/products/|board-game\\.co\\.uk/product/)[^/?#]+"
     },
     {
       "card_selector": ".product-card",
@@ -579,8 +795,20 @@
       "name": "Spiele-Offensive Product Page",
       "price_selector": ".preis .red",
       "primary_selector": "h1#a1",
+      "product_overlay": {
+        "anchor_selector": "body",
+        "insert_position": "beforeend",
+        "title_fallbacks": [
+          "h1#a1",
+          {
+            "selector": "script[type=\"application/ld+json\"]",
+            "type": "json_ld"
+          },
+          "h1"
+        ]
+      },
       "sale_price_selector": ".preis strike",
-      "selector": "a.alamain font, .cross li a div",
+      "selector": "h1#a1, a.alamain font, .cross li a div",
       "threshold": 0.9,
       "url_pattern": "spiele-offensive\\.de/Spiel/"
     },
