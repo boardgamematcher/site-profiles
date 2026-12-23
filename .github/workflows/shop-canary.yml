@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       only:
-        description: 'Optional filter (shop name, domain, or region: FR/DE/US/UK/CA)'
+        description: 'Optional filter (shop name, domain, page_type, or region: FR/DE/PL/IT/US/UK/CA)'
         required: false
         default: ''
 
@@ -16,7 +16,7 @@ permissions:
 
 jobs:
   canary:
-    name: Check live shop selectors
+    name: Check live shop selectors & BGM coverage
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -31,11 +31,11 @@ jobs:
           npm install --no-save playwright
           npx playwright install --with-deps chromium
 
-      - name: Run live-shop DOM canary
+      - name: Run live-shop DOM canary with BGM matching
         id: canary
         continue-on-error: true
         run: |
-          ARGS="--markdown-out canary-report.md"
+          ARGS="--match-bgm --markdown-out canary-report.md --json-out coverage-report.json"
           if [ -n "${{ github.event.inputs.only }}" ]; then
             ARGS="$ARGS --only ${{ github.event.inputs.only }}"
           fi
@@ -47,6 +47,39 @@ jobs:
         run: |
           if [ -f canary-report.md ]; then
             cat canary-report.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload coverage report artifact
+        if: always() && hashFiles('coverage-report.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: companion-coverage-report
+          path: |
+            coverage-report.json
+            canary-report.md
+          retention-days: 14
+
+      - name: Post daily coverage report to BGM
+        id: ingest
+        if: always() && github.event.inputs.only == '' && hashFiles('coverage-report.json') != ''
+        env:
+          BGM_INTERNAL_COVERAGE_TOKEN: ${{ secrets.BGM_INTERNAL_COVERAGE_TOKEN }}
+        run: |
+          if [ -z "$BGM_INTERNAL_COVERAGE_TOKEN" ]; then
+            echo "::notice::BGM_INTERNAL_COVERAGE_TOKEN secret not set — skipping ingestion POST."
+            exit 0
+          fi
+          HTTP_CODE=$(curl -sS -o coverage-ingest-response.json -w "%{http_code}" \
+            -X POST "https://boardgamematcher.com/api/internal/companion/coverage" \
+            -H "Authorization: Bearer ${BGM_INTERNAL_COVERAGE_TOKEN}" \
+            -H "Content-Type: application/json" \
+            --data-binary @coverage-report.json)
+          echo "http_code=$HTTP_CODE" >> "$GITHUB_OUTPUT"
+          echo "BGM coverage ingest HTTP $HTTP_CODE"
+          cat coverage-ingest-response.json || true
+          echo ""
+          if [ "$HTTP_CODE" -lt 200 ] || [ "$HTTP_CODE" -ge 300 ]; then
+            echo "::warning::Coverage ingestion returned HTTP $HTTP_CODE"
           fi
 
       - name: Open or update GitHub issue on DOM breakage
@@ -119,6 +152,7 @@ jobs:
         run: |
           [ -n "$DISCORD_WEBHOOK_URL" ] || exit 0
           BROKEN_LINES=$(grep '❌ BROKEN' canary-report.md | head -n 10 || true)
+          [ -n "$BROKEN_LINES" ] || exit 0
           PAYLOAD=$(node -e '
             const lines = process.argv[1];
             const url = `${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}`;
@@ -126,6 +160,38 @@ jobs:
               content: `🚨 **BGM Companion — Broken shop DOM selectors detected**\n${lines}\n${url}`
             }));
           ' "$BROKEN_LINES")
+          curl -sS -H "Content-Type: application/json" -d "$PAYLOAD" "$DISCORD_WEBHOOK_URL"
+
+      - name: Notify Discord webhook on discovery regression (>= 10 pts vs 7d avg)
+        if: always() && hashFiles('coverage-ingest-response.json') != ''
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: |
+          [ -n "$DISCORD_WEBHOOK_URL" ] || exit 0
+          PAYLOAD=$(node -e '
+            const fs = require("node:fs");
+            let data;
+            try {
+              data = JSON.parse(fs.readFileSync("coverage-ingest-response.json", "utf8"));
+            } catch {
+              process.exit(0);
+            }
+            const regressions = (Array.isArray(data?.regressions) ? data.regressions : []).filter(
+              (r) => (r.candidate_count ?? 0) >= 10 && Math.abs(r.delta_7d ?? r.delta ?? 0) >= 10
+            );
+            if (regressions.length === 0) process.exit(0);
+            const lines = regressions.slice(0, 10).map((r) => {
+              const delta = Number(r.delta_7d ?? r.delta ?? 0).toFixed(1);
+              const pct = r.discovery_pct != null ? `${Number(r.discovery_pct).toFixed(1)}%` : "-";
+              const avg = r.avg_7d != null ? `${Number(r.avg_7d).toFixed(1)}%` : "-";
+              return `- **${r.shop_name || r.shop_slug}** (\`${r.page_type}\`): ${pct} vs 7d avg ${avg} (${delta} pts, n=${r.candidate_count})`;
+            }).join("\n");
+            const url = `${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}`;
+            console.log(JSON.stringify({
+              content: `📉 **BGM Companion — Discovery rate regression (≥ 10 pts vs 7d avg)**\n${lines}\n${url}`
+            }));
+          ')
+          [ -n "$PAYLOAD" ] || exit 0
           curl -sS -H "Content-Type: application/json" -d "$PAYLOAD" "$DISCORD_WEBHOOK_URL"
 
       - name: Fail workflow when selectors are broken

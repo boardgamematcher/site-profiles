@@ -23,6 +23,9 @@
           "strip_suffix_pattern": "(\\s*[-–]\\s*(?:\\d+\\s*(?:pi[eè]ces?|pcs?|pezzi|piezas?|Teile|stuks|pieces?)|d[eè]s?\\s+\\d+\\s*ans?|[àa]\\s*partir\\s+de\\s+\\d+\\s*ans?|from\\s+\\d+\\s+years?|ab\\s+\\d+\\s+Jahren?|desde\\s+\\d+\\s+a[ñn]os?|da\\s+\\d+\\s+anni|vanaf\\s+\\d+\\s+jaar|(?:de\\s+)?\\d+(?:\\s*[àa–-]\\s*(?:plus\\s+de\\s+)?\\d+)?\\s*joueurs?|jusqu'[àa]\\s*\\d+\\s*joueurs?))+\\s*$"
         }
       },
+      "page_type": "promos",
+      "public": false,
+      "region": "EU",
       "threshold": 0.8,
       "url_pattern": "^https?://(?:www\\.veepee\\.(?:fr|de|es|it|at|lu|nl)|(?:fr|nl)\\.veepee\\.be|(?:es|it)\\.privalia\\.com)/[a-z]+/catalog/"
     },
@@ -38,7 +41,10 @@
       },
       "image_selector": ".product-card__thumb",
       "name": "Philibert Flash Sales",
+      "page_type": "promos",
       "price_selector": ".product-card__price",
+      "public": true,
+      "region": "FR",
       "sale_price_selector": ".product-card__price--old",
       "selector": ".product-card__title",
       "threshold": 0.8,
@@ -56,7 +62,10 @@
       },
       "image_selector": ".product-card__thumb",
       "name": "Philibert Promotions",
+      "page_type": "promos",
       "price_selector": ".product-card__price",
+      "public": true,
+      "region": "FR",
       "sale_price_selector": ".product-card__price--old",
       "selector": ".product-card__title",
       "threshold": 0.8,
@@ -74,7 +83,10 @@
       },
       "image_selector": ".product-card__thumb",
       "name": "Philibert Homepage",
+      "page_type": "homepage",
       "price_selector": ".product-card__price",
+      "public": true,
+      "region": "FR",
       "sale_price_selector": ".product-card__price--old",
       "selector": ".product-card__title",
       "threshold": 0.8,
@@ -91,6 +103,7 @@
       },
       "image_selector": "#cover .product-image__item img, #cover > img, #bigpic",
       "name": "Philibert Product Page",
+      "page_type": "product",
       "price_selector": ".product-prices .price, #our_price_display",
       "product_overlay": {
         "anchor_selector": "body",
@@ -112,6 +125,8 @@
           "h1"
         ]
       },
+      "public": true,
+      "region": "FR",
       "sale_price_selector": ".product-prices .price-old, #old_price_display",
       "selector": "h1.product-title, h1#product-title, h1#product_name",
       "threshold": 0.9,
@@ -129,7 +144,10 @@
       },
       "image_selector": ".product-card__thumb",
       "name": "Philibert Search / Category",
+      "page_type": "catalog",
       "price_selector": ".product-card__price",
+      "public": true,
+      "region": "FR",
       "sale_price_selector": ".product-card__price--old",
       "selector": ".product-card__title",
       "threshold": 0.8,
@@ -144,6 +162,7 @@
         "trim": true
       },
       "name": "Amazon Product Page",
+      "page_type": "product",
       "product_overlay": {
         "anchor_selector": "body",
         "insert_position": "beforeend",
@@ -155,6 +174,8 @@
           }
         ]
       },
+      "public": true,
+      "region": "GLOBAL",
       "selector": "#productTitle",
       "threshold": 0.9,
       "url_pattern": "amazon\\.(?:com|fr|de|co\\.uk|es|it|nl|se|pl|ca|com\\.au|co\\.jp|be|at|com\\.mx|com\\.br|in|sg)/(?:[^?#]*/)?(?:dp|gp/product)/[A-Z0-9]{10}(?:[/?#]|$)"
@@ -183,7 +204,10 @@
       },
       "image_selector": "img.s-image",
       "name": "Amazon Search Results",
+      "page_type": "catalog",
       "price_selector": ".a-price .a-offscreen",
+      "public": false,
+      "region": "GLOBAL",
       "sale_price_selector": ".a-price[data-a-strike] .a-offscreen",
       "selector": "h2 span",
       "threshold": 0.8,
@@ -212,7 +236,10 @@
       },
       "image_selector": "img",
       "name": "Amazon Best Sellers / Category",
+      "page_type": "catalog",
       "price_selector": ".a-price .a-offscreen",
+      "public": false,
+      "region": "GLOBAL",
       "selector": "h2 span, .p13n-sc-truncate-desktop-type2",
       "threshold": 0.8,
       "url_pattern": "amazon\\.(com|fr|de|co\\.uk|es|it|nl|se|pl|ca|com\\.au|co\\.jp|be|at|com\\.mx|com\\.br|in|sg)/(gp/|Best-Sellers|b[/\\?])"
@@ -229,7 +256,10 @@
       },
       "image_selector": "img",
       "name": "Knapix",
+      "page_type": "catalog",
       "price_selector": ".prix-jeu",
+      "public": true,
+      "region": "FR",
       "sale_price_selector": ".pourcentage",
       "selector": "h3",
       "threshold": 0.8,
@@ -246,7 +276,10 @@
       },
       "image_selector": ".one-product_img img",
       "name": "Cultura",
+      "page_type": "catalog",
       "price_selector": ".price",
+      "public": false,
+      "region": "FR",
       "selector": ".universe-title",
       "threshold": 0.8,
       "url_pattern": "cultura\\.com"
@@ -262,7 +295,10 @@
       },
       "image_selector": "img",
       "name": "Fnac",
+      "page_type": "catalog",
       "price_selector": ".thumbnail-price",
+      "public": false,
+      "region": "FR",
       "selector": ".thumbnail-title",
       "threshold": 0.8,
       "url_pattern": "fnac\\.com"
@@ -276,6 +312,7 @@
         "trim": true
       },
       "name": "Esprit Jeu Product Page",
+      "page_type": "product",
       "product_overlay": {
         "anchor_selector": "body",
         "insert_position": "beforeend",
@@ -287,6 +324,8 @@
           "h1"
         ]
       },
+      "public": true,
+      "region": "FR",
       "selector": "h1.fa_designation, h1",
       "threshold": 0.9,
       "url_pattern": "espritjeu\\.com/[^/?#]+\\.html(?:[?#]|$)"
@@ -303,7 +342,10 @@
       },
       "image_selector": "img",
       "name": "Esprit Jeu",
+      "page_type": "catalog",
       "price_selector": ".bp_prix_add_to_cart",
+      "public": true,
+      "region": "FR",
       "selector": ".bp_designation",
       "threshold": 0.8,
       "url_pattern": "espritjeu\\.com"
@@ -317,6 +359,7 @@
         "trim": true
       },
       "name": "Ludum Product Page",
+      "page_type": "product",
       "product_overlay": {
         "anchor_selector": "body",
         "insert_position": "beforeend",
@@ -328,6 +371,8 @@
           "h1"
         ]
       },
+      "public": true,
+      "region": "FR",
       "selector": "h1",
       "threshold": 0.9,
       "url_pattern": "ludum\\.fr/[^/]+/\\d+-[^/?#]+\\.html"
@@ -344,7 +389,10 @@
       },
       "image_selector": "img",
       "name": "Ludum",
+      "page_type": "catalog",
       "price_selector": ".price",
+      "public": true,
+      "region": "FR",
       "selector": "h2",
       "threshold": 0.8,
       "url_pattern": "ludum\\.fr"
@@ -358,6 +406,7 @@
         "trim": true
       },
       "name": "Le Passe-Temps Product Page",
+      "page_type": "product",
       "product_overlay": {
         "anchor_selector": "body",
         "insert_position": "beforeend",
@@ -369,6 +418,8 @@
           "h1"
         ]
       },
+      "public": true,
+      "region": "FR",
       "selector": "h1.nq-c-Product-title, h1",
       "threshold": 0.9,
       "url_pattern": "le-passe-temps\\.com/[^/]+/\\d+-[^/?#]+\\.html"
@@ -385,7 +436,10 @@
       },
       "image_selector": "img",
       "name": "Le Passe-Temps",
+      "page_type": "catalog",
       "price_selector": ".nq-c-ProductListItem-actions",
+      "public": true,
+      "region": "FR",
       "selector": ".nq-c-ProductListItem-main-title",
       "threshold": 0.8,
       "url_pattern": "le-passe-temps\\.com"
@@ -401,7 +455,10 @@
       },
       "image_selector": "img",
       "name": "Okkazeo",
+      "page_type": "catalog",
       "price_selector": ".product-card-price",
+      "public": false,
+      "region": "FR",
       "selector": ".titre a",
       "threshold": 0.8,
       "url_pattern": "okkazeo\\.com"
@@ -415,6 +472,7 @@
         "trim": true
       },
       "name": "Le Pion Product Page",
+      "page_type": "product",
       "product_overlay": {
         "anchor_selector": "body",
         "insert_position": "beforeend",
@@ -426,6 +484,8 @@
           "h1"
         ]
       },
+      "public": true,
+      "region": "FR",
       "selector": "h1.product_title, h1",
       "threshold": 0.9,
       "url_pattern": "lepion\\.com/produit/[^/?#]+"
@@ -442,7 +502,10 @@
       },
       "image_selector": "img",
       "name": "Le Pion",
+      "page_type": "catalog",
       "price_selector": ".woocommerce-Price-amount",
+      "public": true,
+      "region": "FR",
       "sale_price_selector": "del .woocommerce-Price-amount",
       "selector": ".woocommerce-loop-product__title",
       "threshold": 0.8,
@@ -457,6 +520,7 @@
         "trim": true
       },
       "name": "Gamers Dream Product Page",
+      "page_type": "product",
       "product_overlay": {
         "anchor_selector": "body",
         "insert_position": "beforeend",
@@ -468,6 +532,8 @@
           "h1"
         ]
       },
+      "public": true,
+      "region": "EU",
       "selector": "h1",
       "threshold": 0.9,
       "url_pattern": "gamersdream\\.shop/(?:collections/[^/]+/)?products/[^/?#]+"
@@ -484,7 +550,10 @@
       },
       "image_selector": "img.product-card__image",
       "name": "Gamers Dream",
+      "page_type": "catalog",
       "price_selector": ".dualPrice",
+      "public": true,
+      "region": "EU",
       "sale_price_selector": ".product-card__regular-price",
       "selector": ".product-card__name",
       "threshold": 0.8,
@@ -499,6 +568,7 @@
         "trim": true
       },
       "name": "Ludisphere Product Page",
+      "page_type": "product",
       "product_overlay": {
         "anchor_selector": "body",
         "insert_position": "beforeend",
@@ -510,6 +580,8 @@
           "h1"
         ]
       },
+      "public": true,
+      "region": "FR",
       "selector": "h1.h1, h1",
       "threshold": 0.9,
       "url_pattern": "ludisphere\\.fr/(?:collections/[^/]+/)?products/[^/?#]+"
@@ -526,7 +598,10 @@
       },
       "image_selector": "img",
       "name": "Ludisphere",
+      "page_type": "catalog",
       "price_selector": ".price-item--regular",
+      "public": true,
+      "region": "FR",
       "selector": ".card__heading a",
       "threshold": 0.8,
       "url_pattern": "ludisphere\\.fr"
@@ -540,6 +615,7 @@
         "trim": true
       },
       "name": "Ludifolie Product Page",
+      "page_type": "product",
       "product_overlay": {
         "anchor_selector": "body",
         "insert_position": "beforeend",
@@ -551,6 +627,8 @@
           "h1"
         ]
       },
+      "public": true,
+      "region": "FR",
       "selector": "h1",
       "threshold": 0.9,
       "url_pattern": "ludifolie\\.com/[^/]+/\\d+-[^/?#]+\\.html"
@@ -566,7 +644,10 @@
       },
       "image_selector": "img",
       "name": "Ludifolie",
+      "page_type": "catalog",
       "price_selector": ".price",
+      "public": false,
+      "region": "FR",
       "selector": ".product-title",
       "threshold": 0.8,
       "url_pattern": "ludifolie\\.com"
@@ -583,12 +664,15 @@
       },
       "image_selector": "img.product",
       "name": "Ludiprix Product Page",
+      "page_type": "product",
       "price_selector": ".grand-total",
       "product_overlay": {
         "anchor_selector": "body",
         "bgg_link_selector": "a[href*='boardgamegeek.com/boardgame/']",
         "insert_position": "beforeend"
       },
+      "public": true,
+      "region": "FR",
       "selector": ".productname h1",
       "threshold": 0.9,
       "url_pattern": "ludiprix\\.fr/item/show/"
@@ -606,7 +690,10 @@
       "image_in_previous_sibling": true,
       "image_selector": "img",
       "name": "Ludiprix Search",
+      "page_type": "catalog",
       "price_selector": ".price",
+      "public": true,
+      "region": "FR",
       "selector": ".name a",
       "threshold": 0.8,
       "url_pattern": "ludiprix\\.fr/item/search"
@@ -624,6 +711,9 @@
       "image_in_previous_sibling": true,
       "image_selector": "img",
       "name": "Ludiprix Price Drops",
+      "page_type": "promos",
+      "public": true,
+      "region": "FR",
       "selector": ".name a",
       "threshold": 0.8,
       "url_pattern": "ludiprix\\.fr/item/pricedrops"
@@ -639,7 +729,10 @@
       },
       "image_selector": "img",
       "name": "CoolStuffInc",
+      "page_type": "catalog",
       "price_selector": ".mid-title-font",
+      "public": false,
+      "region": "US",
       "selector": "a.productLink span",
       "threshold": 0.8,
       "url_pattern": "coolstuffinc\\.com"
@@ -656,7 +749,10 @@
       },
       "image_selector": ".product-image-wrapper img",
       "name": "Miniature Market",
+      "page_type": "catalog",
       "price_selector": ".product-price",
+      "public": true,
+      "region": "US",
       "selector": "a.product-name",
       "threshold": 0.8,
       "url_pattern": "miniaturemarket\\.com"
@@ -670,6 +766,7 @@
         "trim": true
       },
       "name": "BoardGameBliss Product Page",
+      "page_type": "product",
       "product_overlay": {
         "anchor_selector": "body",
         "insert_position": "beforeend",
@@ -681,6 +778,8 @@
           "h1"
         ]
       },
+      "public": true,
+      "region": "CA",
       "selector": "h1.product-title, h1",
       "threshold": 0.9,
       "url_pattern": "boardgamebliss\\.com/(?:collections/[^/]+/)?products/[^/?#]+"
@@ -697,7 +796,10 @@
       },
       "image_selector": "img",
       "name": "BoardGameBliss",
+      "page_type": "catalog",
       "price_selector": ".price__current",
+      "public": true,
+      "region": "CA",
       "selector": ".card__title a",
       "threshold": 0.8,
       "url_pattern": "boardgamebliss\\.com"
@@ -711,6 +813,7 @@
         "trim": true
       },
       "name": "Zatu Games Product Page",
+      "page_type": "product",
       "product_overlay": {
         "anchor_selector": "body",
         "insert_position": "beforeend",
@@ -722,6 +825,8 @@
           "h1"
         ]
       },
+      "public": true,
+      "region": "UK",
       "selector": "h1.product__title, h1",
       "threshold": 0.9,
       "url_pattern": "(?:zatu\\.com/(?:[a-z]{2}(?:-[a-z]{2})?/)?products/|board-game\\.co\\.uk/product/)[^/?#]+"
@@ -738,7 +843,10 @@
       },
       "image_selector": "img",
       "name": "Zatu Games",
+      "page_type": "catalog",
       "price_selector": ".f-price-item--sale",
+      "public": true,
+      "region": "UK",
       "sale_price_selector": ".f-price-item--regular",
       "selector": ".product-card__title a",
       "threshold": 0.8,
@@ -756,7 +864,10 @@
       },
       "image_selector": "img",
       "name": "GameNerdz",
+      "page_type": "catalog",
       "price_selector": ".store-pass-product-price",
+      "public": true,
+      "region": "US",
       "sale_price_selector": ".store-pass-product-price-msrp",
       "selector": ".store-pass-product-title a",
       "threshold": 0.8,
@@ -773,7 +884,10 @@
       },
       "image_selector": "img",
       "name": "brettspielversand.de",
+      "page_type": "catalog",
       "price_selector": ".productbox-price",
+      "public": false,
+      "region": "DE",
       "selector": ".productbox-title a",
       "threshold": 0.8,
       "url_pattern": "brettspielversand\\.de"
@@ -789,7 +903,10 @@
       },
       "image_selector": "img",
       "name": "Milan Spiele",
+      "page_type": "catalog",
       "price_selector": ".price",
+      "public": false,
+      "region": "DE",
       "selector": ".title a",
       "threshold": 0.8,
       "url_pattern": "milan-spiele\\.de"
@@ -808,7 +925,10 @@
       "name_cleanup": {
         "strip_suffix_pattern": "\\s*\\([A-Z]{2,3}\\)\\s*$"
       },
+      "page_type": "catalog",
       "price_selector": "strong.price",
+      "public": false,
+      "region": "DE",
       "sale_price_selector": ".instead-of",
       "selector": "h4.title",
       "threshold": 0.8,
@@ -818,6 +938,7 @@
       "domain": "spiele-offensive.de",
       "image_selector": "#bildwechsel img.abildg",
       "name": "Spiele-Offensive Product Page",
+      "page_type": "product",
       "price_selector": ".preis .red",
       "primary_selector": "h1#a1",
       "product_overlay": {
@@ -832,6 +953,8 @@
           "h1"
         ]
       },
+      "public": true,
+      "region": "DE",
       "sale_price_selector": ".preis strike",
       "selector": "h1#a1, a.alamain font, .cross li a div",
       "threshold": 0.9,
@@ -849,10 +972,13 @@
       },
       "image_selector": ".ala_bild2 img",
       "name": "Spiele-Offensive",
+      "page_type": "catalog",
       "price_cleanup": {
         "strip_suffix_pattern": "\\s+inkl\\..+$"
       },
       "price_selector": ".jn + div",
+      "public": true,
+      "region": "DE",
       "selector": "a.alamain font",
       "threshold": 0.8,
       "url_pattern": "spiele-offensive\\.de"
@@ -868,7 +994,10 @@
       },
       "image_selector": "img",
       "name": "Thalia",
+      "page_type": "catalog",
       "price_selector": ".price, .product-price",
+      "public": false,
+      "region": "DE",
       "selector": ".product-title, h3, .product-name",
       "threshold": 0.8,
       "url_pattern": "thalia\\.de"
@@ -885,7 +1014,10 @@
       },
       "image_selector": ".img-ct img",
       "name": "Kutami",
+      "page_type": "catalog",
       "price_selector": ".price",
+      "public": true,
+      "region": "DE",
       "selector": "a.title",
       "threshold": 0.8,
       "url_pattern": "kutami\\.de"
@@ -902,7 +1034,10 @@
       },
       "image_selector": ".productbox-image img",
       "name": "Spieletaxi",
+      "page_type": "catalog",
       "price_selector": ".price",
+      "public": true,
+      "region": "DE",
       "selector": ".productbox-title a",
       "threshold": 0.8,
       "url_pattern": "spieletaxi\\.de"
@@ -920,6 +1055,9 @@
       },
       "image_selector": "[data-bltgh*=\"ProductImage\"] img",
       "name": "Bol.com",
+      "page_type": "catalog",
+      "public": false,
+      "region": "EU",
       "selector": "[data-bltgh*=\"ProductTitle\"] h2",
       "threshold": 0.8,
       "url_pattern": "bol\\.com/(?:nl|be)/(?:nl|fr)/(?:l|s)/"
@@ -933,7 +1071,10 @@
       },
       "image_selector": ".product__card-image",
       "name": "Coolshop",
+      "page_type": "catalog",
       "price_selector": ".product__card-price--display, .product__card-price--discount",
+      "public": false,
+      "region": "EU",
       "sale_price_selector": ".product__card-price--guide",
       "selector": ".product__card-title",
       "threshold": 0.8,
@@ -946,10 +1087,13 @@
         "trim": true
       },
       "name": "Parkage Product Page",
+      "page_type": "product",
       "product_overlay": {
         "anchor_selector": "body",
         "insert_position": "beforeend"
       },
+      "public": true,
+      "region": "FR",
       "selector": "h1",
       "threshold": 0.9,
       "url_pattern": "parkage\\.com/fr/\\d+-[^/?#]+/?(?:[?#]|$)"
@@ -964,7 +1108,10 @@
       },
       "image_selector": ":is(a[href^=\"/fr/0\"],a[href^=\"/fr/1\"],a[href^=\"/fr/2\"],a[href^=\"/fr/3\"],a[href^=\"/fr/4\"],a[href^=\"/fr/5\"],a[href^=\"/fr/6\"],a[href^=\"/fr/7\"],a[href^=\"/fr/8\"],a[href^=\"/fr/9\"]) > img",
       "name": "Parkage Search",
+      "page_type": "catalog",
       "price_selector": "p.MuiTypography-body1",
+      "public": true,
+      "region": "FR",
       "sale_price_selector": ".MuiBadge-root > .MuiTypography-h3",
       "selector": ":is(a[href^=\"/fr/0\"],a[href^=\"/fr/1\"],a[href^=\"/fr/2\"],a[href^=\"/fr/3\"],a[href^=\"/fr/4\"],a[href^=\"/fr/5\"],a[href^=\"/fr/6\"],a[href^=\"/fr/7\"],a[href^=\"/fr/8\"],a[href^=\"/fr/9\"]) > span.MuiTypography-body1",
       "threshold": 0.8,
@@ -979,6 +1126,7 @@
         "trim": true
       },
       "name": "Rebel.pl Product Page",
+      "page_type": "product",
       "product_overlay": {
         "anchor_selector": "body",
         "insert_position": "beforeend",
@@ -995,6 +1143,8 @@
           "h1"
         ]
       },
+      "public": true,
+      "region": "PL",
       "selector": "h1.product__title, h1",
       "threshold": 0.9,
       "url_pattern": "rebel\\.pl/(?!akcesoria/)[^?#]+-\\d+\\.html(?:[?#]|$)"
@@ -1020,7 +1170,10 @@
       },
       "image_selector": "img.product__image",
       "name": "Rebel.pl",
+      "page_type": "catalog",
       "price_selector": ".price.product__price",
+      "public": true,
+      "region": "PL",
       "selector": "h3.product__title.d-lg-block a, h3.product__title a",
       "threshold": 0.8,
       "url_pattern": "rebel\\.pl/(?!akcesoria/|koszulki|kolekcjonerskie)"
@@ -1037,6 +1190,7 @@
       },
       "image_selector": ".box_okladka img",
       "name": "Planszomania Product Page",
+      "page_type": "product",
       "price_selector": "#price_tag strong",
       "product_overlay": {
         "anchor_selector": "body",
@@ -1051,6 +1205,8 @@
           "h1"
         ]
       },
+      "public": true,
+      "region": "PL",
       "selector": ".box_item_name h1, h1",
       "threshold": 0.9,
       "url_pattern": "planszomania\\.pl/(?!akcesoria/|karciane-kolekcjonerskie/|puzzle/|ksiazki-i-czasopisma/)[^/]+/\\d+/[^/?#]+\\.html(?:[?#]|$)"
@@ -1076,7 +1232,10 @@
       },
       "image_selector": "td.td_itemlist_gamebox img",
       "name": "Planszomania",
+      "page_type": "catalog",
       "price_selector": "td.td_itemlist_cena_even, td.td_itemlist_cena_odd",
+      "public": true,
+      "region": "PL",
       "sale_price_selector": ".stara_cena",
       "selector": "h2 a",
       "threshold": 0.8,
@@ -1091,6 +1250,7 @@
         "trim": true
       },
       "name": "DungeonDice Product Page",
+      "page_type": "product",
       "product_overlay": {
         "anchor_selector": "body",
         "insert_position": "beforeend",
@@ -1107,6 +1267,8 @@
           "h1"
         ]
       },
+      "public": true,
+      "region": "IT",
       "selector": "h1",
       "threshold": 0.9,
       "url_pattern": "dungeondice\\.it/(?:it/)?(?:[^/]+/)?\\d+-[^/?#]+\\.html(?:[?#]|$)"
@@ -1132,7 +1294,10 @@
       },
       "image_selector": "img",
       "name": "DungeonDice",
+      "page_type": "catalog",
       "price_selector": ".e-list-product-price span[itemprop=\"price\"], .e-list-product-price",
+      "public": true,
+      "region": "IT",
       "sale_price_selector": ".e-list-product-price .regular-price",
       "selector": "h3.e-list-product-title",
       "threshold": 0.8,
@@ -1147,6 +1312,7 @@
         "trim": true
       },
       "name": "Playin Product Page",
+      "page_type": "product",
       "product_overlay": {
         "anchor_selector": "body",
         "insert_position": "beforeend",
@@ -1163,6 +1329,8 @@
           "h1"
         ]
       },
+      "public": true,
+      "region": "FR",
       "selector": "h1",
       "threshold": 0.9,
       "url_pattern": "play-in\\.com/(?:fr|en)/(?:produit|product)/\\d+/[^/?#]+"
@@ -1183,6 +1351,9 @@
       },
       "image_selector": "img",
       "name": "Playin Board Games",
+      "page_type": "catalog",
+      "public": true,
+      "region": "FR",
       "selector": "a[href*=\"/produit/\"], a[href*=\"/product/\"]",
       "threshold": 0.8,
       "url_pattern": "play-in\\.com/(?:fr|en)/(?:gamme/5/jeux-de-societe|categorie/(?:6|7|8|325|332)/|caracteristique/|offre/5[0-3]/)"
@@ -1196,6 +1367,7 @@
         "trim": true
       },
       "name": "Chaos Cards Product Page",
+      "page_type": "product",
       "product_overlay": {
         "anchor_selector": "body",
         "insert_position": "beforeend",
@@ -1212,6 +1384,8 @@
           "h1"
         ]
       },
+      "public": true,
+      "region": "UK",
       "selector": "h1",
       "threshold": 0.9,
       "url_pattern": "chaoscards\\.co\\.uk/prod/(?!(?:[^/]*?(?:accessories|sleeve|single-card|booster|pokemon|magic-the-gathering|yu-gi-oh|one-piece|lorcana|digimon|gundam|star-wars-unlimited|binder|deck-box|playmat|jigsaw)))[^/]+/[^/?#]+"
@@ -1232,12 +1406,15 @@
       },
       "image_selector": "img.prod-el__image",
       "name": "Chaos Cards Board Games",
+      "page_type": "catalog",
       "price_selector": ".prod-el__pricing-price",
+      "public": true,
+      "region": "UK",
       "sale_price_selector": ".prod-el__pricing-small",
       "selector": "h6.prod-el__title",
       "threshold": 0.8,
       "url_pattern": "chaoscards\\.co\\.uk/shop/board-games/(?!accessories-board-games|board-games-organizers|jigsaw-puzzle|promotional-items-board-games)[^/?#]+"
     }
   ],
-  "version": "1.5.0"
+  "version": "1.6.0"
 }

@@ -8,7 +8,10 @@
               "name",
               "domain",
               "url_pattern",
-              "selector"
+              "selector",
+              "page_type",
+              "region",
+              "public"
             ]
           },
           "if": {
@@ -26,7 +29,10 @@
               "name",
               "domain",
               "url_pattern",
-              "next_data"
+              "next_data",
+              "page_type",
+              "region",
+              "public"
             ]
           }
         }
@@ -139,6 +145,16 @@
           ],
           "type": "object"
         },
+        "page_type": {
+          "description": "Normalized page category matched by this profile.",
+          "enum": [
+            "homepage",
+            "catalog",
+            "promos",
+            "product"
+          ],
+          "type": "string"
+        },
         "price_cleanup": {
           "description": "Optional regex strips applied to the extracted price string.",
           "properties": {
@@ -196,7 +212,26 @@
                       "flags": {
                         "type": "string"
                       },
-                      "selector": {
+                      "public": {
+          "description": "Whether this profile is publicly listed on /companion (true for shops with catalog_badges or product_overlay).",
+          "type": "boolean"
+        },
+        "region": {
+          "description": "Primary geographic region of the shop.",
+          "enum": [
+            "FR",
+            "DE",
+            "PL",
+            "IT",
+            "US",
+            "UK",
+            "CA",
+            "EU",
+            "GLOBAL"
+          ],
+          "type": "string"
+        },
+        "selector": {
                         "type": "string"
                       },
                       "strip_prefix_pattern": {
@@ -222,6 +257,25 @@
             }
           },
           "type": "object"
+        },
+        "public": {
+          "description": "Whether this profile is publicly listed on /companion (true for shops with catalog_badges or product_overlay).",
+          "type": "boolean"
+        },
+        "region": {
+          "description": "Primary geographic region of the shop.",
+          "enum": [
+            "FR",
+            "DE",
+            "PL",
+            "IT",
+            "US",
+            "UK",
+            "CA",
+            "EU",
+            "GLOBAL"
+          ],
+          "type": "string"
         },
         "selector": {
           "description": "CSS selector targeting game/product name elements on the page. Required for DOM-based scraping; not required when 'data_source' is set.",
