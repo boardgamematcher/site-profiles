@@ -1,0 +1,45 @@
+name: Sync profiles.json to BGM web
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - profiles.json
+      - .github/workflows/sync-profiles-to-web.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    name: Push profiles.json to BGM
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate profiles.json syntax
+        run: python3 -m json.tool profiles.json > /dev/null
+
+      - name: Push profiles.json to BGM web
+        env:
+          BGM_INTERNAL_PROFILES_TOKEN: ${{ secrets.BGM_INTERNAL_PROFILES_TOKEN }}
+          BGM_INTERNAL_COVERAGE_TOKEN: ${{ secrets.BGM_INTERNAL_COVERAGE_TOKEN }}
+        run: |
+          TOKEN="${BGM_INTERNAL_PROFILES_TOKEN:-$BGM_INTERNAL_COVERAGE_TOKEN}"
+          if [ -z "$TOKEN" ]; then
+            echo "::error::BGM_INTERNAL_PROFILES_TOKEN / BGM_INTERNAL_COVERAGE_TOKEN secret is not set."
+            exit 1
+          fi
+          HTTP_CODE=$(curl -sS -o profiles-ingest-response.json -w "%{http_code}" \
+            -X POST "https://boardgamematcher.com/api/internal/companion/profiles" \
+            -H "Authorization: Bearer ${TOKEN}" \
+            -H "Content-Type: application/json" \
+            --data-binary @profiles.json)
+          echo "BGM profiles ingest HTTP $HTTP_CODE"
+          cat profiles-ingest-response.json || true
+          echo ""
+          if [ "$HTTP_CODE" -lt 200 ] || [ "$HTTP_CODE" -ge 300 ]; then
+            echo "::error::Profiles push failed with HTTP $HTTP_CODE"
+            exit 1
+          fi
