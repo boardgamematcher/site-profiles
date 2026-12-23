@@ -40,7 +40,7 @@ const BGM_MAX_PER_60S = 50;
 const BGM_MAX_RETRIES = 4;
 
 const CHALLENGE_RE =
-  /just a moment|attention required|verify you are human|cf-browser-verification|captcha|access denied|click the button below to continue shopping|not a robot|robot check|enter the characters you see below/i;
+  /just a moment|attention required|verify you are human|cf-browser-verification|captcha|access denied|click the button below to continue shopping|not a robot|robot check|enter the characters you see below|schaltfl[äa]che unten.*einkauf fortzufahren|geben sie die zeichen ein.*unten sehen|kein roboter|bouton ci-dessous.*continuer vos achats|saisissez les caract[èe]res.*ci-dessous|pas un robot|pulsante qui sotto.*continuare a fare acquisti|inserisci i caratteri.*qui sotto|non sei un robot|przycisk poni[żz]ej.*kontynuowa[ćc] zakupy|wpisz znaki.*poni[żz]ej|nie jeste[śs] robotem|bot[óo]n de abajo.*continuar comprando|introduce los caracteres.*abajo|no eres un robot/i;
 
 // Retail accessory / non-game filters aligned with bgm-companion-extension/src/lib/normalize.js
 const RETAIL_ACCESSORY_RE =
@@ -820,12 +820,22 @@ async function fetchSinglePage(context, url, profile, pageType) {
 
     const title = await page.title().catch(() => '');
     const bodyText = await page.evaluate(() => (document.body?.innerText || '').slice(0, 1000));
+    const hasChallengeDom = await page
+      .evaluate(() =>
+        Boolean(
+          document.querySelector(
+            'form[action*="validateCaptcha"], input#captchacharacters, #cf-challenge-running, .cf-turnstile'
+          )
+        )
+      )
+      .catch(() => false);
 
     if (
       httpStatus === 202 ||
       httpStatus === 403 ||
       httpStatus === 429 ||
       httpStatus === 503 ||
+      hasChallengeDom ||
       CHALLENGE_RE.test(title) ||
       CHALLENGE_RE.test(bodyText)
     ) {
