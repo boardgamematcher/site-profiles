@@ -31,6 +31,13 @@ const DEFAULT_BGM_API = process.env.BGM_API_URL || 'https://boardgamematcher.com
 const DEFAULT_PDP_LIMIT = 10;
 const MAX_MISSES_PER_PAGE = 25;
 const PREVIEW_BATCH_SIZE = 100;
+const BGM_USER_AGENT = 'BGM-SiteProfiles-Canary/1.0';
+const BGM_MIN_INTERVAL_MS = 650;
+const BGM_WINDOW_10S_MS = 10_500;
+const BGM_MAX_PER_10S = 14;
+const BGM_WINDOW_60S_MS = 60_500;
+const BGM_MAX_PER_60S = 50;
+const BGM_MAX_RETRIES = 4;
 
 const CHALLENGE_RE =
   /just a moment|attention required|verify you are human|cf-browser-verification|captcha|access denied|click the button below to continue shopping|not a robot|robot check|enter the characters you see below/i;
@@ -535,7 +542,155 @@ async function extractDomFromPage(page, profile, pageType, pageUrl) {
   );
 }
 
-async function resolveCandidatesWithBgm(candidates, { bgmApi, sourceUrl }) {
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function parseRetryAfterMs(headerVal, fallbackMs = 11_000) {
+  if (!headerVal) return fallbackMs;
+  const secs = Number(headerVal);
+  if (Number.isFinite(secs) && secs >= 0) {
+    return Math.min(65_000, Math.max(1_000, Math.ceil(secs * 1000) + 500));
+  }
+  const dateMs = Date.parse(headerVal);
+  if (Number.isFinite(dateMs)) {
+    return Math.min(65_000, Math.max(1_000, dateMs - Date.now() + 500));
+  }
+  return fallbackMs;
+}
+
+/**
+ * Rate-paced, retry-capable client for BGM API calls.
+ * Stays under Cloudflare's 20 req/10s edge limit and the origin's 60 req/60s burst limit,
+ * deduplicates Pass 3 search queries across shops, and backs off on HTTP 429 / 5xx.
+ */
+function createBgmClient(bgmApi) {
+  const baseUrl = bgmApi.replace(/\/+$/, '');
+  const timestamps = [];
+  const searchCache = new Map();
+  let lastRequestAt = 0;
+  let blockedUntil = 0;
+  let queue = Promise.resolve();
+
+  async function waitForSlot() {
+    while (true) {
+      const now = Date.now();
+      while (timestamps.length > 0 && now - timestamps[0] >= BGM_WINDOW_60S_MS) {
+        timestamps.shift();
+      }
+
+      let waitMs = 0;
+      if (blockedUntil > now) {
+        waitMs = Math.max(waitMs, blockedUntil - now);
+      }
+      if (lastRequestAt > 0 && now - lastRequestAt < BGM_MIN_INTERVAL_MS) {
+        waitMs = Math.max(waitMs, BGM_MIN_INTERVAL_MS - (now - lastRequestAt));
+      }
+
+      const recent10s = timestamps.filter((t) => now - t < BGM_WINDOW_10S_MS);
+      if (recent10s.length >= BGM_MAX_PER_10S) {
+        waitMs = Math.max(waitMs, recent10s[0] + BGM_WINDOW_10S_MS - now + 50);
+      }
+      if (timestamps.length >= BGM_MAX_PER_60S) {
+        waitMs = Math.max(waitMs, timestamps[0] + BGM_WINDOW_60S_MS - now + 50);
+      }
+
+      if (waitMs <= 0) {
+        const ts = Date.now();
+        timestamps.push(ts);
+        lastRequestAt = ts;
+        return;
+      }
+      await sleep(waitMs);
+    }
+  }
+
+  function schedule(fn) {
+    const next = queue.then(fn, fn);
+    queue = next.catch(() => {});
+    return next;
+  }
+
+  async function fetchJsonWithRetry(path, { method = 'GET', body, timeoutMs = 30_000 } = {}) {
+    return schedule(async () => {
+      for (let attempt = 0; attempt <= BGM_MAX_RETRIES; attempt += 1) {
+        await waitForSlot();
+        try {
+          const res = await fetch(`${baseUrl}${path}`, {
+            method,
+            headers: {
+              'User-Agent': BGM_USER_AGENT,
+              ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+            },
+            ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
+            signal: AbortSignal.timeout(timeoutMs),
+          });
+
+          if (res.status === 429) {
+            const waitMs = parseRetryAfterMs(res.headers.get('retry-after'));
+            blockedUntil = Math.max(blockedUntil, Date.now() + waitMs);
+            if (attempt < BGM_MAX_RETRIES) {
+              console.warn(
+                `[bgm-client] HTTP 429 on ${method} ${path}, backing off ${Math.round(waitMs / 1000)}s (retry ${attempt + 1}/${BGM_MAX_RETRIES})`
+              );
+              await sleep(waitMs);
+              continue;
+            }
+          }
+
+          if ((res.status === 502 || res.status === 503 || res.status === 504) && attempt < BGM_MAX_RETRIES) {
+            const waitMs = 1500 * 2 ** attempt;
+            await sleep(waitMs);
+            continue;
+          }
+
+          if (!res.ok) {
+            const err = new Error(`BGM API HTTP ${res.status} on ${method} ${path}`);
+            err.status = res.status;
+            throw err;
+          }
+
+          return await res.json();
+        } catch (err) {
+          if (err?.status && err.status !== 429 && err.status < 500) {
+            throw err;
+          }
+          if (attempt >= BGM_MAX_RETRIES) {
+            throw err;
+          }
+          await sleep(1500 * 2 ** attempt);
+        }
+      }
+      throw new Error(`BGM API retries exhausted on ${method} ${path}`);
+    });
+  }
+
+  return {
+    async preview(sourceUrl, items) {
+      const data = await fetchJsonWithRetry('/api/extract/preview', {
+        method: 'POST',
+        body: { url: sourceUrl || '', games: items },
+        timeoutMs: 30_000,
+      });
+      return Array.isArray(data?.games) ? data.games : [];
+    },
+    async search(query) {
+      const cacheKey = query.trim().toLowerCase();
+      if (searchCache.has(cacheKey)) {
+        return searchCache.get(cacheKey);
+      }
+      const data = await fetchJsonWithRetry(`/api/games/search?q=${encodeURIComponent(query)}`, {
+        method: 'GET',
+        timeoutMs: 10_000,
+      });
+      const games = Array.isArray(data?.games) ? data.games : [];
+      searchCache.set(cacheKey, games);
+      return games;
+    },
+  };
+}
+
+async function resolveCandidatesWithBgm(candidates, { bgmApi, bgmClient, sourceUrl }) {
   if (!candidates || candidates.length === 0) {
     return {
       candidate_count: 0,
@@ -545,21 +700,8 @@ async function resolveCandidatesWithBgm(candidates, { bgmApi, sourceUrl }) {
     };
   }
 
+  const client = bgmClient || createBgmClient(bgmApi);
   const matchedFlags = new Array(candidates.length).fill(false);
-
-  async function callPreviewBatch(items) {
-    const res = await fetch(`${bgmApi.replace(/\/+$/, '')}/api/extract/preview`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ url: sourceUrl || '', games: items }),
-      signal: AbortSignal.timeout(30000),
-    });
-    if (!res.ok) {
-      throw new Error(`BGM preview API HTTP ${res.status}`);
-    }
-    const data = await res.json();
-    return Array.isArray(data?.games) ? data.games : [];
-  }
 
   // Pass 1: batch POST /api/extract/preview with bgg_id, gtin, and cleanedName
   for (let start = 0; start < candidates.length; start += PREVIEW_BATCH_SIZE) {
@@ -569,7 +711,7 @@ async function resolveCandidatesWithBgm(candidates, { bgmApi, sourceUrl }) {
       ...(c.bgg_id ? { bgg_id: c.bgg_id } : {}),
       ...(c.gtin ? { gtin: c.gtin } : {}),
     }));
-    const results = await callPreviewBatch(payload);
+    const results = await client.preview(sourceUrl, payload);
     for (let i = 0; i < slice.length; i += 1) {
       const r = results[i];
       if (r && r.status !== 'unrecognised' && r.slug) {
@@ -592,7 +734,10 @@ async function resolveCandidatesWithBgm(candidates, { bgmApi, sourceUrl }) {
 
   for (let start = 0; start < retryEntries.length; start += PREVIEW_BATCH_SIZE) {
     const slice = retryEntries.slice(start, start + PREVIEW_BATCH_SIZE);
-    const results = await callPreviewBatch(slice.map((r) => ({ name: r.name })));
+    const results = await client.preview(
+      sourceUrl,
+      slice.map((r) => ({ name: r.name }))
+    );
     for (let i = 0; i < slice.length; i += 1) {
       const r = results[i];
       if (r && r.status !== 'unrecognised' && r.slug) {
@@ -612,31 +757,19 @@ async function resolveCandidatesWithBgm(candidates, { bgmApi, sourceUrl }) {
     }
   }
 
-  const concurrency = 4;
-  for (let i = 0; i < searchTargets.length; i += concurrency) {
-    const batch = searchTargets.slice(i, i + concurrency);
-    await Promise.all(
-      batch.map(async ({ idx, query }) => {
-        try {
-          const res = await fetch(
-            `${bgmApi.replace(/\/+$/, '')}/api/games/search?q=${encodeURIComponent(query)}`,
-            { signal: AbortSignal.timeout(10000) }
-          );
-          if (!res.ok) return;
-          const data = await res.json();
-          const games = Array.isArray(data?.games) ? data.games : [];
-          const wanted = normalizeExactTitle(query);
-          const hit = games.some(
-            (g) =>
-              normalizeExactTitle(g.name) === wanted ||
-              (g.matched_name && normalizeExactTitle(g.matched_name) === wanted)
-          );
-          if (hit) matchedFlags[idx] = true;
-        } catch {
-          // ignore transient search error
-        }
-      })
-    );
+  for (const { idx, query } of searchTargets) {
+    try {
+      const games = await client.search(query);
+      const wanted = normalizeExactTitle(query);
+      const hit = games.some(
+        (g) =>
+          normalizeExactTitle(g.name) === wanted ||
+          (g.matched_name && normalizeExactTitle(g.matched_name) === wanted)
+      );
+      if (hit) matchedFlags[idx] = true;
+    } catch {
+      // ignore transient search error after retries
+    }
   }
 
   const matchedCount = matchedFlags.filter(Boolean).length;
@@ -770,7 +903,7 @@ async function checkShop(
   context,
   entry,
   profiles,
-  { matchBgm, bgmApi, pdpLimit, harvestedLinksByDomain, allCanaryShops }
+  { matchBgm, bgmApi, bgmClient, pdpLimit, harvestedLinksByDomain, allCanaryShops }
 ) {
   const profile = matchProfile(profiles, entry.url);
   const pageType = entry.page_type || profile?.page_type || 'catalog';
@@ -891,6 +1024,7 @@ async function checkShop(
         excludedAccessories = filtered.excludedAccessories;
         coverage = await resolveCandidatesWithBgm(filtered.candidates, {
           bgmApi,
+          bgmClient,
           sourceUrl: entry.url,
         });
         sampleSource = 'fixture';
@@ -920,6 +1054,7 @@ async function checkShop(
     const filtered = filterCandidates(rawItems, profile, hostname);
     const coverage = await resolveCandidatesWithBgm(filtered.candidates, {
       bgmApi,
+      bgmClient,
       sourceUrl: pdpUrls[0] || entry.url,
     });
     const minItems = entry.minItems ?? 1;
@@ -998,6 +1133,7 @@ async function checkShop(
         excludedAccessories = filtered.excludedAccessories;
         coverage = await resolveCandidatesWithBgm(filtered.candidates, {
           bgmApi,
+          bgmClient,
           sourceUrl: entry.url,
         });
         sampleSource = 'fixture';
@@ -1034,6 +1170,7 @@ async function checkShop(
     excludedAccessories = filtered.excludedAccessories;
     coverage = await resolveCandidatesWithBgm(filtered.candidates, {
       bgmApi,
+      bgmClient,
       sourceUrl: entry.url,
     });
     detail = `${coverage.matched_count}/${coverage.candidate_count} matched (${coverage.discovery_pct ?? 0}%)${excludedAccessories > 0 ? `, -${excludedAccessories} acc` : ''}`;
@@ -1193,12 +1330,14 @@ async function main() {
     viewport: { width: 1280, height: 800 },
   });
 
+  const bgmClient = matchBgm ? createBgmClient(bgmApi) : null;
   const harvestedLinksByDomain = new Map();
   const results = [];
   for (const shop of ordered) {
     const res = await checkShop(context, shop, profiles, {
       matchBgm,
       bgmApi,
+      bgmClient,
       pdpLimit,
       harvestedLinksByDomain,
       allCanaryShops: shops,
