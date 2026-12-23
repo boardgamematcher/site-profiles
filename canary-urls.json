@@ -4,204 +4,281 @@
     {
       "name": "Philibert Search / Category",
       "region": "FR",
+      "page_type": "catalog",
+      "public": true,
       "url": "https://www.philibertnet.com/fr/10808-jeux-de-societe",
       "minItems": 5
     },
     {
       "name": "Parkage Search",
       "region": "FR",
+      "page_type": "catalog",
+      "public": true,
       "url": "https://www.parkage.com/fr/recherche?q=wingspan",
       "minItems": 5
     },
     {
       "name": "Ludiprix Search",
       "region": "FR",
+      "page_type": "catalog",
+      "public": true,
       "url": "https://ludiprix.fr/item/search/?tags=2",
       "minItems": 5
     },
     {
+      "name": "Ludiprix Product Page",
+      "region": "FR",
+      "page_type": "product",
+      "public": true,
+      "url": "https://ludiprix.fr/item/show/1456",
+      "pdp_source_url": "https://ludiprix.fr/item/search/?tags=2",
+      "minItems": 1
+    },
+    {
       "name": "Esprit Jeu",
       "region": "FR",
+      "page_type": "catalog",
+      "public": true,
       "url": "https://www.espritjeu.com/jeux-de-societe",
       "minItems": 5
     },
     {
       "name": "Le Passe-Temps",
       "region": "FR",
+      "page_type": "catalog",
+      "public": true,
       "url": "https://www.le-passe-temps.com/12-jeux-de-societe",
       "minItems": 5
     },
     {
       "name": "Ludisphere",
       "region": "FR",
+      "page_type": "catalog",
+      "public": true,
       "url": "https://ludisphere.fr/collections/jeux-de-societe-famille",
       "minItems": 5
     },
     {
       "name": "Ludum",
       "region": "FR",
+      "page_type": "catalog",
+      "public": true,
       "url": "https://www.ludum.fr/12-jeux-de-societe",
       "minItems": 5
     },
     {
       "name": "Playin Board Games",
       "region": "FR",
+      "page_type": "catalog",
+      "public": true,
       "url": "https://www.play-in.com/fr/gamme/5/jeux-de-societe/catalogue",
       "minItems": 5
     },
     {
       "name": "Playin Promotions",
       "region": "FR",
+      "page_type": "promos",
+      "public": true,
       "url": "https://www.play-in.com/fr/offre/53/promotions",
       "minItems": 5
     },
     {
       "name": "Zatu Games",
       "region": "UK",
+      "page_type": "catalog",
+      "public": true,
       "url": "https://www.board-game.co.uk/category/board-games/",
       "minItems": 5
     },
     {
       "name": "Zatu Games Product Page",
       "region": "UK",
+      "page_type": "product",
+      "public": true,
       "url": "https://zatu.com/en-fr/products/pandemic-2013",
       "minItems": 1
     },
     {
       "name": "Chaos Cards Board Games",
       "region": "UK",
+      "page_type": "catalog",
+      "public": true,
       "url": "https://www.chaoscards.co.uk/shop/board-games/all-board-games",
       "minItems": 5
     },
     {
       "name": "Rebel.pl",
       "region": "PL",
+      "page_type": "catalog",
+      "public": true,
       "url": "https://www.rebel.pl/gry-planszowe/",
       "minItems": 5
     },
     {
       "name": "Rebel.pl Product Page",
       "region": "PL",
+      "page_type": "product",
+      "public": true,
       "url": "https://www.rebel.pl/gry-planszowe/talisman-magia-i-miecz-5.-edycja-2023549.html",
       "minItems": 1
     },
     {
       "name": "Planszomania",
       "region": "PL",
+      "page_type": "catalog",
+      "public": true,
       "url": "https://www.planszomania.pl/strategiczne/",
       "minItems": 5
     },
     {
       "name": "Planszomania Product Page",
       "region": "PL",
+      "page_type": "product",
+      "public": true,
       "url": "https://www.planszomania.pl/strategiczne/32131/Moonrollers.html",
       "minItems": 1
     },
     {
       "name": "DungeonDice",
       "region": "IT",
+      "page_type": "catalog",
+      "public": true,
       "url": "https://www.dungeondice.it/253-giochi-da-tavolo",
       "minItems": 5
     },
     {
       "name": "DungeonDice Offers",
       "region": "IT",
+      "page_type": "promos",
+      "public": true,
       "url": "https://www.dungeondice.it/366-offerte-a-tempo?disponibilita=disponibile-subito",
       "minItems": 5
     },
     {
       "name": "Amazon.de Product Page",
       "region": "DE",
+      "page_type": "product",
+      "public": true,
       "url": "https://www.amazon.de/dp/B099K434C4",
       "minItems": 1
     },
     {
       "name": "Amazon.com Product Page",
       "region": "US",
+      "page_type": "product",
+      "public": true,
       "url": "https://www.amazon.com/dp/B077MZ2MPW",
       "minItems": 1
     },
     {
       "name": "Amazon.pl Product Page",
       "region": "PL",
+      "page_type": "product",
+      "public": true,
       "url": "https://www.amazon.pl/dp/B07BYWG7S1",
       "minItems": 1
     },
     {
       "name": "Amazon.it Product Page",
       "region": "IT",
+      "page_type": "product",
+      "public": true,
       "url": "https://www.amazon.it/dp/B0CR1Q4TCJ",
       "minItems": 1
     },
     {
       "name": "Amazon.fr Product Page",
       "region": "FR",
+      "page_type": "product",
+      "public": true,
       "url": "https://www.amazon.fr/dp/B07FCLL8JB",
       "minItems": 1
     },
     {
       "name": "Amazon.co.uk Product Page",
       "region": "UK",
+      "page_type": "product",
+      "public": true,
       "url": "https://www.amazon.co.uk/dp/B077MZ2MPW",
       "minItems": 1
     },
     {
       "name": "BoardGameBliss",
       "region": "CA",
+      "page_type": "catalog",
+      "public": true,
       "url": "https://www.boardgamebliss.com/collections/all",
       "minItems": 5
     },
     {
       "name": "Fantasywelt",
       "region": "DE",
+      "page_type": "catalog",
+      "public": false,
       "url": "https://www.fantasywelt.de/Brettspiele",
       "minItems": 5
     },
     {
       "name": "Spiele-Offensive",
       "region": "DE",
+      "page_type": "catalog",
+      "public": true,
       "url": "https://www.spiele-offensive.de/index.php?cmd=neuheiten",
       "minItems": 5
     },
     {
       "name": "Milan Spiele",
       "region": "DE",
+      "page_type": "catalog",
+      "public": false,
       "url": "https://www.milan-spiele.de/index.php?cPath=1",
       "minItems": 5
     },
     {
       "name": "brettspielversand.de",
       "region": "DE",
+      "page_type": "catalog",
+      "public": false,
       "url": "https://www.brettspielversand.de/Brettspiele",
       "minItems": 5
     },
     {
       "name": "Kutami",
       "region": "DE",
+      "page_type": "catalog",
+      "public": true,
       "url": "https://www.kutami.de/brettspiele",
       "minItems": 5
     },
     {
       "name": "Spieletaxi",
       "region": "DE",
+      "page_type": "catalog",
+      "public": true,
       "url": "https://spieletaxi.de/Gesellschaftsspiele",
       "minItems": 5
     },
     {
       "name": "Miniature Market",
       "region": "US",
+      "page_type": "catalog",
+      "public": true,
       "url": "https://www.miniaturemarket.com/board-games.html",
       "minItems": 5
     },
     {
       "name": "GameNerdz",
       "region": "US",
+      "page_type": "catalog",
+      "public": true,
       "url": "https://www.gamenerdz.com/board-games",
       "minItems": 5
     },
     {
       "name": "CoolStuffInc",
       "region": "US",
+      "page_type": "catalog",
+      "public": false,
       "url": "https://www.coolstuffinc.com/main_boardGame.php",
       "minItems": 5
     }

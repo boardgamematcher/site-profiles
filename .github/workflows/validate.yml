@@ -5,12 +5,14 @@ on:
     paths:
       - profiles.json
       - schema.json
+      - canary-urls.json
       - .github/workflows/**
   push:
     branches: [main]
     paths:
       - profiles.json
       - schema.json
+      - canary-urls.json
       - .github/workflows/**
 
 jobs:
@@ -20,7 +22,9 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Validate JSON syntax
-        run: python3 -m json.tool profiles.json > /dev/null
+        run: |
+          python3 -m json.tool profiles.json > /dev/null
+          python3 -m json.tool canary-urls.json > /dev/null
 
       - name: Validate against schema
         uses: cardinalby/schema-validator-action@v3
@@ -41,10 +45,13 @@ jobs:
           print(f'All {len(names)} profiles have unique names')
           "
 
-      - name: Check all required fields present
+      - name: Check all required fields and taxonomy present
         run: |
           python3 -c "
           import json, sys
+          VALID_PAGE_TYPES = {'homepage', 'catalog', 'promos', 'product'}
+          VALID_REGIONS = {'FR', 'DE', 'PL', 'IT', 'US', 'UK', 'CA', 'EU', 'GLOBAL'}
+
           data = json.load(open('profiles.json'))
           errors = []
           for i, p in enumerate(data['profiles']):
@@ -64,9 +71,28 @@ jobs:
               for field in required:
                   if not p.get(field):
                       errors.append(f'Profile {i}: missing {field}')
+              if p.get('page_type') not in VALID_PAGE_TYPES:
+                  errors.append(f'Profile {i} ({p.get(\"name\")}): invalid page_type {p.get(\"page_type\")!r}')
+              if p.get('region') not in VALID_REGIONS:
+                  errors.append(f'Profile {i} ({p.get(\"name\")}): invalid region {p.get(\"region\")!r}')
+              if not isinstance(p.get('public'), bool):
+                  errors.append(f'Profile {i} ({p.get(\"name\")}): public must be boolean')
+
+          canary = json.load(open('canary-urls.json'))
+          for i, s in enumerate(canary.get('shops', [])):
+              for field in ('name', 'url'):
+                  if not s.get(field):
+                      errors.append(f'Canary {i}: missing {field}')
+              if s.get('page_type') not in VALID_PAGE_TYPES:
+                  errors.append(f'Canary {i} ({s.get(\"name\")}): invalid page_type {s.get(\"page_type\")!r}')
+              if s.get('region') not in VALID_REGIONS:
+                  errors.append(f'Canary {i} ({s.get(\"name\")}): invalid region {s.get(\"region\")!r}')
+              if not isinstance(s.get('public'), bool):
+                  errors.append(f'Canary {i} ({s.get(\"name\")}): public must be boolean')
+
           if errors:
               for e in errors:
                   print(e)
               sys.exit(1)
-          print(f'All {len(data[\"profiles\"])} profiles valid')
+          print(f'All {len(data[\"profiles\"])} profiles and {len(canary.get(\"shops\", []))} canary URLs valid')
           "
