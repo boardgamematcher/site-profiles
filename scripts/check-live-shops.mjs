@@ -52,7 +52,7 @@ function matchProfile(profiles, url) {
 }
 
 const CHALLENGE_RE =
-  /just a moment|attention required|verify you are human|cf-browser-verification|captcha|access denied/i;
+  /just a moment|attention required|verify you are human|cf-browser-verification|captcha|access denied|click the button below to continue shopping|not a robot|robot check|enter the characters you see below/i;
 
 async function checkShop(context, entry, profiles) {
   const profile = matchProfile(profiles, entry.url);
