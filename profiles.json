@@ -27,7 +27,19 @@
       "public": false,
       "region": "EU",
       "threshold": 0.8,
-      "url_pattern": "^https?://(?:www\\.veepee\\.(?:fr|de|es|it|at|lu|nl)|(?:fr|nl)\\.veepee\\.be|(?:es|it)\\.privalia\\.com)/[a-z]+/catalog/"
+      "url_pattern": "^https?://(?:www\\.veepee\\.(?:fr|de|es|it|at|lu|nl)|(?:fr|nl)\\.veepee\\.be|(?:es|it)\\.privalia\\.com)/[a-z]+/catalog/",
+      "domains": [
+        "veepee.fr",
+        "veepee.de",
+        "veepee.es",
+        "veepee.it",
+        "veepee.at",
+        "veepee.lu",
+        "veepee.nl",
+        "veepee.be",
+        "privalia.com"
+      ],
+      "wildcard_subdomains": true
     },
     {
       "card_selector": ".product-card",
@@ -178,7 +190,27 @@
       "region": "GLOBAL",
       "selector": "#productTitle",
       "threshold": 0.9,
-      "url_pattern": "amazon\\.(?:com|fr|de|co\\.uk|es|it|nl|se|pl|ca|com\\.au|co\\.jp|be|at|com\\.mx|com\\.br|in|sg)/(?:[^?#]*/)?(?:dp|gp/product)/[A-Z0-9]{10}(?:[/?#]|$)"
+      "url_pattern": "amazon\\.(?:com|fr|de|co\\.uk|es|it|nl|se|pl|ca|com\\.au|co\\.jp|be|at|com\\.mx|com\\.br|in|sg)/(?:[^?#]*/)?(?:dp|gp/product)/[A-Z0-9]{10}(?:[/?#]|$)",
+      "domains": [
+        "amazon.com",
+        "amazon.fr",
+        "amazon.de",
+        "amazon.co.uk",
+        "amazon.es",
+        "amazon.it",
+        "amazon.nl",
+        "amazon.se",
+        "amazon.pl",
+        "amazon.ca",
+        "amazon.com.au",
+        "amazon.co.jp",
+        "amazon.be",
+        "amazon.at",
+        "amazon.com.mx",
+        "amazon.com.br",
+        "amazon.in",
+        "amazon.sg"
+      ]
     },
     {
       "card_selector": "div[data-component-type=\"s-search-result\"]",
@@ -211,7 +243,27 @@
       "sale_price_selector": ".a-price[data-a-strike] .a-offscreen",
       "selector": "h2 span",
       "threshold": 0.8,
-      "url_pattern": "amazon\\.(com|fr|de|co\\.uk|es|it|nl|se|pl|ca|com\\.au|co\\.jp|be|at|com\\.mx|com\\.br|in|sg)/s\\?"
+      "url_pattern": "amazon\\.(com|fr|de|co\\.uk|es|it|nl|se|pl|ca|com\\.au|co\\.jp|be|at|com\\.mx|com\\.br|in|sg)/s\\?",
+      "domains": [
+        "amazon.com",
+        "amazon.fr",
+        "amazon.de",
+        "amazon.co.uk",
+        "amazon.es",
+        "amazon.it",
+        "amazon.nl",
+        "amazon.se",
+        "amazon.pl",
+        "amazon.ca",
+        "amazon.com.au",
+        "amazon.co.jp",
+        "amazon.be",
+        "amazon.at",
+        "amazon.com.mx",
+        "amazon.com.br",
+        "amazon.in",
+        "amazon.sg"
+      ]
     },
     {
       "card_selector": ".p13n-sc-uncoverable-faceout, .a-section",
@@ -242,7 +294,27 @@
       "region": "GLOBAL",
       "selector": "h2 span, .p13n-sc-truncate-desktop-type2",
       "threshold": 0.8,
-      "url_pattern": "amazon\\.(com|fr|de|co\\.uk|es|it|nl|se|pl|ca|com\\.au|co\\.jp|be|at|com\\.mx|com\\.br|in|sg)/(gp/|Best-Sellers|b[/\\?])"
+      "url_pattern": "amazon\\.(com|fr|de|co\\.uk|es|it|nl|se|pl|ca|com\\.au|co\\.jp|be|at|com\\.mx|com\\.br|in|sg)/(gp/|Best-Sellers|b[/\\?])",
+      "domains": [
+        "amazon.com",
+        "amazon.fr",
+        "amazon.de",
+        "amazon.co.uk",
+        "amazon.es",
+        "amazon.it",
+        "amazon.nl",
+        "amazon.se",
+        "amazon.pl",
+        "amazon.ca",
+        "amazon.com.au",
+        "amazon.co.jp",
+        "amazon.be",
+        "amazon.at",
+        "amazon.com.mx",
+        "amazon.com.br",
+        "amazon.in",
+        "amazon.sg"
+      ]
     },
     {
       "card_selector": "a[href^=\"/r/\"]",
@@ -829,7 +901,11 @@
       "region": "UK",
       "selector": "h1.product__title, h1",
       "threshold": 0.9,
-      "url_pattern": "(?:zatu\\.com/(?:[a-z]{2}(?:-[a-z]{2})?/)?products/|board-game\\.co\\.uk/product/)[^/?#]+"
+      "url_pattern": "(?:zatu\\.com/(?:[a-z]{2}(?:-[a-z]{2})?/)?products/|board-game\\.co\\.uk/product/)[^/?#]+",
+      "domains": [
+        "board-game.co.uk",
+        "zatu.com"
+      ]
     },
     {
       "card_selector": ".product-card",
@@ -850,7 +926,11 @@
       "sale_price_selector": ".f-price-item--regular",
       "selector": ".product-card__title a",
       "threshold": 0.8,
-      "url_pattern": "(?:zatu\\.com|board-game\\.co\\.uk)"
+      "url_pattern": "(?:zatu\\.com|board-game\\.co\\.uk)",
+      "domains": [
+        "board-game.co.uk",
+        "zatu.com"
+      ]
     },
     {
       "card_selector": ".store-pass-product",
@@ -1078,7 +1158,19 @@
       "sale_price_selector": ".product__card-price--guide",
       "selector": ".product__card-title",
       "threshold": 0.8,
-      "url_pattern": "coolshop\\.(dk|de|se|no|fi|nl|pl|is|co|com)/"
+      "url_pattern": "coolshop\\.(dk|de|se|no|fi|nl|pl|is|co|com)/",
+      "domains": [
+        "coolshop.dk",
+        "coolshop.de",
+        "coolshop.se",
+        "coolshop.no",
+        "coolshop.fi",
+        "coolshop.nl",
+        "coolshop.pl",
+        "coolshop.is",
+        "coolshop.co",
+        "coolshop.com"
+      ]
     },
     {
       "domain": "parkage.com",

@@ -6,6 +6,10 @@ on:
       - profiles.json
       - schema.json
       - canary-urls.json
+      - package.json
+      - runtime/**
+      - scripts/**
+      - tests/**
       - .github/workflows/**
   push:
     branches: [main]
@@ -13,6 +17,10 @@ on:
       - profiles.json
       - schema.json
       - canary-urls.json
+      - package.json
+      - runtime/**
+      - scripts/**
+      - tests/**
       - .github/workflows/**
 
 jobs:
@@ -20,6 +28,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
 
       - name: Validate JSON syntax
         run: |
@@ -32,67 +44,8 @@ jobs:
           file: profiles.json
           schema: schema.json
 
-      - name: Check for duplicate profiles
-        run: |
-          python3 -c "
-          import json, sys
-          data = json.load(open('profiles.json'))
-          names = [p['name'] for p in data['profiles']]
-          dupes = [n for n in names if names.count(n) > 1]
-          if dupes:
-              print(f'Duplicate profile names: {set(dupes)}')
-              sys.exit(1)
-          print(f'All {len(names)} profiles have unique names')
-          "
+      - name: Validate profiles, regexes & canary coverage
+        run: npm run validate
 
-      - name: Check all required fields and taxonomy present
-        run: |
-          python3 -c "
-          import json, sys
-          VALID_PAGE_TYPES = {'homepage', 'catalog', 'promos', 'product'}
-          VALID_REGIONS = {'FR', 'DE', 'PL', 'IT', 'US', 'UK', 'CA', 'EU', 'GLOBAL'}
-
-          data = json.load(open('profiles.json'))
-          errors = []
-          for i, p in enumerate(data['profiles']):
-              base = ['name', 'domain', 'url_pattern']
-              # data_source profiles (e.g. next_data) replace 'selector'
-              # with a strategy-specific config block; CSS-selector profiles
-              # still need 'selector'.
-              if p.get('data_source') == 'next_data':
-                  required = base + ['next_data']
-                  if not (p.get('next_data') or {}).get('items_path'):
-                      errors.append(f'Profile {i}: missing next_data.items_path')
-              elif p.get('data_source'):
-                  errors.append(f'Profile {i}: unknown data_source {p[\"data_source\"]!r}')
-                  continue
-              else:
-                  required = base + ['selector']
-              for field in required:
-                  if not p.get(field):
-                      errors.append(f'Profile {i}: missing {field}')
-              if p.get('page_type') not in VALID_PAGE_TYPES:
-                  errors.append(f'Profile {i} ({p.get(\"name\")}): invalid page_type {p.get(\"page_type\")!r}')
-              if p.get('region') not in VALID_REGIONS:
-                  errors.append(f'Profile {i} ({p.get(\"name\")}): invalid region {p.get(\"region\")!r}')
-              if not isinstance(p.get('public'), bool):
-                  errors.append(f'Profile {i} ({p.get(\"name\")}): public must be boolean')
-
-          canary = json.load(open('canary-urls.json'))
-          for i, s in enumerate(canary.get('shops', [])):
-              for field in ('name', 'url'):
-                  if not s.get(field):
-                      errors.append(f'Canary {i}: missing {field}')
-              if s.get('page_type') not in VALID_PAGE_TYPES:
-                  errors.append(f'Canary {i} ({s.get(\"name\")}): invalid page_type {s.get(\"page_type\")!r}')
-              if s.get('region') not in VALID_REGIONS:
-                  errors.append(f'Canary {i} ({s.get(\"name\")}): invalid region {s.get(\"region\")!r}')
-              if not isinstance(s.get('public'), bool):
-                  errors.append(f'Canary {i} ({s.get(\"name\")}): public must be boolean')
-
-          if errors:
-              for e in errors:
-                  print(e)
-              sys.exit(1)
-          print(f'All {len(data[\"profiles\"])} profiles and {len(canary.get(\"shops\", []))} canary URLs valid')
-          "
+      - name: Run unit tests
+        run: npm test

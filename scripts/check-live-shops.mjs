@@ -21,11 +21,13 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { execSync } from 'node:child_process';
 import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
+import ProfileEngine from '../runtime/index.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
+const ENGINE_SCRIPT_PATH = resolve(ROOT, 'runtime/profile-engine.js');
 
 const DEFAULT_BGM_API = process.env.BGM_API_URL || 'https://boardgamematcher.com';
 const DEFAULT_PDP_LIMIT = 10;
@@ -41,38 +43,6 @@ const BGM_MAX_RETRIES = 4;
 
 const CHALLENGE_RE =
   /just a moment|attention required|verify you are human|cf-browser-verification|captcha|access denied|click the button below to continue shopping|not a robot|robot check|enter the characters you see below|schaltfl[äa]che unten.*einkauf fortzufahren|geben sie die zeichen ein.*unten sehen|kein roboter|bouton ci-dessous.*continuer vos achats|saisissez les caract[èe]res.*ci-dessous|pas un robot|pulsante qui sotto.*continuare a fare acquisti|inserisci i caratteri.*qui sotto|non sei un robot|przycisk poni[żz]ej.*kontynuowa[ćc] zakupy|wpisz znaki.*poni[żz]ej|nie jeste[śs] robotem|bot[óo]n de abajo.*continuar comprando|introduce los caracteres.*abajo|no eres un robot/i;
-
-// Retail accessory / non-game filters aligned with bgm-companion-extension/src/lib/normalize.js
-const RETAIL_ACCESSORY_RE =
-  /\b(?:sleeves?|protege[ -]cartes?|boosters?|deck box|play[ -]?mat|acrylic standees pack|premium first player token|tapis de jeu|boite de rangement|(?:insert|rangement) (?:[\w-]+ )?compatible|rangement pour boite|supply set|trial deck|starter deck|deck de demarrage|figurine pop)\b/;
-const RETAIL_CASES_AND_COMPONENTS_RE =
-  /\b(?:accessory pack|deck case|deluxe upgrade|dice (?:trays?|cups?|towers?|sets?)|token (?:silos?|trays?|box(?:es)?)|board game (?:backpack|shoulder bag|organizer)|spielmatten?|kartenhullen|sortier(?:kasten|einsatz)|aufbewahrungsbox|ersatz(?:block|teile)|stickerpack|wurfel(?:turm|tablett|becher))\b/;
-const RETAIL_PL_IT_TCG_ACCESSORY_RE =
-  /\b(?:koszulki (?:na karty|ochronne)|wyprask[ai]|insert (?:do |dla |kompatybiln\w*)|organizer do gry|segregator(?:y)? na karty|pude[lł]k[oa] na karty|mata do gry|zestaw kosci|kosci do gry|(?:znaczniki|zetony) akrylowe|bustine (?:protettive|(?:per )?carte)|inserto (?:per |compatibile)|tappetino (?:da gioco|neoprene)|portamazzo|portadadi|raccoglitore (?:per )?carte|set di dadi|(?:torre|vassoio) lanciadadi|segnalini (?:in legno|acrilici)|elite trainer box|pokebox|tripack|coffret dresseur|deck de structure|structure deck|carte a l[' ]unite|single cards?)\b/;
-const RETAIL_NON_GAME_RE = /^(?:puzzles?|livres?)\b|\b\d+\s*(?:pieces|pcs)\b/;
-const TCG_CARD_CODE_RE = /^[a-z0-9]+\/[a-z0-9]+-[a-z]*\d+[a-z]*\b/;
-
-const AMAZON_FR_ACCESSORY_RE =
-  /\b(?:tapis (?:multijeux|(?:de )?jeux?|de cartes)|bloc de score|porte[ -]cartes a jouer|accessoires? (?:de jeux?|et protection|et fournitures)|sac (?:a dos )?jeux? de societe|kit de jeu de societe|rehausseur de cartes|plateau de cartes a jouer|etui a des|des? vierges?|jetons numerotes|pochettes zippees|distributeur de cartes|support a cartes|pions dada)\b/;
-const AMAZON_ACCESSORY_RE =
-  /\b(?:pochettes? de protection|play[ -]mats?|cartes? de remplacement|accessoires? pour|housses? de rangement|metal coins upgrade pack|puzzle (?:board|table)|(?:mahjong|battle|chipping) mat|token (?:keep|holder)|card (?:shuffler|tray|storage box)|board game (?:carrying bag|bag|storage bowls)|t-shirt|spielkartenstander|(?:spiel)?kartenhalter|brettspiel (?:rucksack|zubehor)|brettspielbander|brettspielmarken|puzzle sortier\w*|wurfel(?:matte|bretter|teller)|spielfiguren fur brettspiele|metallmunzen fur brettspiele|ratselbuch|spielbuch)\b/;
-const AMAZON_IMPRINT_RE =
-  /^(?:Catch Up Games|Lucky Egg|Unstable Games|Educational Insights|Stonemaier Games|USAopoly|Spin Master Games|Dynamite Games|Big Potato|ATM Gaming|ThinkFun|Hasbro(?!\s+(?:Gaming|Games)\b)|Jumbo(?!\s+Spiele\b)|Gigamic|Iello|Days of Wonder|Repos Production|Libellud|Space Cowboys|Game Factory|Piatnik|Pegasus Spiele|NSV)(?:\s*[-–—|:,]\s*|\s+)(?:\d{4,}[a-z]?(?:\s*[-–—|:]\s*|\s+))?/i;
-const AMAZON_BLURB_RE =
-  /(?:\s*[,;|]\s*|\s+[-–—]\s+|\s+I\s+)(?:version fran[çc]aise\s*\||jeu(?:x)? (?:de soci[ée]t[ée]|de cartes|de plateau|de strat[ée]gie|de dessin|[àa] identit[ée] secr[èe]te|d['’]ambiance)|[àa] partir de \d+ ans|nominiert zum spiel des jahres|familien quizspiel|aktionsspiel|der spieleklassiker|das (?:\p{L}+ )?(?:partyspiel|familienspiel|kartenspiel|strategiespiel)|a trivia game)(?!\p{L})/iu;
-const AMAZON_GAME_TYPE_RE =
-  /\s+(?:(?:party classic |classic |party |(?:mosaic tile-placement )?strategy )?board game|(?:fast family )?card game|kinderspiel|ratespiel|rasantes kartenspiel|jeu de cartes (?:science-fiction|tactique)|jeu de soci[ée]t[ée])(?=\s*(?:$|[,;|]|for\b|f[uü]r\b|pour\b|avec\b|with classic characters\b|family and kids\b|\d+\s*[-–]\s*\d+\s+joueurs\b))/i;
-
-const CATALOG_PUBLISHER_RE =
-  /^(?:Official\s+)?(?:Blackrock Games|Blue Orange|Mattel Games|Kosmos|Jumbo Spiele(?: Original)?|Schmidt Spiele(?:\s+\d{4,})?|CGE|Czech Games Edition|Asmodee|CMYK|Hasbro (?:Gaming|Games)|Ravensburger(?:\s+(?:Gesellschaftsspiel|Brettspiel|Kartenspiel))?(?:\s+\d{4,})?)(?:\s*[,|:]\s*|\s*[-–—]\s+|\s+)/i;
-const CATALOG_NOTE_RE =
-  /\s+(?:[-–—|]\s*|[[(]\s*)?(?:en stock|rupture de stock|pr[ée]commande|hors stock|pre[- ]?order|see price in cart|deutsche version|version fran[çc]aise|version anglaise|english version|german edition)[)\]]?$|\s+[[(](?:fr|en|de|vf|vo|englisch|deutsch|fran[çc]ais|it|pl|es)[)\]]$/i;
-const CATALOG_MARKETING_RE =
-  /\s*(?:[,;]|\s[-–—|])\s*(?:(?:board games?|party games?|family games?|familienspiel|gesellschaftsspiel|brettspiel|kartenspiel|partyspiel|w[uü]rfelspiel|silvesterspiel|schnelles partyspiel|digital die)\b|(?:award[- ]winning|preisgekr[oö]nt\p{L}*|(?:nomm[ée]|recommand[ée]) (?:à l['’]|au\s+)\p{L}+|spiel des jahres|d[eè]s \d+ ans|a mind reading|vibrant color guessing)\b).*$/iu;
-const CATALOG_GAME_DESCRIPTOR_RE =
-  /(?:\s+|\s*,\s*)(?:(?:classic )?board game|game(?=\s*\|)|(?:interaktives quizshow-)?brettspiel|karten-?spiel|w[uü]rfelspiel|strategiespiel|gesellschaftsspiel)(?=\s*(?:$|[,;|]|\([^)]*\)\s*(?:$|[-–—,;|])|[-–—]\s|for\b|f[uü]r\b|ages?\b|ab\b|aus der\b|in (?:der|einer|dose)\b|mit\b|\d+\b|:\s*(?:#\d+|award[- ]winning|gleich gedacht)\b)).*$/i;
-const CATALOG_PLAYERS_RE =
-  /(?:\s*[,;|]\s*|\s+)(?:(?:for|f[uü]r|pour)\s+)?\d+(?:\s*(?:[-–—]|to|bis|[àa])\s*\d+)?\+?\s+(?:players?|spieler|joueurs?)\s*$/i;
 
 function loadPlaywright() {
   const require = createRequire(import.meta.url);
@@ -106,15 +76,7 @@ function getSourceCommit() {
 }
 
 function matchProfile(profiles, url) {
-  for (const p of profiles) {
-    if (!p.url_pattern) continue;
-    try {
-      if (new RegExp(p.url_pattern, 'i').test(url)) return p;
-    } catch {
-      // ignore invalid regex
-    }
-  }
-  return null;
+  return ProfileEngine.matchProfile(profiles, url);
 }
 
 function extractHostname(url) {
@@ -147,170 +109,19 @@ function deriveShopIdentity(entry, profile) {
   return { shopSlug, shopName, domain };
 }
 
-function foldForFilter(str) {
-  return String(str || '')
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase();
-}
+const { normalizeExactTitle, buildTitleVariants, cleanTitle: cleanRetailTitle } = ProfileEngine;
 
-function normalizeExactTitle(name) {
-  return String(name || '')
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/['’`]/g, '')
-    .replace(/[^a-z0-9+]+/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
-
-function cleanAmazonTitle(name) {
-  const title = name
-    .replace(AMAZON_IMPRINT_RE, '')
-    .replace(/\s+by\s+\p{Lu}\p{L}+\s+\p{Lu}\p{L}+$/u, '')
-    .replace(/\s+spiel(?=,\s*partyspiel\b)/i, '')
-    .replace(/\s+I\s+kompetitives kommunikations-spiel$/i, '')
-    .replace(/,\s*c-rahmenlos$/i, '')
-    .replace(/\s+[-–—]\s+(?:Kosmos|Unexpected Games)(?=$|\s+[-–—]\s+jeu de )/i, '');
-  const suffix = title.search(AMAZON_BLURB_RE);
-  const type = title.search(AMAZON_GAME_TYPE_RE);
-  const cut = Math.min(...[suffix, type].filter((i) => i > 0));
-  if (!Number.isFinite(cut)) return title;
-  if (
-    /(?<!\p{L})(?:expansion|extension|erweiterung|[ée]dition|ausgabe|deluxe|collector|bundle|pack)\b/iu.test(
-      title.slice(cut)
-    )
-  ) {
-    return title;
-  }
-  return title
-    .slice(0, cut)
-    .replace(/\s+[-–—:|]$/, '')
-    .trim();
-}
-
-function cleanRetailTitle(rawTitle, hostname) {
-  const product = String(rawTitle || '')
-    .trim()
-    .replace(/\s+\(eco[- ]sleeve\)$/i, '');
-  if (!product) return null;
-
-  const name = /(?:^|\.)parkage\.com$/i.test(hostname)
-    ? product
-        .replace(
-          /\s+(?:[-–—]\s*|[[(]\s*)?(?:en stock|rupture de stock|precommande|précommande|hors stock|retour pr[ée]vu en [\p{L}]+ \d{4})[)\]]?$/iu,
-          ''
-        )
-        .replace(/\s+[-–—]\s+nomm[ée] pour l['’]as d['’]or(?: expert)? \d{4}$/i, '')
-        .replace(/^PKGamePack\s+(.+?)(?:\s+\(jeux?\b[^()]*\))?$/i, '$1')
-        .trim()
-    : product;
-
-  const folded = foldForFilter(name);
-  if (
-    RETAIL_ACCESSORY_RE.test(folded) ||
-    RETAIL_CASES_AND_COMPONENTS_RE.test(folded) ||
-    RETAIL_PL_IT_TCG_ACCESSORY_RE.test(folded) ||
-    RETAIL_NON_GAME_RE.test(folded) ||
-    TCG_CARD_CODE_RE.test(folded)
-  ) {
-    return null;
-  }
-
-  if (
-    /^(?:www\.)?amazon\.(?:com|fr|de|co\.uk|es|it|nl|se|pl|ca|com\.au|co\.jp|be|at|com\.mx|com\.br)$/i.test(
-      hostname
-    )
-  ) {
-    if (AMAZON_ACCESSORY_RE.test(folded) || AMAZON_FR_ACCESSORY_RE.test(folded)) return null;
-    return cleanAmazonTitle(name);
-  }
-  return name;
-}
-
-function buildTitleVariants(title) {
-  let withoutNotes = String(title || '').trim();
-  while (CATALOG_NOTE_RE.test(withoutNotes)) {
-    withoutNotes = withoutNotes.replace(CATALOG_NOTE_RE, '').trim();
-  }
-  const withoutPublisher = withoutNotes.replace(CATALOG_PUBLISHER_RE, '').trim();
-  const withoutMarketing = withoutPublisher
-    .replace(/[™®]/g, '')
-    .replace(CATALOG_MARKETING_RE, '')
-    .replace(CATALOG_GAME_DESCRIPTOR_RE, '')
-    .replace(/[,;]\s*ab \d+ jahren?\b.*$/i, '')
-    .replace(CATALOG_PLAYERS_RE, '')
-    .replace(/^(.+?) Game$/i, /^Official Hasbro Games\b/i.test(withoutNotes) ? '$1' : '$&')
-    .trim();
-  const withoutExpansion = /\S\s*[：:]\s+\S|\S\s+[-–—|]\s+\S/.test(withoutMarketing)
-    ? withoutMarketing.replace(/(?:\s+[-–—|])?\s+(?:expansion|erweiterung)\s*$/i, '').trim()
-    : withoutMarketing;
-  return [...new Set([withoutNotes, withoutPublisher, withoutMarketing, withoutExpansion].filter(Boolean))];
-}
-
-function applyProfileNameCleanup(name, profile) {
-  let out = String(name || '');
-  if (profile?.filters?.trim !== false) out = out.trim();
-  const cleanup = profile?.name_cleanup;
-  if (cleanup?.strip_prefix_pattern) {
-    try {
-      out = out.replace(new RegExp(cleanup.strip_prefix_pattern, 'i'), '');
-    } catch {
-      // ignore invalid regex
-    }
-  }
-  if (cleanup?.strip_suffix_pattern) {
-    try {
-      out = out.replace(new RegExp(cleanup.strip_suffix_pattern, 'i'), '');
-    } catch {
-      // ignore invalid regex
-    }
-  }
-  return out.trim();
-}
-
-function filterCandidates(rawCandidates, profile, hostname) {
-  const excludeRes = (profile?.filters?.exclude || [])
-    .map((pat) => {
-      try {
-        return new RegExp(pat, 'i');
-      } catch {
-        return null;
-      }
-    })
-    .filter(Boolean);
-  const includeRes = Array.isArray(profile?.filters?.include)
-    ? profile.filters.include
-        .map((pat) => {
-          try {
-            return new RegExp(pat, 'i');
-          } catch {
-            return null;
-          }
-        })
-        .filter(Boolean)
-    : null;
+export function filterCandidates(rawCandidates, profile, hostname) {
   const dedup = profile?.filters?.deduplicate !== false;
-
   const seen = new Set();
   const kept = [];
   let excludedAccessories = 0;
 
   for (const item of rawCandidates) {
-    const cleaned = applyProfileNameCleanup(item.name, profile);
-    if (!cleaned) continue;
+    const baseName = String(item.name || '').trim();
+    if (!baseName) continue;
 
-    if (includeRes && !includeRes.some((re) => re.test(cleaned))) {
-      excludedAccessories += 1;
-      continue;
-    }
-    if (excludeRes.some((re) => re.test(cleaned))) {
-      excludedAccessories += 1;
-      continue;
-    }
-
-    const retailClean = cleanRetailTitle(cleaned, hostname);
+    const retailClean = cleanRetailTitle(baseName, hostname);
     if (!retailClean) {
       excludedAccessories += 1;
       continue;
@@ -327,7 +138,7 @@ function filterCandidates(rawCandidates, profile, hostname) {
     if (dedup && key) seen.add(key);
 
     kept.push({
-      rawName: cleaned,
+      rawName: baseName,
       cleanedName: retailClean,
       bgg_id: item.bgg_id ?? null,
       gtin: item.gtin ?? null,
@@ -357,189 +168,45 @@ function findFixturePath(entry, shopSlug, pageType) {
   return null;
 }
 
-async function extractDomFromPage(page, profile, pageType, pageUrl) {
-  return page.evaluate(
-    ({ p, type, url }) => {
-      function parseBggIdFromHref(href) {
-        if (!href) return null;
-        const m = String(href).match(/boardgamegeek\.com\/boardgame\/(\d+)/i);
-        return m ? Number(m[1]) : null;
-      }
-
-      function normalizeGtin14(raw) {
-        const digits = String(raw || '').replace(/\D+/g, '');
-        if (digits.length === 8 || digits.length === 12 || digits.length === 13 || digits.length === 14) {
-          return digits.padStart(14, '0');
-        }
-        return null;
-      }
-
-      function extractJsonLdProduct() {
-        const scripts = [...document.querySelectorAll('script[type="application/ld+json"]')];
-        const stack = [];
-        for (const s of scripts) {
-          try {
-            const parsed = JSON.parse(s.textContent || '');
-            if (Array.isArray(parsed)) stack.push(...parsed);
-            else if (parsed) stack.push(parsed);
-          } catch {
-            // ignore malformed JSON-LD
-          }
-        }
-        while (stack.length > 0) {
-          const node = stack.shift();
-          if (!node || typeof node !== 'object') continue;
-          if (Array.isArray(node['@graph'])) stack.push(...node['@graph']);
-          const nodeType = node['@type'];
-          const isProduct =
-            nodeType === 'Product' ||
-            (Array.isArray(nodeType) && nodeType.includes('Product'));
-          if (isProduct) {
-            const gtin =
-              normalizeGtin14(node.gtin14) ||
-              normalizeGtin14(node.gtin13) ||
-              normalizeGtin14(node.gtin12) ||
-              normalizeGtin14(node.gtin8) ||
-              normalizeGtin14(node.gtin) ||
-              normalizeGtin14(node.ean);
-            return {
-              name: typeof node.name === 'string' ? node.name.trim() : '',
-              gtin,
-            };
-          }
-        }
-        return { name: '', gtin: null };
-      }
-
-      function extractFallbackTitle(fallbacks) {
-        for (const fb of fallbacks || []) {
-          if (typeof fb === 'string') {
-            const text = document.querySelector(fb)?.textContent?.trim();
-            if (text) return text;
-          } else if (fb && typeof fb === 'object') {
-            if (fb.type === 'json_ld') {
-              const ld = extractJsonLdProduct();
-              if (ld.name) return ld.name;
-            } else if (fb.type === 'meta' && fb.selector) {
-              const el = document.querySelector(fb.selector);
-              let val = el?.getAttribute(fb.attr || 'content')?.trim() || '';
-              if (val && fb.strip_prefix_pattern) {
-                try {
-                  val = val.replace(new RegExp(fb.strip_prefix_pattern, fb.flags || 'i'), '');
-                } catch {}
-              }
-              if (val && fb.strip_suffix_pattern) {
-                try {
-                  val = val.replace(new RegExp(fb.strip_suffix_pattern, fb.flags || 'i'), '');
-                } catch {}
-              }
-              if (val.trim()) return val.trim();
-            } else if (fb.selector) {
-              const text = document.querySelector(fb.selector)?.textContent?.trim();
-              if (text) return text;
-            }
-          }
-        }
-        return '';
-      }
-
-      const cardSel = p.card_selector;
-      const titleSel = p.selector;
-      const imgSel = p.image_selector || 'img';
-      const bggSel = p.bgg_id_selector || p.product_overlay?.bgg_link_selector || null;
-
-      if (type === 'product') {
-        const ld = extractJsonLdProduct();
-        let name = '';
-        if (p.primary_selector) {
-          name = document.querySelector(p.primary_selector)?.textContent?.trim() || '';
-        }
-        if (!name && titleSel) {
-          name = document.querySelector(titleSel)?.textContent?.trim() || '';
-        }
-        if (!name && p.product_overlay?.title_fallbacks) {
-          name = extractFallbackTitle(p.product_overlay.title_fallbacks);
-        }
-        const bggHref = bggSel ? document.querySelector(bggSel)?.getAttribute('href') : null;
-        const bggId = parseBggIdFromHref(bggHref);
-        const cards = cardSel ? document.querySelectorAll(cardSel).length : 0;
-        const items = name ? [{ name, bgg_id: bggId, gtin: ld.gtin }] : [];
-        return {
-          cards,
-          titleMatches: name ? 1 : 0,
-          validItems: items.length,
-          items,
-          samples: items.slice(0, 3).map((i) => i.name),
-          links: [],
-        };
-      }
-
-      const cards = cardSel ? [...document.querySelectorAll(cardSel)] : [];
-      const titlesOnly = titleSel ? [...document.querySelectorAll(titleSel)] : [];
-      const items = [];
-      const linkSet = new Set();
-
-      function recordHref(el) {
-        if (!el) return;
-        const a = el.matches?.('a[href]') ? el : el.querySelector?.('a[href]');
-        const href = a?.getAttribute('href');
-        if (!href || href.startsWith('#') || href.startsWith('javascript:')) return;
-        try {
-          linkSet.add(new URL(href, url || document.baseURI).href);
-        } catch {
-          // ignore malformed URL
-        }
-      }
-
-      if (cards.length > 0) {
-        for (const card of cards) {
-          const imgRoot = p.image_in_previous_sibling ? card.previousElementSibling : card;
-          const img = imgRoot?.querySelector(imgSel);
-          const titleEl = titleSel ? card.querySelector(titleSel) : null;
-          const name = titleEl?.textContent?.trim() || '';
-          const hasImg = Boolean(
-            img &&
-              (img.getAttribute('src') ||
-                img.getAttribute('data-src') ||
-                img.getAttribute('data-lazy-src') ||
-                img.getAttribute('srcset'))
-          );
-          if (name && hasImg) {
-            const bggHref = bggSel ? card.querySelector(bggSel)?.getAttribute('href') : null;
-            items.push({ name, bgg_id: parseBggIdFromHref(bggHref), gtin: null });
-            recordHref(titleEl);
-            recordHref(card);
-          }
-        }
-      } else {
-        for (const el of titlesOnly) {
-          const name = el.textContent?.trim() || '';
-          if (name) {
-            items.push({ name, bgg_id: null, gtin: null });
-            recordHref(el);
-          }
-        }
-      }
-
-      // Also scan page anchors as fallback for PDP link harvesting
-      if (linkSet.size < 25) {
-        for (const a of document.querySelectorAll('a[href]')) {
-          recordHref(a);
-          if (linkSet.size >= 150) break;
-        }
-      }
-
-      return {
-        cards: cards.length,
-        titleMatches: titlesOnly.length,
-        validItems: items.length,
-        items,
-        samples: items.slice(0, 3).map((i) => i.name),
-        links: [...linkSet],
-      };
+/**
+ * PlaywrightDocumentAdapter: injects the canonical runtime/profile-engine.js into the live
+ * Chromium page and delegates DOM / __NEXT_DATA__ / JSON-LD / GTIN-14 extraction to ProfileEngine.
+ */
+export function createPlaywrightDocumentAdapter(page, { enginePath = ENGINE_SCRIPT_PATH } = {}) {
+  return {
+    async extract(profile, pageType, pageUrl) {
+      await page.addScriptTag({ path: enginePath });
+      return page.evaluate(
+        ({ p, type, url }) => {
+          const effectiveProfile = { ...p, page_type: type || p.page_type };
+          const res = window.ProfileEngine.extractPage(document, url, effectiveProfile, {
+            filterAccessories: false,
+            requireImage: Boolean(p.card_selector && type !== 'product'),
+            includeLinks: type !== 'product',
+            includeRawName: true,
+          });
+          const items = res.items.map((it) => ({
+            name: it.name,
+            bgg_id: it.bgg_id ?? null,
+            gtin: it.gtin ?? null,
+          }));
+          return {
+            cards: res.stats.cards,
+            titleMatches: res.stats.titleMatches,
+            validItems: items.length,
+            items,
+            samples: items.slice(0, 3).map((i) => i.name),
+            links: res.links,
+          };
+        },
+        { p: profile, type: pageType, url: pageUrl }
+      );
     },
-    { p: profile, type: pageType, url: pageUrl }
-  );
+  };
+}
+
+async function extractDomFromPage(page, profile, pageType, pageUrl) {
+  return createPlaywrightDocumentAdapter(page).extract(profile, pageType, pageUrl);
 }
 
 function sleep(ms) {
@@ -564,7 +231,7 @@ function parseRetryAfterMs(headerVal, fallbackMs = 11_000) {
  * Stays under Cloudflare's 20 req/10s edge limit and the origin's 60 req/60s burst limit,
  * deduplicates Pass 3 search queries across shops, and backs off on HTTP 429 / 5xx.
  */
-function createBgmClient(bgmApi) {
+export function createBgmClient(bgmApi) {
   const baseUrl = bgmApi.replace(/\/+$/, '');
   const timestamps = [];
   const searchCache = new Map();
@@ -690,7 +357,7 @@ function createBgmClient(bgmApi) {
   };
 }
 
-async function resolveCandidatesWithBgm(candidates, { bgmApi, bgmClient, sourceUrl }) {
+export async function resolveCandidatesWithBgm(candidates, { bgmApi, bgmClient, sourceUrl }) {
   if (!candidates || candidates.length === 0) {
     return {
       candidate_count: 0,
@@ -1334,6 +1001,7 @@ async function main() {
   const { chromium } = loadPlaywright();
   const browser = await chromium.launch({ headless: true });
   const context = await browser.newContext({
+    bypassCSP: true,
     userAgent:
       'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
     locale: 'en-US',
@@ -1375,7 +1043,12 @@ async function main() {
   }
 }
 
-main().catch((err) => {
-  console.error(err);
-  process.exit(2);
-});
+const isDirectRun =
+  process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href;
+
+if (isDirectRun) {
+  main().catch((err) => {
+    console.error(err);
+    process.exit(2);
+  });
+}

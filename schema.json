@@ -37,7 +37,12 @@
           }
         }
       ],
+      "additionalProperties": false,
       "properties": {
+        "card_selector": {
+          "description": "Optional CSS selector for the product card container wrapping title, image, and price elements.",
+          "type": "string"
+        },
         "catalog_badges": {
           "description": "When true, the extension injects a BGM info badge on the image of each card (card_selector + image_selector, title from selector) whose title matches a game known to BoardGameMatcher. Opt-in; listing pages only.",
           "type": "boolean"
@@ -52,6 +57,15 @@
         "domain": {
           "description": "Primary domain without www (e.g., 'amazon.com'). Used by the browser extension for quick matching.",
           "type": "string"
+        },
+        "domains": {
+          "description": "Optional explicit list of apex domains covered by a multi-TLD or multi-brand profile (e.g., ['amazon.com', 'amazon.fr', ...]). When omitted, defaults to [domain]. Used to derive extension manifest match patterns and host permissions.",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array",
+          "uniqueItems": true
         },
         "filters": {
           "description": "Post-extraction filters applied to the extracted text.",
@@ -93,6 +107,10 @@
         "image_in_previous_sibling": {
           "description": "When true, image_selector is looked up in the element right before the card (card_selector) instead of inside it. For shops that put the cover in a neighbouring cell (e.g. Ludiprix lists).",
           "type": "boolean"
+        },
+        "image_selector": {
+          "description": "Optional CSS selector targeting the product cover image inside a card (or in its previous sibling when image_in_previous_sibling is true).",
+          "type": "string"
         },
         "name_cleanup": {
           "description": "Optional regex strips applied to the extracted name. Works for both DOM-based and next_data profiles.",
@@ -167,6 +185,14 @@
           },
           "type": "object"
         },
+        "price_selector": {
+          "description": "Optional CSS selector targeting the regular product price element.",
+          "type": "string"
+        },
+        "sale_price_selector": {
+          "description": "Optional CSS selector targeting the discounted/sale product price element.",
+          "type": "string"
+        },
         "bgg_id_selector": {
           "description": "Optional CSS selector targeting an anchor whose href contains a BoardGameGeek URL (e.g. boardgamegeek.com/boardgame/12345). When present, the extension extracts the numeric BGG ID from that href and passes it to the preview API for unambiguous catalog matching — useful when multiple games share the same title.",
           "type": "string"
@@ -212,26 +238,7 @@
                       "flags": {
                         "type": "string"
                       },
-                      "public": {
-          "description": "Whether this profile is publicly listed on /companion (true for shops with catalog_badges or product_overlay).",
-          "type": "boolean"
-        },
-        "region": {
-          "description": "Primary geographic region of the shop.",
-          "enum": [
-            "FR",
-            "DE",
-            "PL",
-            "IT",
-            "US",
-            "UK",
-            "CA",
-            "EU",
-            "GLOBAL"
-          ],
-          "type": "string"
-        },
-        "selector": {
+                      "selector": {
                         "type": "string"
                       },
                       "strip_prefix_pattern": {
@@ -291,6 +298,11 @@
         "url_pattern": {
           "description": "Regex pattern matched against the full URL. Used by the website for precise matching. First match wins \u2014 put specific patterns before generic ones.",
           "type": "string"
+        },
+        "wildcard_subdomains": {
+          "default": false,
+          "description": "When true, manifest host_permissions use wildcard subdomain patterns (*://*.<domain>/*) for all domains in this profile (e.g., fr.veepee.be, es.privalia.com).",
+          "type": "boolean"
         }
       },
       "type": "object"
