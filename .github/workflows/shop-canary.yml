@@ -61,15 +61,15 @@ jobs:
 
       - name: Post daily coverage report to BGM
         id: ingest
-        if: always() && github.event.inputs.only == '' && hashFiles('coverage-report.json') != ''
+        if: always() && github.event.inputs.only == '' && (github.event_name == 'schedule' || github.ref == 'refs/heads/main') && hashFiles('coverage-report.json') != ''
         env:
           BGM_INTERNAL_COVERAGE_TOKEN: ${{ secrets.BGM_INTERNAL_COVERAGE_TOKEN }}
         run: |
           if [ -z "$BGM_INTERNAL_COVERAGE_TOKEN" ]; then
-            echo "::notice::BGM_INTERNAL_COVERAGE_TOKEN secret not set — skipping ingestion POST."
-            exit 0
+            echo "::error::BGM_INTERNAL_COVERAGE_TOKEN secret is not set."
+            exit 1
           fi
-          HTTP_CODE=$(curl -sS -o coverage-ingest-response.json -w "%{http_code}" \
+          HTTP_CODE=$(curl -sS --connect-timeout 10 --max-time 60 -o coverage-ingest-response.json -w "%{http_code}" \
             -X POST "https://boardgamematcher.com/api/internal/companion/coverage" \
             -H "Authorization: Bearer ${BGM_INTERNAL_COVERAGE_TOKEN}" \
             -H "Content-Type: application/json" \
@@ -79,7 +79,8 @@ jobs:
           cat coverage-ingest-response.json || true
           echo ""
           if [ "$HTTP_CODE" -lt 200 ] || [ "$HTTP_CODE" -ge 300 ]; then
-            echo "::warning::Coverage ingestion returned HTTP $HTTP_CODE"
+            echo "::error::Coverage ingestion returned HTTP $HTTP_CODE"
+            exit 1
           fi
 
       - name: Open or update GitHub issue on DOM breakage
