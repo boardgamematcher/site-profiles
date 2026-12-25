@@ -180,10 +180,15 @@
         "insert_position": "beforeend",
         "title_fallbacks": [
           {
+            "selector": "script[type=\"application/ld+json\"]",
+            "type": "json_ld"
+          },
+          {
             "attr": "content",
             "selector": "meta[property=\"og:title\"]",
             "type": "meta"
-          }
+          },
+          "#title"
         ]
       },
       "public": true,

@@ -48,7 +48,7 @@
   const RETAIL_CASES_AND_COMPONENTS_RE =
     /\b(?:accessory pack|deck case|deluxe upgrade|dice (?:trays?|cups?|towers?|sets?)|token (?:silos?|trays?|box(?:es)?)|board game (?:backpack|shoulder bag|organizer)|spielmatten?|kartenhullen|sortier(?:kasten|einsatz)|aufbewahrungsbox|ersatz(?:block|teile)|stickerpack|wurfel(?:turm|tablett|becher))\b/;
   const RETAIL_PL_IT_TCG_ACCESSORY_RE =
-    /\b(?:koszulki (?:na karty|ochronne)|wyprask[ai]|insert (?:do |dla |kompatybiln\w*)|organizer do gry|segregator(?:y)? na karty|pude[lł]k[oa] na karty|mata do gry|zestaw kosci|kosci do gry|(?:znaczniki|zetony) akrylowe|bustine (?:protettive|(?:per )?carte)|inserto (?:per |compatibile)|tappetino (?:da gioco|neoprene)|portamazzo|portadadi|raccoglitore (?:per )?carte|set di dadi|(?:torre|vassoio) lanciadadi|segnalini (?:in legno|acrilici)|elite trainer box|pokebox|tripack|coffret dresseur|deck de structure|structure deck|carte a l[' ]unite|single cards?)\b/;
+    /\b(?:koszulki (?:na karty|ochronne)|wyprask[ai]|insert (?:do |dla |kompatybiln\w*)|organizer do gry|segregator(?:y)? na karty|pude[lł]k[oa] na karty|mata do gry|zestaw kosci|kosci do gry|(?:znaczniki|zetony) akrylowe|bustine (?:protettive|(?:per )?carte)|inserto (?:per |compatibile)|tappetino (?:da gioco|neoprene)|portamazzo|portadadi|raccoglitore (?:per )?carte|set di dadi|(?:torre|vassoio) lanciadadi|segnalini (?:in legno|acrilici)|elite trainer box|pokebox|tripack|coffret dresseur|deck de structure|structure deck|carte a l[' ]unite|single cards?)\b|\[(?:common|uncommon|rare|mythic(?: rare)?|foil|galaxy foil|showcase|borderless|extended art|full art)\]|\b(?:cardfight!!\s*vanguard|yu-gi-oh!?|pokemon\s+tcg)\b.*\b(?:booster|random\s+master\s+decks?|starter\s+deck|structure\s+deck|single\s+cards?)\b/;
   const RETAIL_NON_GAME_RE = /^(?:puzzles?|livres?)\b|\b\d+\s*(?:pieces|pcs)\b/;
   const TCG_CARD_CODE_RE = /^[a-z0-9]+\/[a-z0-9]+-[a-z]*\d+[a-z]*\b/;
 
@@ -59,16 +59,18 @@
   const AMAZON_HOST_RE =
     /^(?:www\.)?amazon\.(?:com|fr|de|co\.uk|es|it|nl|se|pl|ca|com\.au|co\.jp|be|at|com\.mx|com\.br|in|sg)$/i;
   const AMAZON_IMPRINT_RE =
-    /^(?:Catch Up Games|Lucky Egg|Unstable Games|Educational Insights|Stonemaier Games|USAopoly|Spin Master Games|Dynamite Games|Big Potato|ATM Gaming|ThinkFun|Hasbro(?!\s+(?:Gaming|Games)\b)|Jumbo(?!\s+Spiele\b)|Gigamic|Iello|Days of Wonder|Repos Production|Libellud|Space Cowboys|Game Factory|Piatnik|Pegasus Spiele|NSV)(?:\s*[-–—|:,]\s*|\s+)(?:\d{4,}[a-z]?(?:\s*[-–—|:]\s*|\s+))?/i;
+    /^(?:Catch Up Games|Lucky Egg|Unstable Games|Educational Insights|Stonemaier Games|USAopoly|Spin Master(?: Games)?|Dynamite Games|Big Potato|ATM Gaming|ThinkFun|Hasbro(?!\s+(?:Gaming|Games)\b)|Jumbo(?!\s+Spiele\b)|Gigamic|Iello|Days of Wonder|Repos Production|Libellud|Space Cowboys|Game Factory|Piatnik|Pegasus(?: Spiele)?|NSV|Asmodee(?:\s+Italia)?|Rebel|CMYK|CGE|Czech Games Edition|Z-Man Games|Devir|Portal Games|Lucky Duck Games|Cranio Creations|Ghenos Games|DV Giochi|Hans im Gl[üu]ck|Feuerland|Queen Games|Lookout(?: Spiele)?|Exploding Kittens)(?:\s*[-–—|:,]\s*|\s+)(?:\d{4,}[a-z]?(?:\s*[-–—|:]\s*|\s+))?/i;
   const AMAZON_BLURB_RE =
-    /(?:\s*[,;|]\s*|\s+[-–—]\s+|\s+I\s+)(?:version fran[çc]aise\s*\||jeu(?:x)? (?:de soci[ée]t[ée]|de cartes|de plateau|de strat[ée]gie|de dessin|[àa] identit[ée] secr[èe]te|d['’]ambiance)|[àa] partir de \d+ ans|nominiert zum spiel des jahres|familien quizspiel|aktionsspiel|der spieleklassiker|das (?:\p{L}+ )?(?:partyspiel|familienspiel|kartenspiel|strategiespiel)|a trivia game)(?!\p{L})/iu;
+    /(?:\s*[,;|]\s*|\s+[-–—]\s+|\s+I\s+)(?:version fran[çc]aise\s*\||versione italiana|jeu(?:x)? (?:de soci[ée]t[ée]|de cartes|de plateau|de strat[ée]gie|de dessin|[àa] identit[ée] secr[èe]te|d['’]ambiance)|[àa] partir de \d+ ans|nominiert zum spiel des jahres|game of the year(?:\s+\d{4})?|family board game|familien quizspiel|aktionsspiel|der spieleklassiker|das (?:\p{L}+ )?(?:partyspiel|familienspiel|kartenspiel|strategiespiel)|a trivia game|gra planszowa|gra rodzinna|wiek \d+\+|\d+-\d+ graczy|czas rozgrywki|gioco da tavolo|gioco di societ[àa]|the beautifully [^\n|]+board game)(?!\p{L})/iu;
   const AMAZON_GAME_TYPE_RE =
-    /\s+(?:(?:party classic |classic |party |(?:mosaic tile-placement )?strategy )?board game|(?:fast family )?card game|kinderspiel|ratespiel|rasantes kartenspiel|jeu de cartes (?:science-fiction|tactique)|jeu de soci[ée]t[ée])(?=\s*(?:$|[,;|]|for\b|f[uü]r\b|pour\b|avec\b|with classic characters\b|family and kids\b|\d+\s*[-–]\s*\d+\s+joueurs\b))/i;
+    /\s+(?:(?:party classic |classic |party |base |(?:mosaic tile-placement )?strategy )?board game|(?:fast family )?card game|base game|kinderspiel|ratespiel|rasantes kartenspiel|jeu de cartes (?:science-fiction|tactique)|jeu de soci[ée]t[ée]|gra planszowa|gioco da tavolo)(?=\s*(?:$|[,;|]|for\b|f[uü]r\b|pour\b|avec\b|with classic characters\b|family and kids\b|\d+\s*[-–]\s*\d+\s+joueurs\b))/i;
+  const AMAZON_EDITION_PAREN_RE =
+    /\s+\((?:edycja polska|polska edycja|nowa edycja|edizione italiana|nuova edizione|deutsche ausgabe|version fran[çc]aise|english edition|french edition|german edition|italian edition|polish edition)\)\s*$/i;
 
   const CATALOG_PUBLISHER_RE =
     /^(?:Official\s+)?(?:Blackrock Games|Blue Orange|Mattel Games|Kosmos|Jumbo Spiele(?: Original)?|Schmidt Spiele(?:\s+\d{4,})?|CGE|Czech Games Edition|Asmodee|CMYK|Hasbro (?:Gaming|Games)|Ravensburger(?:\s+(?:Gesellschaftsspiel|Brettspiel|Kartenspiel))?(?:\s+\d{4,})?)(?:\s*[,|:]\s*|\s*[-–—]\s+|\s+)/i;
   const CATALOG_NOTE_RE =
-    /\s+(?:[-–—|]\s*|[[(]\s*)?(?:en stock|rupture de stock|pr[ée]commande|hors stock|pre[- ]?order|see price in cart|deutsche version|version fran[çc]aise|version anglaise|english version|german edition)[)\]]?$|\s+[[(](?:fr|en|de|it|pl|es|vf|vo|englisch|deutsch|fran[çc]ais)[)\]]$/i;
+    /\s+(?:[-–—|]\s*|[[(]\s*)?(?:en stock|rupture de stock|pr[ée]commande|hors stock|pre[- ]?order|see price in cart|deutsche version|version fran[çc]aise|version anglaise|english version|german edition|edycja polska|polska edycja|nowa edycja|edycja jubileuszowa|edizione italiana|nuova edizione|deutsche ausgabe|franz[öo]sische ausgabe)[)\]]?$|\s+[[(](?:fr|en|de|it|pl|es|vf|vo|uk|ita|eng|engl\.?|dt\.?|frz\.?|ital\.?|poln\.?|englisch|deutsch|fran[çc]ais|polski|polska|italiano|multilingual|(?:\d+\.|2nd|3rd|revised|deluxe|retail)\s+edition)[)\]]$|(?:\s*[-–—]\s*|\s+)(?:engl|de|dt|fr|it|pl)\.$|\s*(?::|[-–—])\s*gra planszowa$|\s+\+\s+[^+]+\bomaggio$|\s+\(UK\)\s+The Official Board Game$/i;
   const CATALOG_MARKETING_RE =
     /\s*(?:[,;]|\s[-–—|])\s*(?:(?:board games?|party games?|family games?|familienspiel|gesellschaftsspiel|brettspiel|kartenspiel|partyspiel|w[uü]rfelspiel|silvesterspiel|schnelles partyspiel|digital die)\b|(?:award[- ]winning|preisgekr[oö]nt\p{L}*|(?:nomm[ée]|recommand[ée]) (?:à l['’]|au\s+)\p{L}+|spiel des jahres|d[eè]s \d+ ans|a mind reading|vibrant color guessing)\b).*$/iu;
   const CATALOG_GAME_DESCRIPTOR_RE =
@@ -87,19 +89,17 @@
     const suffix = title.search(AMAZON_BLURB_RE);
     const type = title.search(AMAZON_GAME_TYPE_RE);
     const cut = Math.min(...[suffix, type].filter((i) => i > 0));
-    if (!Number.isFinite(cut)) return title;
-    // A product type may precede the actual expansion or a named edition.
-    if (
-      /(?<!\p{L})(?:expansion|extension|erweiterung|[ée]dition|ausgabe|deluxe|collector|bundle|pack)\b/iu.test(
-        title.slice(cut)
-      )
-    ) {
-      return title;
-    }
-    return title
-      .slice(0, cut)
-      .replace(/\s+[-–—:|]$/, '')
-      .trim();
+    const trimmed = Number.isFinite(cut)
+      ? /(?<!\p{L})(?:expansion|extension|erweiterung|[ée]dition|ausgabe|deluxe|collector|bundle|pack)\b/iu.test(
+          title.slice(cut)
+        )
+        ? title
+        : title
+            .slice(0, cut)
+            .replace(/\s+[-–—:|]$/, '')
+            .trim()
+      : title;
+    return trimmed.replace(AMAZON_EDITION_PAREN_RE, '').trim();
   }
 
   function cleanTitle(rawTitle, hostname = '') {
@@ -153,7 +153,7 @@
     const withoutNotes = stripCatalogNotes(trimmed);
     const withoutPublisher = withoutNotes.replace(CATALOG_PUBLISHER_RE, '').trim();
     const withoutMarketing = withoutPublisher
-      .replace(/[™®]/g, '')
+      .replace(/[©™®]/g, '')
       .replace(CATALOG_MARKETING_RE, '')
       .replace(CATALOG_GAME_DESCRIPTOR_RE, '')
       .replace(/[,;]\s*ab \d+ jahren?\b.*$/i, '')
@@ -164,12 +164,14 @@
     const withoutExpansion = /\S\s*[：:]\s+\S|\S\s+[-–—|]\s+\S/.test(withoutMarketing)
       ? withoutMarketing.replace(/(?:\s+[-–—|])?\s+(?:expansion|erweiterung)\s*$/i, '').trim()
       : withoutMarketing;
+    const withoutReleaseYear = withoutExpansion.replace(/\s+\((?:19|20)\d{2}\)$/, '').trim();
     const candidates = [
       trimmed,
       withoutNotes,
       withoutPublisher,
       withoutMarketing,
       withoutExpansion,
+      withoutReleaseYear,
     ];
     return [...new Set(candidates.filter(Boolean))];
   }
@@ -477,6 +479,28 @@
     return products.length === 1 ? products[0] : null;
   }
 
+  const GTIN_LABEL_RE =
+    /^(?:ean(?:-?1[234])?|gtin(?:-?1[234])?|upc(?:-?a)?|code[- ]?barres?|kod ean|codice ean|barcode|strichcode)\s*:?$/i;
+
+  function extractExternalId(url, el) {
+    const asinAttr = el?.getAttribute?.('data-asin');
+    if (typeof asinAttr === 'string' && /^[A-Z0-9]{10}$/.test(asinAttr.trim())) {
+      return asinAttr.trim();
+    }
+    if (typeof url === 'string' && url) {
+      try {
+        const parsed = new URL(url);
+        if (AMAZON_HOST_RE.test(parsed.hostname)) {
+          const m = parsed.pathname.match(/\/(?:dp|gp\/product)\/([A-Z0-9]{10})(?:[/?#]|$)/);
+          if (m) return m[1];
+        }
+      } catch {
+        // ignore invalid URL
+      }
+    }
+    return null;
+  }
+
   function extractGtinFromDoc(rootDoc, url) {
     const found = new Set();
     if (rootDoc && typeof rootDoc.querySelectorAll === 'function') {
@@ -500,6 +524,14 @@
         )) {
           const raw = el.getAttribute?.('content') || el.textContent;
           const code = normalizeGtin14(raw);
+          if (code) found.add(code);
+        }
+      }
+      if (found.size === 0) {
+        for (const [label, value] of extractSpecPairs(rootDoc)) {
+          const cleanLabel = label.replace(/[\u200e\u200f]/g, '').trim();
+          if (!GTIN_LABEL_RE.test(cleanLabel)) continue;
+          const code = normalizeGtin14(value.replace(/[\u200e\u200f]/g, '').trim());
           if (code) found.add(code);
         }
       }
@@ -550,6 +582,19 @@
       const valueEl = li.querySelector('.value, span:last-child');
       if (labelEl && valueEl && labelEl !== valueEl) {
         pairs.push([labelEl.textContent.trim(), valueEl.textContent.trim()]);
+      }
+    }
+    for (const li of rootDoc.querySelectorAll(
+      '#detailBullets_feature_div li .a-list-item, .detail-bullet-list li .a-list-item'
+    )) {
+      const labelEl = li.querySelector('span.a-text-bold');
+      const valueEl = labelEl?.nextElementSibling;
+      if (labelEl && valueEl) {
+        const cleanLabel = labelEl.textContent.replace(/[\u200e\u200f]/g, '').trim();
+        const cleanValue = valueEl.textContent.replace(/[\u200e\u200f]/g, '').trim();
+        if (cleanLabel && cleanValue) {
+          pairs.push([cleanLabel, cleanValue]);
+        }
       }
     }
     return pairs;
@@ -840,6 +885,7 @@
       sale_price: rawRecord.sale_price ?? null,
       bgg_id: rawRecord.bgg_id ?? null,
       gtin: rawRecord.gtin ?? null,
+      external_id: rawRecord.external_id ?? null,
       is_primary: Boolean(rawRecord.is_primary),
     };
     if (includeRawName) item.rawName = rawRecord.rawName ?? baseName;
@@ -966,12 +1012,14 @@
         if (rawName) titleMatchesCount = 1;
         const bgg_id = extractBggId(rootDoc, rootDoc, bggSel);
         const gtin = extractGtinFromDoc(rootDoc, pageUrl);
+        const external_id = extractExternalId(pageUrl, nameEl);
         const designer = extractDesignerFromDoc(rootDoc);
         const playerRange = extractPlayerRangeFromDoc(rootDoc);
         if (rawName) {
           pushCandidate(rawName, {
             bgg_id,
             gtin,
+            external_id,
             designer,
             playerRange,
             is_primary: true,
@@ -1015,19 +1063,24 @@
             : null;
           const sale_price = salePriceEl ? salePriceEl.textContent.trim() : null;
 
+          const linkEl = card.querySelector?.('a[href]');
+          const cardHref = linkEl?.href || linkEl?.getAttribute?.('href') || '';
+          let cardUrl = '';
+          if (cardHref) {
+            try {
+              cardUrl = new URL(cardHref, baseUrl).href;
+            } catch {
+              cardUrl = cardHref;
+            }
+          }
+          const external_id = extractExternalId(cardUrl, card);
+
           const bgg_id = extractBggId(card, rootDoc, bggSel);
           let gtin = null;
           if (profile.product_overlay || profile.page_type === 'product') {
             gtin = extractGtinFromDoc(rootDoc, pageUrl);
-          } else if (profile.domain === 'philibertnet.com') {
-            const linkEl = card.querySelector?.('a[href]');
-            const href = linkEl?.href || linkEl?.getAttribute?.('href') || '';
-            if (href) {
-              const fullUrl = /^https?:\/\//i.test(href)
-                ? href
-                : `https://www.philibertnet.com${href.startsWith('/') ? '' : '/'}${href}`;
-              gtin = extractGtinFromUrl(fullUrl);
-            }
+          } else if (profile.domain === 'philibertnet.com' && cardUrl) {
+            gtin = extractGtinFromUrl(cardUrl);
           }
 
           if (includeLinks) {
@@ -1041,6 +1094,7 @@
             sale_price,
             bgg_id,
             gtin,
+            external_id,
             is_primary: Boolean(profile.product_overlay || profile.page_type === 'product'),
             ...(includeElements
               ? { element: card, titleElement: nameEl, imageElement: imgEl || null }
@@ -1134,6 +1188,7 @@
 
     // Structured metadata & low-level helpers
     normalizeGtin14,
+    extractExternalId,
     extractGtinFromUrl,
     extractGtinFromDoc,
     collectSingleProductJsonLd,
