@@ -142,6 +142,7 @@ export function filterCandidates(rawCandidates, profile, hostname) {
       cleanedName: retailClean,
       bgg_id: item.bgg_id ?? null,
       gtin: item.gtin ?? null,
+      external_id: item.external_id ?? null,
     });
   }
 
@@ -189,6 +190,7 @@ export function createPlaywrightDocumentAdapter(page, { enginePath = ENGINE_SCRI
             name: it.name,
             bgg_id: it.bgg_id ?? null,
             gtin: it.gtin ?? null,
+            external_id: it.external_id ?? null,
           }));
           return {
             cards: res.stats.cards,
@@ -377,6 +379,7 @@ export async function resolveCandidatesWithBgm(candidates, { bgmApi, bgmClient, 
       name: c.cleanedName,
       ...(c.bgg_id ? { bgg_id: c.bgg_id } : {}),
       ...(c.gtin ? { gtin: c.gtin } : {}),
+      ...(c.external_id ? { external_id: c.external_id } : {}),
     }));
     const results = await client.preview(sourceUrl, payload);
     for (let i = 0; i < slice.length; i += 1) {

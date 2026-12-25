@@ -130,6 +130,14 @@ describe('ProfileEngine retail normalization & title variants', () => {
     assert.equal(ProfileEngine.cleanTitle('Bustine protettive 100pz', 'dungeondice.it'), null);
     assert.equal(ProfileEngine.cleanTitle('Pokemon Elite Trainer Box', 'amazon.fr'), null);
     assert.equal(ProfileEngine.cleanTitle('Tapis multijeux néoprène', 'amazon.fr'), null);
+    assert.equal(
+      ProfileEngine.cleanTitle('"Brims" Barone, Midway Mobster (UNF-163) - Unfinity [Uncommon]', 'boardgamebliss.com'),
+      null
+    );
+    assert.equal(
+      ProfileEngine.cleanTitle('Cardfight!! Vanguard Special Series Random Master Decks - DZ-SS17', 'parkage.com'),
+      null
+    );
   });
 
   it('cleans Parkage and Amazon titles while keeping expansions intact', () => {
@@ -146,6 +154,27 @@ describe('ProfileEngine retail normalization & title variants', () => {
     );
     assert.equal(
       ProfileEngine.cleanTitle(
+        'Asmodee Azul Base Game, Family Board Game, Game of the Year 2018, German',
+        'www.amazon.de'
+      ),
+      'Azul'
+    );
+    assert.equal(
+      ProfileEngine.cleanTitle(
+        'Rebel | Azul (edycja polska) | Gra planszowa | Gra rodzinna | Wiek 8+',
+        'www.amazon.pl'
+      ),
+      'Azul'
+    );
+    assert.equal(
+      ProfileEngine.cleanTitle(
+        'Asmodee | Azul |The Beautifully Tactile Tile-Laying Board Game',
+        'www.amazon.co.uk'
+      ),
+      'Azul'
+    );
+    assert.equal(
+      ProfileEngine.cleanTitle(
         'Wingspan Board Game Oceania Expansion',
         'www.amazon.com'
       ),
@@ -153,11 +182,18 @@ describe('ProfileEngine retail normalization & title variants', () => {
     );
   });
 
-  it('strips multilingual catalog notes including it/pl/es and generates variants', () => {
+  it('strips multilingual catalog notes including it/pl/es/de/uk and generates variants', () => {
     const variants = ProfileEngine.buildTitleVariants('Asmodee - Azul (it)');
     assert.ok(variants.includes('Asmodee - Azul (it)'));
     assert.ok(variants.includes('Asmodee - Azul'));
     assert.ok(variants.includes('Azul'));
+
+    assert.equal(ProfileEngine.buildTitleVariants('Jungle Speed (edycja polska)').at(-1), 'Jungle Speed');
+    assert.equal(ProfileEngine.buildTitleVariants('Kingdom Crossing (engl.)').at(-1), 'Kingdom Crossing');
+    assert.equal(ProfileEngine.buildTitleVariants('Warcrow Adventures Core Box - engl.').at(-1), 'Warcrow Adventures Core Box');
+    assert.equal(ProfileEngine.buildTitleVariants('Cryo de.').at(-1), 'Cryo');
+    assert.equal(ProfileEngine.buildTitleVariants('Pandemic (2013)').at(-1), 'Pandemic');
+    assert.equal(ProfileEngine.buildTitleVariants('Heroes of Might and Magic III: Gra planszowa').at(-1), 'Heroes of Might and Magic III');
   });
 
   it('strips suffix before prefix in cleanGameTitle', () => {
@@ -340,6 +376,39 @@ describe('ProfileEngine.extractPage', () => {
     assert.equal(res.items[0].gtin, '04260402316918');
     assert.equal(res.items[0].designer, 'Mathias Wigge');
     assert.equal(res.items[0].is_primary, true);
+  });
+
+  it('extracts GTIN-14 from spec tables and Amazon ASIN external_id from URL', () => {
+    const profile = {
+      name: 'Amazon Product Page',
+      domain: 'amazon.com',
+      url_pattern: 'amazon\\.de/(?:[^?#]*/)?dp/[A-Z0-9]{10}',
+      page_type: 'product',
+      selector: '#productTitle',
+    };
+    const h1 = makeElement({ textContent: 'Asmodee Azul Base Game, Family Board Game' });
+    const th = makeElement({ textContent: 'EAN' });
+    const td = makeElement({ textContent: '4015566025790' });
+    const tr = makeElement({
+      selectorMap: { th: [th], td: [td] },
+    });
+    const doc = makeDoc({
+      url: 'https://www.amazon.de/dp/B099K434C4',
+      selectorMap: {
+        '#productTitle': [h1],
+        'script[type="application/ld+json"]': [],
+        '[itemprop="gtin14"], [itemprop="gtin13"], [itemprop="gtin12"], [itemprop="gtin8"], [itemprop="gtin"]': [],
+        tr: [tr],
+        dt: [],
+        '.product-features li, .data-sheet li': [],
+        '#detailBullets_feature_div li .a-list-item, .detail-bullet-list li .a-list-item': [],
+      },
+    });
+    const res = ProfileEngine.extractPage(doc, doc.location.href, profile);
+    assert.equal(res.count, 1);
+    assert.equal(res.items[0].name, 'Azul');
+    assert.equal(res.items[0].gtin, '04015566025790');
+    assert.equal(res.items[0].external_id, 'B099K434C4');
   });
 
   it('validates GTIN-14 check digits strictly', () => {
