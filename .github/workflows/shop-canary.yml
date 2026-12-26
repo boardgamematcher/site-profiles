@@ -35,7 +35,7 @@ jobs:
         id: canary
         continue-on-error: true
         run: |
-          ARGS="--match-bgm --markdown-out canary-report.md --json-out coverage-report.json"
+          ARGS="--match-bgm --markdown-out canary-report.md --json-out coverage-report.json --html-out coverage-report.html"
           if [ -n "${{ github.event.inputs.only }}" ]; then
             ARGS="$ARGS --only ${{ github.event.inputs.only }}"
           fi
@@ -57,6 +57,7 @@ jobs:
           path: |
             coverage-report.json
             canary-report.md
+            coverage-report.html
           retention-days: 14
 
       - name: Post daily coverage report to BGM
