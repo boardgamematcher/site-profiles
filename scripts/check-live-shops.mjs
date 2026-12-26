@@ -14,7 +14,7 @@
  *
  * Usage:
  *   node scripts/check-live-shops.mjs [--only <substr>] [--match-bgm]
- *     [--markdown-out <file>] [--json-out <file>] [--json]
+ *     [--markdown-out <file>] [--json-out <file>] [--html-out <file>] [--json]
  *     [--bgm-api <url>] [--pdp-limit <N>]
  */
 
@@ -24,6 +24,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
 import ProfileEngine from '../runtime/index.mjs';
+import { formatHtmlReport } from './render-html-report.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
@@ -149,7 +150,7 @@ export function filterCandidates(rawCandidates, profile, hostname) {
   return { candidates: kept, excludedAccessories };
 }
 
-function findFixturePath(entry, shopSlug, pageType) {
+export function findFixturePath(entry, shopSlug, pageType) {
   if (entry.fixture) {
     const abs = resolve(ROOT, entry.fixture);
     if (existsSync(abs)) return abs;
@@ -977,6 +978,7 @@ async function main() {
   const onlyFilter = (getArg('--only') || '').toLowerCase() || null;
   const mdOut = getArg('--markdown-out');
   const jsonOut = getArg('--json-out');
+  const htmlOut = getArg('--html-out');
   const asJson = args.includes('--json');
   const matchBgm = args.includes('--match-bgm');
   const bgmApi = getArg('--bgm-api') || DEFAULT_BGM_API;
@@ -1032,6 +1034,7 @@ async function main() {
   const md = formatMarkdown(results, matchBgm);
   if (mdOut) writeFileSync(mdOut, md, 'utf8');
   if (jsonOut) writeFileSync(jsonOut, JSON.stringify(report, null, 2) + '\n', 'utf8');
+  if (htmlOut) writeFileSync(htmlOut, formatHtmlReport(report), 'utf8');
 
   if (asJson) {
     console.log(JSON.stringify(matchBgm ? report : results, null, 2));
