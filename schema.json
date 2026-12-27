@@ -39,6 +39,10 @@
       ],
       "additionalProperties": false,
       "properties": {
+        "accessory_category_selector": {
+          "description": "Optional CSS selector targeting breadcrumb or category links used to detect and exclude non-game accessory categories on product pages or cards.",
+          "type": "string"
+        },
         "card_selector": {
           "description": "Optional CSS selector for the product card container wrapping title, image, and price elements.",
           "type": "string"
@@ -66,6 +70,14 @@
           "minItems": 1,
           "type": "array",
           "uniqueItems": true
+        },
+        "expansion_indicator_selector": {
+          "description": "Optional CSS selector targeting an indicator (tab, badge, or category) signaling that the product is an expansion/extension/promo.",
+          "type": "string"
+        },
+        "external_id_pattern": {
+          "description": "Optional regex pattern matched against product or card URLs (capture group 1 preferred) to extract the canonical shop external_id.",
+          "type": "string"
         },
         "filters": {
           "description": "Post-extraction filters applied to the extracted text.",

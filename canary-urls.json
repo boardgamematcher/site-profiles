@@ -195,6 +195,14 @@
       "minItems": 1
     },
     {
+      "name": "Amazon.fr Search",
+      "region": "FR",
+      "page_type": "catalog",
+      "public": true,
+      "url": "https://www.amazon.fr/s?k=wingspan",
+      "minItems": 5
+    },
+    {
       "name": "Amazon.co.uk Product Page",
       "region": "UK",
       "page_type": "product",

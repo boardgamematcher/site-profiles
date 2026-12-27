@@ -43,7 +43,7 @@ const BGM_MAX_PER_60S = 50;
 const BGM_MAX_RETRIES = 4;
 
 const CHALLENGE_RE =
-  /just a moment|attention required|verify you are human|cf-browser-verification|captcha|access denied|click the button below to continue shopping|not a robot|robot check|enter the characters you see below|schaltfl[äa]che unten.*einkauf fortzufahren|geben sie die zeichen ein.*unten sehen|kein roboter|bouton ci-dessous.*continuer vos achats|saisissez les caract[èe]res.*ci-dessous|pas un robot|pulsante qui sotto.*continuare a fare acquisti|inserisci i caratteri.*qui sotto|non sei un robot|przycisk poni[żz]ej.*kontynuowa[ćc] zakupy|wpisz znaki.*poni[żz]ej|nie jeste[śs] robotem|bot[óo]n de abajo.*continuar comprando|introduce los caracteres.*abajo|no eres un robot/i;
+  /just a moment|attention required|verify you are human|cf-browser-verification|captcha|access denied|dost[eę]p zablokowany|click the button below to continue shopping|not a robot|robot check|enter the characters you see below|schaltfl[äa]che unten.*einkauf fortzufahren|geben sie die zeichen ein.*unten sehen|kein roboter|bouton ci-dessous.*continuer vos achats|saisissez les caract[èe]res.*ci-dessous|pas un robot|pulsante qui sotto.*continuare a fare acquisti|inserisci i caratteri.*qui sotto|non sei un robot|przycisk poni[żz]ej.*kontynuowa[ćc] zakupy|wpisz znaki.*poni[żz]ej|nie jeste[śs] robotem|bot[óo]n de abajo.*continuar comprando|introduce los caracteres.*abajo|no eres un robot/i;
 
 function loadPlaywright() {
   const require = createRequire(import.meta.url);
@@ -88,7 +88,7 @@ function extractHostname(url) {
   }
 }
 
-function deriveShopIdentity(entry, profile) {
+export function deriveShopIdentity(entry, profile) {
   const shopName =
     entry.shop_name ||
     entry.name
@@ -110,7 +110,7 @@ function deriveShopIdentity(entry, profile) {
   return { shopSlug, shopName, domain };
 }
 
-const { normalizeExactTitle, buildTitleVariants, cleanTitle: cleanRetailTitle } = ProfileEngine;
+const { normalizeExactTitle, buildTitleVariants, cleanTitle: cleanRetailTitle, detectIsExpansion, normalizeGtinsList } = ProfileEngine;
 
 export function filterCandidates(rawCandidates, profile, hostname) {
   const dedup = profile?.filters?.deduplicate !== false;
@@ -119,6 +119,10 @@ export function filterCandidates(rawCandidates, profile, hostname) {
   let excludedAccessories = 0;
 
   for (const item of rawCandidates) {
+    if (item?.is_accessory) {
+      excludedAccessories += 1;
+      continue;
+    }
     const baseName = String(item.name || '').trim();
     if (!baseName) continue;
 
@@ -128,11 +132,14 @@ export function filterCandidates(rawCandidates, profile, hostname) {
       continue;
     }
 
+    const gtins = normalizeGtinsList(item.gtins, item.gtin);
+    const primaryGtin = gtins[0] || null;
+
     const key = dedup
       ? item.bgg_id
         ? `bgg:${item.bgg_id}`
-        : item.gtin
-          ? `gtin:${item.gtin}`
+        : primaryGtin
+          ? `gtin:${primaryGtin}`
           : normalizeExactTitle(retailClean)
       : null;
     if (dedup && key && seen.has(key)) continue;
@@ -142,8 +149,12 @@ export function filterCandidates(rawCandidates, profile, hostname) {
       rawName: baseName,
       cleanedName: retailClean,
       bgg_id: item.bgg_id ?? null,
-      gtin: item.gtin ?? null,
+      gtin: primaryGtin,
+      gtins,
+      sku: item.sku ?? null,
+      publisher: item.publisher ?? null,
       external_id: item.external_id ?? null,
+      is_expansion: Boolean(item.is_expansion || detectIsExpansion(retailClean)),
     });
   }
 
@@ -191,7 +202,12 @@ export function createPlaywrightDocumentAdapter(page, { enginePath = ENGINE_SCRI
             name: it.name,
             bgg_id: it.bgg_id ?? null,
             gtin: it.gtin ?? null,
+            gtins: window.ProfileEngine.normalizeGtinsList(it.gtins, it.gtin),
+            sku: it.sku ?? null,
+            publisher: it.publisher ?? null,
             external_id: it.external_id ?? null,
+            is_expansion: Boolean(it.is_expansion),
+            ...(it.is_accessory ? { is_accessory: true } : {}),
           }));
           return {
             cards: res.stats.cards,
@@ -418,9 +434,10 @@ export async function resolveCandidatesWithBgm(candidates, { bgmApi, bgmClient, 
   }
 
   // Pass 3: fallback GET /api/games/search for remaining misses that have a subtitle separator
+  // Never truncate expansions (is_expansion = true) to avoid base-game substitution false positives.
   const searchTargets = [];
   for (let i = 0; i < candidates.length; i += 1) {
-    if (matchedFlags[i]) continue;
+    if (matchedFlags[i] || candidates[i].is_expansion) continue;
     const base = buildTitleVariants(candidates[i].cleanedName).pop() || candidates[i].cleanedName;
     const sepMatch = base.match(/^(.{3,}?)(?:\s*:\s+|\s+[-–—|]\s+)/);
     if (sepMatch && sepMatch[1].trim().length >= 3) {

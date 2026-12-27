@@ -416,4 +416,478 @@ describe('ProfileEngine.extractPage', () => {
     assert.equal(ProfileEngine.normalizeGtin14('4260402316914'), null);
     assert.equal(ProfileEngine.normalizeGtin14('0000000000000'), null);
   });
+
+  it('normalizes GTINs with spaces/hyphens and extracts ISBN-13 from JSON-LD, microdata, and spec tables', () => {
+    assert.equal(ProfileEngine.normalizeGtin14('401-5566-025790'), '04015566025790');
+    assert.equal(ProfileEngine.normalizeGtin14('978-2-37896-123-7'), '09782378961237');
+    assert.equal(ProfileEngine.normalizeGtin14('979 10 91234 56 6'), '09791091234566');
+
+    const profile = {
+      name: 'Amazon Product Page',
+      domain: 'amazon.com',
+      url_pattern: 'amazon\\.fr/(?:[^?#]*/)?dp/[A-Z0-9]{10}',
+      page_type: 'product',
+      selector: '#productTitle',
+    };
+
+    const h1 = makeElement({ textContent: 'Unlock! Game Adventures' });
+    const isbnLiLabel = makeElement({ tagName: 'SPAN', textContent: 'ISBN-13\u200f\u00a0:\u200e' });
+    const isbnLiVal = makeElement({ tagName: 'SPAN', textContent: '\u200e978-2-37896-123-7' });
+    isbnLiLabel.nextElementSibling = isbnLiVal;
+    const isbnBullet = makeElement({ selectorMap: { 'span.a-text-bold': [isbnLiLabel] } });
+
+    const doc = makeDoc({
+      url: 'https://www.amazon.fr/dp/B09XYZ1234',
+      selectorMap: {
+        '#productTitle': [h1],
+        'script[type="application/ld+json"]': [],
+        '[itemprop="gtin14"], [itemprop="gtin13"], [itemprop="gtin12"], [itemprop="gtin8"], [itemprop="gtin"], [itemprop="isbn"]': [],
+        tr: [],
+        dt: [],
+        '.product-features li, .data-sheet li': [],
+        '#detailBullets_feature_div li .a-list-item, .detail-bullet-list li .a-list-item': [isbnBullet],
+      },
+    });
+
+    const res = ProfileEngine.extractPage(doc, doc.location.href, profile);
+    assert.equal(res.items[0].gtin, '09782378961237');
+    assert.deepEqual(res.items[0].gtins, ['09782378961237']);
+
+    const ldDoc = makeDoc({
+      url: 'https://shop.example/p/exit-book',
+      selectorMap: {
+        h1: [makeElement({ textContent: 'Exit: The Book' })],
+        'script[type="application/ld+json"]': [
+          makeElement({
+            textContent: JSON.stringify({ '@type': 'Product', name: 'Exit: The Book', isbn: '979-10-91234-56-6' }),
+          }),
+        ],
+      },
+    });
+    const ldRes = ProfileEngine.extractPage(ldDoc, ldDoc.location.href, {
+      name: 'Book Shop PDP',
+      domain: 'shop.example',
+      url_pattern: 'shop\\.example/p/',
+      page_type: 'product',
+      selector: 'h1',
+    });
+    assert.equal(ldRes.items[0].gtin, '09791091234566');
+    assert.deepEqual(ldRes.items[0].gtins, ['09791091234566']);
+  });
+
+  it('targets primary Product among >1 JSON-LD nodes and returns ordered gtins[] with gtin fallback', () => {
+    const profile = {
+      name: 'Shop PDP',
+      domain: 'shop.example',
+      url_pattern: 'shop\\.example/p/',
+      page_type: 'product',
+      selector: 'h1',
+    };
+
+    // Case 1: Main product + related product in JSON-LD + dual GTINs (gtin13 + upc/gtin12)
+    const ldMulti = makeElement({
+      textContent: JSON.stringify([
+        {
+          '@type': 'Product',
+          name: 'Wyrmspan',
+          url: 'https://shop.example/p/wyrmspan',
+          gtin13: '3770023050203',
+        },
+        {
+          '@type': 'Product',
+          name: 'Wingspan',
+          url: 'https://shop.example/p/wingspan',
+          gtin13: '3760146645790',
+          gtin12: '653341028211',
+        },
+      ]),
+    });
+    const docUrlMatch = makeDoc({
+      url: 'https://shop.example/p/wingspan',
+      selectorMap: {
+        h1: [makeElement({ textContent: 'Wingspan' })],
+        'script[type="application/ld+json"]': [ldMulti],
+      },
+    });
+    const res1 = ProfileEngine.extractPage(docUrlMatch, docUrlMatch.location.href, profile);
+    assert.deepEqual(res1.items[0].gtins, ['03760146645790', '00653341028211']);
+    assert.equal(res1.items[0].gtin, '03760146645790');
+
+    // Case 2: Multiple Product JSON-LD nodes without URLs, disambiguated by <h1>
+    const ldH1 = makeElement({
+      textContent: JSON.stringify({
+        '@graph': [
+          { '@type': 'Product', name: 'Azul', gtin13: '3770023050203' },
+          { '@type': 'Product', name: 'Wingspan', gtin13: '3760146645790' },
+        ],
+      }),
+    });
+    const docH1Match = makeDoc({
+      url: 'https://shop.example/p/12345',
+      selectorMap: {
+        h1: [makeElement({ textContent: 'Wingspan - Édition Française' })],
+        'script[type="application/ld+json"]': [ldH1],
+      },
+    });
+    assert.deepEqual(
+      ProfileEngine.extractGtinsFromDoc(docH1Match, docH1Match.location.href),
+      ['03760146645790']
+    );
+    assert.equal(
+      ProfileEngine.extractGtinFromDoc(docH1Match, docH1Match.location.href),
+      '03760146645790'
+    );
+
+    // Case 3: ProductGroup / Product with hasVariant collects variant GTINs in order
+    const ldVariants = makeElement({
+      textContent: JSON.stringify({
+        '@type': 'Product',
+        name: 'Wingspan',
+        hasVariant: [
+          { '@type': 'Product', gtin13: '3760146645790' },
+          { '@type': 'Product', gtin13: '4260402316918' },
+        ],
+      }),
+    });
+    const docVariants = makeDoc({
+      url: 'https://shop.example/p/wingspan',
+      selectorMap: {
+        h1: [makeElement({ textContent: 'Wingspan' })],
+        'script[type="application/ld+json"]': [ldVariants],
+      },
+    });
+    assert.deepEqual(
+      ProfileEngine.extractGtinsFromDoc(docVariants, docVariants.location.href),
+      ['03760146645790', '04260402316918']
+    );
+
+    // Case 4: Unrelated multi-product JSON-LD without URL or <h1> match returns []
+    const docUnmatched = makeDoc({
+      url: 'https://shop.example/catalog',
+      selectorMap: {
+        h1: [makeElement({ textContent: 'Board Games Catalog' })],
+        'script[type="application/ld+json"]': [ldH1],
+      },
+    });
+    assert.deepEqual(ProfileEngine.extractGtinsFromDoc(docUnmatched, docUnmatched.location.href), []);
+    assert.equal(ProfileEngine.extractGtinFromDoc(docUnmatched, docUnmatched.location.href), null);
+  });
+
+  it('extracts sku/mpn and publisher/brand from JSON-LD, microdata, and spec tables', () => {
+    const profile = {
+      name: 'Shop PDP',
+      domain: 'shop.example',
+      url_pattern: 'shop\\.example/p/',
+      page_type: 'product',
+      selector: 'h1',
+    };
+
+    const ldDoc = makeDoc({
+      url: 'https://shop.example/p/wingspan',
+      selectorMap: {
+        h1: [makeElement({ textContent: 'Wingspan' })],
+        'script[type="application/ld+json"]': [
+          makeElement({
+            textContent: JSON.stringify({
+              '@type': 'Product',
+              name: 'Wingspan',
+              sku: '81887',
+              mpn: 'MAT-WIN-001',
+              brand: { '@type': 'Brand', name: 'Matagot' },
+            }),
+          }),
+        ],
+      },
+    });
+    const ldRes = ProfileEngine.extractPage(ldDoc, ldDoc.location.href, profile);
+    assert.equal(ldRes.items[0].sku, 'MAT-WIN-001');
+    assert.equal(ldRes.items[0].publisher, 'Matagot');
+
+    const modelTh = makeElement({ textContent: 'Numéro du modèle de l\'article' });
+    const modelTd = makeElement({ textContent: '\u200eNMG-AZU-FR' });
+    const pubTh = makeElement({ textContent: 'Fabricant' });
+    const pubTd = makeElement({ textContent: 'Next Move Games' });
+    const specDoc = makeDoc({
+      url: 'https://www.amazon.fr/dp/B07FCLL8JB',
+      selectorMap: {
+        '#productTitle': [makeElement({ textContent: 'Azul' })],
+        tr: [
+          makeElement({ selectorMap: { th: [modelTh], td: [modelTd] } }),
+          makeElement({ selectorMap: { th: [pubTh], td: [pubTd] } }),
+        ],
+      },
+    });
+    const specRes = ProfileEngine.extractPage(specDoc, specDoc.location.href, {
+      name: 'Amazon Product Page',
+      domain: 'amazon.com',
+      url_pattern: 'amazon\\.fr/(?:[^?#]*/)?dp/[A-Z0-9]{10}',
+      page_type: 'product',
+      selector: '#productTitle',
+    });
+    assert.equal(specRes.items[0].sku, 'NMG-AZU-FR');
+    assert.equal(specRes.items[0].publisher, 'Next Move Games');
+  });
+
+  it('extracts external_id using declarative external_id_pattern on cards and product pages', () => {
+    const cardProfile = {
+      name: 'Philibert Search / Category',
+      domain: 'philibertnet.com',
+      url_pattern: 'philibertnet\\.com/',
+      page_type: 'catalog',
+      card_selector: '.product-card',
+      selector: '.product-card__title',
+      external_id_pattern: 'philibertnet\\.com/(?:fr|en|de|es|it)/[^/]+/(\\d+)-',
+    };
+
+    const wishlistLink = makeElement({ tagName: 'A', attrs: { href: '#wishlist' } });
+    const titleLink = makeElement({
+      tagName: 'A',
+      textContent: 'Wingspan',
+      attrs: { href: '/fr/matagot/81887-wingspan-3760146645790.html' },
+    });
+    const card = makeElement({
+      selectorMap: {
+        '.product-card__title': [titleLink],
+        'a[href]': [wishlistLink, titleLink],
+      },
+    });
+    const doc = makeDoc({
+      url: 'https://www.philibertnet.com/fr/10808-jeux-de-societe',
+      selectorMap: { '.product-card': [card] },
+    });
+
+    const res = ProfileEngine.extractPage(doc, doc.location.href, cardProfile);
+    assert.equal(res.items[0].external_id, '81887');
+    assert.equal(res.items[0].gtin, '03760146645790');
+
+    // PDP profile with card_selector (like Philibert / Ludiprix / Planszomania) uses pageUrl
+    const pdpWithCardProfile = {
+      name: 'Ludiprix Product Page',
+      domain: 'ludiprix.fr',
+      url_pattern: 'ludiprix\\.fr/item/show/',
+      page_type: 'product',
+      card_selector: '#main',
+      selector: '.productname h1',
+      external_id_pattern: 'ludiprix\\.fr/item/show/(\\d+)',
+    };
+    const breadcrumbLink = makeElement({ tagName: 'A', attrs: { href: '/item/search/?tags=2' } });
+    const pdpMain = makeElement({
+      selectorMap: {
+        '.productname h1': [makeElement({ textContent: 'Partners' })],
+        'a[href]': [breadcrumbLink],
+      },
+    });
+    const pdpDoc = makeDoc({
+      url: 'https://ludiprix.fr/item/show/1456',
+      selectorMap: { '#main': [pdpMain] },
+    });
+    const pdpRes = ProfileEngine.extractPage(pdpDoc, pdpDoc.location.href, pdpWithCardProfile);
+    assert.equal(pdpRes.items[0].external_id, '1456');
+
+    assert.equal(
+      ProfileEngine.extractExternalId(
+        'https://www.rebel.pl/gry-planszowe/talisman-magia-i-miecz-5.-edycja-2023549.html',
+        null,
+        { external_id_pattern: 'rebel\\.pl/[^?#]+-(\\d+)\\.html' }
+      ),
+      '2023549'
+    );
+  });
+
+  it('detects is_expansion via multilingual keywords and expansion_indicator_selector', () => {
+    const cardProfile = {
+      name: 'Shop Catalog',
+      domain: 'shop.example',
+      url_pattern: 'shop\\.example/',
+      page_type: 'catalog',
+      card_selector: '.card',
+      selector: '.title',
+      expansion_indicator_selector: '.badge-expansion',
+    };
+
+    const card1 = makeElement({
+      selectorMap: {
+        '.title': [makeElement({ textContent: 'Wingspan' })],
+        '.badge-expansion': [],
+      },
+    });
+    const card2 = makeElement({
+      selectorMap: {
+        '.title': [makeElement({ textContent: 'Cascadia: Landmarks Expansion' })],
+        '.badge-expansion': [],
+      },
+    });
+    const card3 = makeElement({
+      selectorMap: {
+        '.title': [makeElement({ textContent: 'Skyjo - Dodatek' })],
+        '.badge-expansion': [],
+      },
+    });
+    const card4 = makeElement({
+      selectorMap: {
+        '.title': [makeElement({ textContent: 'Dune: Imperium - Immortality' })],
+        '.badge-expansion': [makeElement({ textContent: 'Extension' })],
+      },
+    });
+    const card5 = makeElement({
+      selectorMap: {
+        '.title': [makeElement({ textContent: 'Marvel Champions: Captain America Hero Pack' })],
+        '.badge-expansion': [],
+      },
+    });
+
+    const doc = makeDoc({
+      url: 'https://shop.example/catalog',
+      selectorMap: { '.card': [card1, card2, card3, card4, card5] },
+    });
+
+    const res = ProfileEngine.extractPage(doc, doc.location.href, cardProfile);
+    assert.equal(res.items[0].is_expansion, false);
+    assert.equal(res.items[1].is_expansion, true);
+    assert.equal(res.items[2].is_expansion, true);
+    assert.equal(res.items[3].is_expansion, true);
+    assert.equal(res.items[4].is_expansion, true);
+
+    // Philibert #linked-products-tabs: "Est l'extension de" -> true, "Extensions" tab -> false
+    const philiProfile = {
+      name: 'Philibert Product Page',
+      domain: 'philibertnet.com',
+      url_pattern: 'philibertnet\\.com/fr/[^/]+/\\d+-',
+      page_type: 'product',
+      selector: 'h1',
+      expansion_indicator_selector: '#linked-products-tabs [aria-controls]',
+    };
+    const baseDoc = makeDoc({
+      url: 'https://www.philibertnet.com/fr/matagot/81887-wingspan-3760146645790.html',
+      selectorMap: {
+        h1: [makeElement({ textContent: 'Wingspan' })],
+        '#linked-products-tabs [aria-controls]': [
+          makeElement({ textContent: 'Extensions', attrs: { 'aria-controls': 'ext-panel' } }),
+        ],
+      },
+    });
+    assert.equal(ProfileEngine.extractPage(baseDoc, baseDoc.location.href, philiProfile).items[0].is_expansion, false);
+
+    const expDoc = makeDoc({
+      url: 'https://www.philibertnet.com/fr/matagot/99999-wingspan-europe-3760146645999.html',
+      selectorMap: {
+        h1: [makeElement({ textContent: 'Wingspan - Europe' })],
+        '#linked-products-tabs [aria-controls]': [
+          makeElement({ textContent: "Est l'extension de", attrs: { 'aria-controls': 'base-panel' } }),
+        ],
+      },
+    });
+    assert.equal(ProfileEngine.extractPage(expDoc, expDoc.location.href, philiProfile).items[0].is_expansion, true);
+  });
+
+  it('excludes accessory categories via accessory_category_selector and component/pack/gamebook titles', () => {
+    assert.equal(ProfileEngine.cleanTitle('0200ct CardBoard Card Box', 'boardgamebliss.com'), null);
+    assert.equal(ProfileEngine.cleanTitle('1" Blank White Counter Sheet (Half Sheet)', 'boardgamebliss.com'), null);
+    assert.equal(ProfileEngine.cleanTitle("Murdoku © - L'original - Tome 1", 'espritjeu.com'), null);
+    assert.equal(ProfileEngine.cleanTitle('Pack de 2 jeux : Azul + Splendor', 'philibertnet.com'), null);
+
+    const profile = {
+      name: 'Rebel.pl',
+      domain: 'rebel.pl',
+      url_pattern: 'rebel\\.pl/',
+      page_type: 'catalog',
+      card_selector: '.product',
+      selector: 'h3.product__title a',
+      accessory_category_selector: '.product__path',
+    };
+    const gameCard = makeElement({
+      selectorMap: {
+        'h3.product__title a': [makeElement({ textContent: 'Brass: Birmingham' })],
+        '.product__path': [makeElement({ textContent: 'Gry planszowe / Strategiczne' })],
+      },
+    });
+    const accCard = makeElement({
+      selectorMap: {
+        'h3.product__title a': [makeElement({ textContent: 'Rebel Classic Box' })],
+        '.product__path': [makeElement({ textContent: 'Akcesoria / Pudełka i organizery' })],
+      },
+    });
+    const doc = makeDoc({
+      url: 'https://www.rebel.pl/gry-planszowe/',
+      selectorMap: { '.product': [gameCard, accCard] },
+    });
+    const res = ProfileEngine.extractPage(doc, doc.location.href, profile);
+    assert.equal(res.count, 1);
+    assert.equal(res.excludedAccessories, 1);
+    assert.equal(res.items[0].name, 'Brass: Birmingham');
+
+    // Whitespace-only textContent must still fall back to title/aria-label attributes
+    // and generic "Dice Games" breadcrumbs must NOT be excluded as accessories.
+    const soProfile = {
+      name: 'Spiele-Offensive',
+      domain: 'spiele-offensive.de',
+      url_pattern: 'spiele-offensive\\.de/',
+      page_type: 'catalog',
+      card_selector: 'li.ala',
+      selector: 'a.alamain font',
+      accessory_category_selector: '.attr a[title]',
+    };
+    const soAccCard = makeElement({
+      selectorMap: {
+        'a.alamain font': [makeElement({ textContent: 'Dungeon Crawler Carl Co-op' })],
+        '.attr a[title]': [makeElement({ textContent: '\n  ', attrs: { title: 'Spielezubehoer' } })],
+      },
+    });
+    const soDiceGameCard = makeElement({
+      selectorMap: {
+        'a.alamain font': [makeElement({ textContent: 'King of Tokyo' })],
+        '.attr a[title]': [makeElement({ textContent: '  ', attrs: { title: 'Dice Games' } })],
+      },
+    });
+    const soDoc = makeDoc({
+      url: 'https://www.spiele-offensive.de/index.php?cmd=neuheiten',
+      selectorMap: { 'li.ala': [soAccCard, soDiceGameCard] },
+    });
+    const soRes = ProfileEngine.extractPage(soDoc, soDoc.location.href, soProfile);
+    assert.equal(soRes.count, 1);
+    assert.equal(soRes.excludedAccessories, 1);
+    assert.equal(soRes.items[0].name, 'King of Tokyo');
+  });
+
+  it('prevents base-game JSON-LD prefix matching on expansion headings and combines JSON-LD + spec GTINs', () => {
+    const ldNodes = makeElement({
+      textContent: JSON.stringify([
+        { '@type': 'Product', name: 'Wingspan', gtin13: '3760146645790' },
+        { '@type': 'Product', name: 'Azul', gtin13: '0826956610106' },
+      ]),
+    });
+    const expDoc = makeDoc({
+      url: 'https://shop.example/p/wingspan-oceania',
+      selectorMap: {
+        h1: [makeElement({ textContent: 'Wingspan: Oceania Expansion' })],
+        'script[type="application/ld+json"]': [ldNodes],
+      },
+    });
+    assert.deepEqual(ProfileEngine.extractGtinsFromDoc(expDoc, expDoc.location.href), []);
+
+    // Primary JSON-LD EAN + spec table ISBN-13 combine into gtins[]
+    const combinedDoc = makeDoc({
+      url: 'https://shop.example/p/exit-book',
+      selectorMap: {
+        h1: [makeElement({ textContent: 'Exit: The Book' })],
+        'script[type="application/ld+json"]': [
+          makeElement({
+            textContent: JSON.stringify({ '@type': 'Product', name: 'Exit: The Book', gtin13: '0826956610106' }),
+          }),
+        ],
+        tr: [
+          makeElement({
+            selectorMap: {
+              th: [makeElement({ textContent: 'ISBN-13' })],
+              td: [makeElement({ textContent: '978-2-37896-123-7' })],
+            },
+          }),
+        ],
+      },
+    });
+    assert.deepEqual(
+      ProfileEngine.extractGtinsFromDoc(combinedDoc, combinedDoc.location.href),
+      ['00826956610106', '09782378961237']
+    );
+  });
 });

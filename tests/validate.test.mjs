@@ -9,12 +9,13 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, '..');
 
 describe('validateRegistry', () => {
-  it('passes on the real profiles.json and canary-urls.json with zero errors', () => {
+  it('passes on the real profiles.json and canary-urls.json with zero errors and zero warnings', () => {
     const profilesDoc = JSON.parse(readFileSync(resolve(ROOT, 'profiles.json'), 'utf8'));
     const canaryDoc = JSON.parse(readFileSync(resolve(ROOT, 'canary-urls.json'), 'utf8'));
     const report = validateRegistry(profilesDoc, canaryDoc);
     assert.equal(report.ok, true, JSON.stringify(report.errors, null, 2));
     assert.equal(report.errors.length, 0);
+    assert.equal(report.warnings.length, 0, JSON.stringify(report.warnings, null, 2));
     assert.ok(report.manifestTargets.domains.length >= 60);
   });
 
@@ -102,5 +103,44 @@ describe('validateRegistry', () => {
     );
     assert.equal(report.ok, false);
     assert.ok(report.errors.some((e) => e.code === 'CANARY_UNMATCHED'));
+  });
+
+  it('validates external_id_pattern, expansion_indicator_selector, and accessory_category_selector', () => {
+    const validReport = validateRegistry({
+      version: '1.6.0',
+      profiles: [
+        {
+          name: 'Shop A',
+          domain: 'shopa.example',
+          url_pattern: 'shopa\\.example/',
+          selector: '.title',
+          page_type: 'catalog',
+          region: 'FR',
+          public: true,
+          external_id_pattern: 'shopa\\.example/p/(\\d+)',
+          expansion_indicator_selector: '.badge-expansion',
+          accessory_category_selector: '.breadcrumb a',
+        },
+      ],
+    });
+    assert.equal(validReport.ok, true, JSON.stringify(validReport.errors));
+
+    const badReport = validateRegistry({
+      version: '1.6.0',
+      profiles: [
+        {
+          name: 'Shop Bad',
+          domain: 'shopbad.example',
+          url_pattern: 'shopbad\\.example/',
+          selector: '.title',
+          page_type: 'catalog',
+          region: 'FR',
+          public: true,
+          external_id_pattern: '[unclosed',
+        },
+      ],
+    });
+    assert.equal(badReport.ok, false);
+    assert.ok(badReport.errors.some((e) => e.code === 'INVALID_REGEX' && e.path.includes('external_id_pattern')));
   });
 });

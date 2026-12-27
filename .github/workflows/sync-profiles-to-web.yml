@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - profiles.json
+      - schema.json
       - .github/workflows/sync-profiles-to-web.yml
   workflow_dispatch:
 
@@ -18,8 +19,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Validate profiles.json syntax
-        run: python3 -m json.tool profiles.json > /dev/null
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Validate profiles.json & schema.json
+        run: |
+          python3 -m json.tool profiles.json > /dev/null
+          python3 -m json.tool schema.json > /dev/null
+          npm run validate
 
       - name: Push profiles.json to BGM web
         env:

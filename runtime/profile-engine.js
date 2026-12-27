@@ -49,8 +49,14 @@
     /\b(?:accessory pack|deck case|deluxe upgrade|dice (?:trays?|cups?|towers?|sets?)|token (?:silos?|trays?|box(?:es)?)|board game (?:backpack|shoulder bag|organizer)|spielmatten?|kartenhullen|sortier(?:kasten|einsatz)|aufbewahrungsbox|ersatz(?:block|teile)|stickerpack|wurfel(?:turm|tablett|becher))\b/;
   const RETAIL_PL_IT_TCG_ACCESSORY_RE =
     /\b(?:koszulki (?:na karty|ochronne)|wyprask[ai]|insert (?:do |dla |kompatybiln\w*)|organizer do gry|segregator(?:y)? na karty|pude[lł]k[oa] na karty|mata do gry|zestaw kosci|kosci do gry|(?:znaczniki|zetony) akrylowe|bustine (?:protettive|(?:per )?carte)|inserto (?:per |compatibile)|tappetino (?:da gioco|neoprene)|portamazzo|portadadi|raccoglitore (?:per )?carte|set di dadi|(?:torre|vassoio) lanciadadi|segnalini (?:in legno|acrilici)|elite trainer box|pokebox|tripack|coffret dresseur|deck de structure|structure deck|carte a l[' ]unite|single cards?)\b|\[(?:common|uncommon|rare|mythic(?: rare)?|foil|galaxy foil|showcase|borderless|extended art|full art)\]|\b(?:cardfight!!\s*vanguard|yu-gi-oh!?|pokemon\s+tcg)\b.*\b(?:booster|random\s+master\s+decks?|starter\s+deck|structure\s+deck|single\s+cards?)\b/;
-  const RETAIL_NON_GAME_RE = /^(?:puzzles?|livres?)\b|\b\d+\s*(?:pieces|pcs)\b/;
+  const RETAIL_NON_GAME_RE =
+    /^(?:puzzles?|livres?)\b|\b\d+\s*(?:pieces|pcs)\b|\b(?:card\s*board\s+card\s+box(?:es)?|\d+ct\s+[^|\n]*\bcard\s+box(?:es)?|counter\s+sheets?|murdoku|escape\s+book|puzzle\s+book|activity\s+book|gamebook|livre[- ]jeu|cahier\s+d[' ]?activites?)\b|\b(?:pack|lot|bundle|coffret)\s+(?:de\s+)?\d+\s+(?:jeux?|games?|spiele)\b|\b\d+[- ]?(?:game|jeux?)\s+(?:pack|bundle|lot|set)\b|\bpack\s+multi[- ]?jeux\b|\blot\s+of\s+\d+\s+[^|\n]*\bdisplays?\b/;
   const TCG_CARD_CODE_RE = /^[a-z0-9]+\/[a-z0-9]+-[a-z]*\d+[a-z]*\b/;
+
+  const EXPANSION_TITLE_RE =
+    /\b(?:extensions?|expansions?|ext\.?|erweiterung(?:en)?|eweiterung|espansion[ei]|dodat(?:ek|ki)|rozszerze[nń]\w*|expansi[oó]n(?:es)?|promos?|promo\s+pack|carte\s+promo|carte\s+promozionali|hero\s+pack|scenario\s+pack|character\s+pack|campaign\s+expansion|investigator\s+expansion|deluxe\s+expansion|update\s+pack|upgrade\s+pack|expansion\s+pack)\b/i;
+  const ACCESSORY_CATEGORY_RE =
+    /\b(?:accessoires?|accessories|zubeh[oö]?r|spielematten?|spielezubeho?er|akcesoria|koszulki|wypraski|inserty?|accessori|bustine|portamazzi|organizers?|sleeves?|deck\s*boxes?|play\s*mats?|dice\s+(?:sets?|trays?|towers?|bags?|cups?)|rpg\s+dice|puzzles?|livres?|books?|painting|paint\s+sets?|miniature\s+paints?|tcg\s+singles?|single\s+cards?)\b/i;
 
   const AMAZON_FR_ACCESSORY_RE =
     /\b(?:tapis (?:multijeux|(?:de )?jeux?|de cartes)|bloc de score|porte[ -]cartes a jouer|accessoires? (?:de jeux?|et protection|et fournitures)|sac (?:a dos )?jeux? de societe|kit de jeu de societe|rehausseur de cartes|plateau de cartes a jouer|etui a des|des? vierges?|jetons numerotes|pochettes zippees|distributeur de cartes|support a cartes|pions dada)\b/;
@@ -429,7 +435,9 @@
 
   function normalizeGtin14(raw) {
     if (raw == null) return null;
-    const code = String(raw).trim();
+    const code = String(raw)
+      .replace(/[\u200e\u200f\s-]+/g, '')
+      .trim();
     if (!/^(?:\d{8}|\d{12,14})$/.test(code) || /^0+$/.test(code)) return null;
     let sum = 0;
     for (let i = 0; i < code.length; i++) {
@@ -462,30 +470,124 @@
     ];
   }
 
-  function collectSingleProductJsonLd(rootDoc) {
+  function isJsonLdProduct(item) {
+    const types = Array.isArray(item?.['@type']) ? item['@type'] : [item?.['@type']];
+    return types.includes('Product') || types.includes('ProductGroup');
+  }
+
+  function collectTopLevelProductNodes(data) {
+    if (Array.isArray(data)) return data.flatMap(collectTopLevelProductNodes);
+    if (!data || typeof data !== 'object') return [];
+    if (isJsonLdProduct(data)) return [data];
+    return [
+      ...collectTopLevelProductNodes(data['@graph']),
+      ...collectTopLevelProductNodes(data.mainEntity),
+    ];
+  }
+
+  function normalizeJsonLdPath(rawUrl) {
+    if (typeof rawUrl !== 'string' || !rawUrl.trim()) return null;
+    try {
+      const parsed = new URL(rawUrl, 'https://placeholder.invalid');
+      const path = parsed.pathname.replace(/\/+$/, '') || '/';
+      return { path: path.toLowerCase(), full: `${path}${parsed.search}`.toLowerCase() };
+    } catch {
+      return null;
+    }
+  }
+
+  function extractJsonLdUrls(item) {
+    const candidates = [item?.url, item?.['@id']];
+    const offers = Array.isArray(item?.offers) ? item.offers : item?.offers ? [item.offers] : [];
+    for (const offer of offers) {
+      if (offer?.url) candidates.push(offer.url);
+    }
+    return candidates.map(normalizeJsonLdPath).filter(Boolean);
+  }
+
+  function collectPrimaryProductJsonLd(rootDoc, pageUrl) {
     if (!rootDoc || typeof rootDoc.querySelectorAll !== 'function') return null;
     const products = [];
     for (const el of rootDoc.querySelectorAll('script[type="application/ld+json"]')) {
       try {
-        const nodes = collectJsonLdNodes(JSON.parse(el.textContent));
-        for (const item of nodes) {
-          const types = Array.isArray(item?.['@type']) ? item['@type'] : [item?.['@type']];
-          if (types.includes('Product')) products.push(item);
-        }
+        products.push(...collectTopLevelProductNodes(JSON.parse(el.textContent)));
       } catch {
         // skip malformed JSON-LD
       }
     }
-    return products.length === 1 ? products[0] : null;
+    if (products.length === 0) return null;
+    if (products.length === 1) return products[0];
+
+    const canonicalHref = rootDoc.querySelector?.('link[rel="canonical"]')?.getAttribute?.('href');
+    const targetUrls = [canonicalHref, pageUrl, rootDoc?.location?.href]
+      .map(normalizeJsonLdPath)
+      .filter(Boolean);
+
+    if (targetUrls.length > 0) {
+      const urlMatched = products.filter((p) => {
+        const pUrls = extractJsonLdUrls(p);
+        return pUrls.some((pu) =>
+          targetUrls.some((tu) => pu.full === tu.full || pu.path === tu.path)
+        );
+      });
+      if (urlMatched.length >= 1) {
+        const firstNorm = urlMatched[0]?.name ? normalizeExactTitle(String(urlMatched[0].name)) : '';
+        if (
+          urlMatched.length === 1 ||
+          urlMatched.every((p) => !p?.name || normalizeExactTitle(String(p.name)) === firstNorm)
+        ) {
+          return urlMatched[0];
+        }
+      }
+    }
+
+    const headingEl =
+      rootDoc.querySelector?.('#productTitle') || rootDoc.querySelector?.('h1');
+    const h1Text = headingEl?.textContent || '';
+    const h1Norm = normalizeExactTitle(h1Text);
+    if (h1Norm) {
+      const h1IsExpansion = EXPANSION_TITLE_RE.test(foldForFilter(h1Text));
+      const exactMatches = products.filter(
+        (p) => p?.name && normalizeExactTitle(String(p.name)) === h1Norm
+      );
+      if (exactMatches.length === 1) return exactMatches[0];
+
+      const prefixMatches = products.filter((p) => {
+        const pName = p?.name ? String(p.name) : '';
+        const pNorm = normalizeExactTitle(pName);
+        if (pNorm.length < 3) return false;
+        if (h1IsExpansion && !EXPANSION_TITLE_RE.test(foldForFilter(pName))) return false;
+        return h1Norm.startsWith(pNorm) || pNorm.startsWith(h1Norm);
+      });
+      if (prefixMatches.length === 1) return prefixMatches[0];
+    }
+
+    return null;
+  }
+
+  function collectSingleProductJsonLd(rootDoc) {
+    return collectPrimaryProductJsonLd(rootDoc);
   }
 
   const GTIN_LABEL_RE =
-    /^(?:ean(?:-?1[234])?|gtin(?:-?1[234])?|upc(?:-?a)?|code[- ]?barres?|kod ean|codice ean|barcode|strichcode)\s*:?$/i;
+    /^(?:ean(?:-?1[234])?|gtin(?:-?1[234])?|upc(?:-?a)?|isbn(?:-?13)?|code[- ]?barres?|kod ean|codice ean|barcode|strichcode)\s*:?$/i;
 
-  function extractExternalId(url, el) {
+  function extractExternalId(url, el, profile) {
     const asinAttr = el?.getAttribute?.('data-asin');
     if (typeof asinAttr === 'string' && /^[A-Z0-9]{10}$/.test(asinAttr.trim())) {
       return asinAttr.trim();
+    }
+    if (profile?.external_id_pattern && typeof url === 'string' && url) {
+      const re = safeRegex(profile.external_id_pattern, 'i');
+      if (re) {
+        const m = url.match(re);
+        if (m) {
+          const val = String(m[1] ?? m[0] ?? '')
+            .replace(/\/+$/, '')
+            .trim();
+          if (val) return val;
+        }
+      }
     }
     if (typeof url === 'string' && url) {
       try {
@@ -501,52 +603,106 @@
     return null;
   }
 
-  function extractGtinFromDoc(rootDoc, url) {
+  function resolveCardProductUrl(card, nameEl, baseUrl, profile) {
+    const rawCandidates = [];
+    const pushLink = (linkEl) => {
+      const href = linkEl?.href || linkEl?.getAttribute?.('href') || '';
+      if (!href || href.startsWith('#') || href.startsWith('javascript:')) return;
+      try {
+        rawCandidates.push(new URL(href, baseUrl).href);
+      } catch {
+        rawCandidates.push(href);
+      }
+    };
+    if (nameEl) {
+      if (nameEl.matches?.('a[href]')) pushLink(nameEl);
+      pushLink(nameEl.querySelector?.('a[href]'));
+      pushLink(nameEl.closest?.('a[href]'));
+    }
+    if (card?.matches?.('a[href]')) pushLink(card);
+    for (const a of card?.querySelectorAll?.('a[href]') || []) {
+      pushLink(a);
+    }
+    if (rawCandidates.length === 0) return '';
+    if (profile?.external_id_pattern) {
+      const re = safeRegex(profile.external_id_pattern, 'i');
+      if (re) {
+        const matched = rawCandidates.find((u) => re.test(u));
+        if (matched) return matched;
+      }
+    }
+    return rawCandidates[0];
+  }
+
+  function addProductGtins(product, found) {
+    if (!product || typeof product !== 'object') return;
+    for (const field of ['gtin14', 'gtin13', 'gtin12', 'gtin8', 'gtin', 'ean', 'isbn']) {
+      const vals = Array.isArray(product[field])
+        ? product[field]
+        : product[field] != null
+          ? [product[field]]
+          : [];
+      for (const v of vals) {
+        const code = normalizeGtin14(v);
+        if (code) found.add(code);
+      }
+    }
+  }
+
+  function extractGtinsFromDoc(rootDoc, url) {
     const found = new Set();
     if (rootDoc && typeof rootDoc.querySelectorAll === 'function') {
-      const product = collectSingleProductJsonLd(rootDoc);
+      const product = collectPrimaryProductJsonLd(rootDoc, url);
       if (product) {
-        for (const field of ['gtin14', 'gtin13', 'gtin12', 'gtin8', 'gtin', 'ean']) {
-          const vals = Array.isArray(product[field])
-            ? product[field]
-            : product[field] != null
-              ? [product[field]]
-              : [];
-          for (const v of vals) {
-            const code = normalizeGtin14(v);
-            if (code) found.add(code);
+        addProductGtins(product, found);
+        if (Array.isArray(product.hasVariant)) {
+          for (const variant of product.hasVariant) {
+            addProductGtins(variant, found);
           }
         }
       }
       if (found.size === 0) {
         for (const el of rootDoc.querySelectorAll(
-          '[itemprop="gtin14"], [itemprop="gtin13"], [itemprop="gtin12"], [itemprop="gtin8"], [itemprop="gtin"]'
+          '[itemprop="gtin14"], [itemprop="gtin13"], [itemprop="gtin12"], [itemprop="gtin8"], [itemprop="gtin"], [itemprop="isbn"]'
         )) {
           const raw = el.getAttribute?.('content') || el.textContent;
           const code = normalizeGtin14(raw);
           if (code) found.add(code);
         }
       }
-      if (found.size === 0) {
+      if (product || found.size === 0) {
         for (const [label, value] of extractSpecPairs(rootDoc)) {
-          const cleanLabel = label.replace(/[\u200e\u200f]/g, '').trim();
-          if (!GTIN_LABEL_RE.test(cleanLabel)) continue;
-          const code = normalizeGtin14(value.replace(/[\u200e\u200f]/g, '').trim());
+          if (!GTIN_LABEL_RE.test(label)) continue;
+          const code = normalizeGtin14(value);
           if (code) found.add(code);
         }
       }
     }
     const urlCode = extractGtinFromUrl(url || rootDoc?.location?.href);
     if (urlCode) found.add(urlCode);
-    return found.size === 1 ? [...found][0] : null;
+    return [...found];
+  }
+
+  function extractGtinFromDoc(rootDoc, url) {
+    return extractGtinsFromDoc(rootDoc, url)[0] || null;
   }
 
   const DESIGNER_LABEL_RE =
     /^(?:auteur(?:\(?s?\)?)?|author(?:\(?s?\)?)?|designer(?:\(?s?\)?)?|cr[eé]ateur(?:\(?s?\)?)?|autor(?:en)?|autori|autores)\s*:?$/i;
   const PLAYERS_LABEL_RE =
     /^(?:nombre de joueurs?|joueurs?|players?|player count|spieler(?:anzahl)?|jugadores?|giocatori)\s*:?$/i;
+  const SKU_LABEL_RE =
+    /^(?:r[eé]f[eé]rence(?:\s+(?:fabricant|fournisseur|produit))?|num[eé]ro\s+du\s+mod[eè]le(?:\s+de\s+l['’]article)?|item\s+model\s+number|modellnummer|herstellernummer|artikelnummer|codice\s+articolo|numero\s+modello|kod\s+producenta|mpn|sku|part\s+number)\s*:?$/i;
+  const PUBLISHER_LABEL_RE =
+    /^(?:[eé]diteur|publisher|marque|brand|fabricant|manufacturer|verlag|herausgeber|marke|editore|produttore|wydawca|wydawnictwo|editorial|marca)\s*:?$/i;
 
-  function formatPersonNames(value) {
+  function cleanSpecText(raw) {
+    return String(raw || '')
+      .replace(/[\u200e\u200f]/g, '')
+      .trim();
+  }
+
+  function formatNamedEntities(value) {
     const items = Array.isArray(value) ? value : value != null ? [value] : [];
     const names = [];
     const seen = new Set();
@@ -568,20 +724,20 @@
       const labelEl = row.querySelector('th');
       const valueEl = row.querySelector('td');
       if (labelEl && valueEl) {
-        pairs.push([labelEl.textContent.trim(), valueEl.textContent.trim()]);
+        pairs.push([cleanSpecText(labelEl.textContent), cleanSpecText(valueEl.textContent)]);
       }
     }
     for (const dt of rootDoc.querySelectorAll('dt')) {
       const dd = dt.nextElementSibling;
       if (dd && dd.tagName === 'DD') {
-        pairs.push([dt.textContent.trim(), dd.textContent.trim()]);
+        pairs.push([cleanSpecText(dt.textContent), cleanSpecText(dd.textContent)]);
       }
     }
     for (const li of rootDoc.querySelectorAll('.product-features li, .data-sheet li')) {
       const labelEl = li.querySelector('.name, strong, span:first-child');
       const valueEl = li.querySelector('.value, span:last-child');
       if (labelEl && valueEl && labelEl !== valueEl) {
-        pairs.push([labelEl.textContent.trim(), valueEl.textContent.trim()]);
+        pairs.push([cleanSpecText(labelEl.textContent), cleanSpecText(valueEl.textContent)]);
       }
     }
     for (const li of rootDoc.querySelectorAll(
@@ -590,8 +746,8 @@
       const labelEl = li.querySelector('span.a-text-bold');
       const valueEl = labelEl?.nextElementSibling;
       if (labelEl && valueEl) {
-        const cleanLabel = labelEl.textContent.replace(/[\u200e\u200f]/g, '').trim();
-        const cleanValue = valueEl.textContent.replace(/[\u200e\u200f]/g, '').trim();
+        const cleanLabel = cleanSpecText(labelEl.textContent);
+        const cleanValue = cleanSpecText(valueEl.textContent);
         if (cleanLabel && cleanValue) {
           pairs.push([cleanLabel, cleanValue]);
         }
@@ -600,39 +756,112 @@
     return pairs;
   }
 
-  function extractDesignerFromDoc(rootDoc) {
+  function cleanSkuValue(raw) {
+    if (raw == null) return null;
+    const cleaned = cleanSpecText(raw).replace(/\s+/g, ' ');
+    if (!cleaned || cleaned.length > 80 || /^(?:n\/a|none|-+)$/i.test(cleaned)) return null;
+    return cleaned;
+  }
+
+  function pickPreferredSku(candidates) {
+    const unique = [];
+    const seen = new Set();
+    for (const c of candidates) {
+      const val = cleanSkuValue(c);
+      if (val && !seen.has(val.toLowerCase())) {
+        seen.add(val.toLowerCase());
+        unique.push(val);
+      }
+    }
+    if (unique.length === 0) return null;
+    const nonGtinAlpha = unique.find((v) => /[a-z]/i.test(v));
+    if (nonGtinAlpha) return nonGtinAlpha;
+    const nonGtin = unique.find((v) => !normalizeGtin14(v));
+    return nonGtin || unique[0];
+  }
+
+  function extractSkuFromDoc(rootDoc, url) {
     if (!rootDoc) return null;
-    const product = collectSingleProductJsonLd(rootDoc);
+    const candidates = [];
+    const product = collectPrimaryProductJsonLd(rootDoc, url);
     if (product) {
-      const fromAuthor = formatPersonNames(product.author || product.creator);
-      if (fromAuthor) return fromAuthor;
+      if (product.mpn != null) candidates.push(product.mpn);
+      if (product.sku != null) candidates.push(product.sku);
       if (Array.isArray(product.additionalProperty)) {
         for (const prop of product.additionalProperty) {
-          if (typeof prop?.name === 'string' && DESIGNER_LABEL_RE.test(prop.name.trim())) {
-            const val = formatPersonNames(prop.value);
+          if (typeof prop?.name === 'string' && SKU_LABEL_RE.test(prop.name.trim())) {
+            candidates.push(prop.value);
+          }
+        }
+      }
+    }
+    if (typeof rootDoc.querySelectorAll === 'function') {
+      for (const el of rootDoc.querySelectorAll('[itemprop="mpn"], [itemprop="sku"]')) {
+        if (el.closest?.('[itemprop="review"], [itemtype*="/Review"]')) continue;
+        candidates.push(el.getAttribute?.('content') || el.textContent);
+      }
+    }
+    for (const [label, value] of extractSpecPairs(rootDoc)) {
+      if (SKU_LABEL_RE.test(label)) candidates.push(value);
+    }
+    return pickPreferredSku(candidates);
+  }
+
+  function extractLabeledFieldFromDoc(rootDoc, url, { jsonLdKeys, itemprops, labelRe }) {
+    if (!rootDoc) return null;
+    const product = collectPrimaryProductJsonLd(rootDoc, url);
+    if (product) {
+      for (const key of jsonLdKeys) {
+        const formatted = formatNamedEntities(product[key]);
+        if (formatted) return formatted;
+      }
+      if (Array.isArray(product.additionalProperty)) {
+        for (const prop of product.additionalProperty) {
+          if (typeof prop?.name === 'string' && labelRe.test(prop.name.trim())) {
+            const val = formatNamedEntities(prop.value);
             if (val) return val;
           }
         }
       }
     }
-
     if (typeof rootDoc.querySelectorAll === 'function') {
       const microValues = [];
-      for (const el of rootDoc.querySelectorAll('[itemprop="author"], [itemprop="creator"]')) {
+      for (const el of rootDoc.querySelectorAll(itemprops)) {
         if (el.closest?.('[itemprop="review"], [itemtype*="/Review"]')) continue;
-        const raw = el.getAttribute?.('content') || el.textContent;
-        if (raw && raw.trim()) microValues.push(raw.trim());
+        const nestedName = el.querySelector?.('[itemprop="name"]');
+        const raw =
+          el.getAttribute?.('content') ||
+          nestedName?.getAttribute?.('content') ||
+          nestedName?.textContent ||
+          el.textContent;
+        const cleaned = cleanSpecText(raw);
+        if (cleaned) microValues.push(cleaned);
       }
-      const fromMicro = formatPersonNames(microValues);
+      const fromMicro = formatNamedEntities(microValues);
       if (fromMicro) return fromMicro;
     }
-
     for (const [label, value] of extractSpecPairs(rootDoc)) {
-      if (DESIGNER_LABEL_RE.test(label) && value && value.length <= 120) {
+      if (labelRe.test(label) && value && value.length <= 120) {
         return value;
       }
     }
     return null;
+  }
+
+  function extractPublisherFromDoc(rootDoc, url) {
+    return extractLabeledFieldFromDoc(rootDoc, url, {
+      jsonLdKeys: ['publisher', 'brand'],
+      itemprops: '[itemprop="publisher"], [itemprop="brand"]',
+      labelRe: PUBLISHER_LABEL_RE,
+    });
+  }
+
+  function extractDesignerFromDoc(rootDoc, url) {
+    return extractLabeledFieldFromDoc(rootDoc, url, {
+      jsonLdKeys: ['author', 'creator'],
+      itemprops: '[itemprop="author"], [itemprop="creator"]',
+      labelRe: DESIGNER_LABEL_RE,
+    });
   }
 
   function parsePlayerRangeText(raw) {
@@ -654,7 +883,7 @@
     return null;
   }
 
-  function extractPlayerRangeFromDoc(rootDoc) {
+  function extractPlayerRangeFromDoc(rootDoc, url) {
     if (!rootDoc) return null;
     if (typeof rootDoc.querySelectorAll === 'function') {
       for (const el of rootDoc.querySelectorAll('.product-top-features__item-label')) {
@@ -666,7 +895,7 @@
       }
     }
 
-    const product = collectSingleProductJsonLd(rootDoc);
+    const product = collectPrimaryProductJsonLd(rootDoc, url);
     if (product) {
       const nop = product.numberOfPlayers;
       if (nop && typeof nop === 'object') {
@@ -765,6 +994,61 @@
     return m ? parseInt(m[1], 10) : null;
   }
 
+  function collectScopedTexts(scope, rootDoc, selector, isPdp = false) {
+    if (!selector) return [];
+    const roots = isPdp && rootDoc && rootDoc !== scope ? [scope, rootDoc] : [scope];
+    const results = [];
+    for (const root of roots) {
+      if (!root || typeof root.querySelectorAll !== 'function') continue;
+      for (const el of root.querySelectorAll(selector)) {
+        const text =
+          (el.textContent || '').trim() ||
+          el.getAttribute?.('title') ||
+          el.getAttribute?.('aria-label') ||
+          '';
+        results.push({ el, folded: foldForFilter(text).trim() });
+      }
+    }
+    return results;
+  }
+
+  function detectIsExpansion(title, scope, rootDoc, profile, isPdp = false) {
+    if (title && EXPANSION_TITLE_RE.test(foldForFilter(title))) {
+      return true;
+    }
+    for (const { el, folded } of collectScopedTexts(
+      scope,
+      rootDoc,
+      profile?.expansion_indicator_selector,
+      isPdp
+    )) {
+      const isTab =
+        el.getAttribute?.('aria-controls') != null || el.getAttribute?.('role') === 'tab';
+      if (isTab) {
+        if (/\b(?:est l[' ]extension de|is an expansion)\b/i.test(folded)) return true;
+        continue;
+      }
+      if (!folded) return true;
+      if (
+        /\b(?:est l[' ]extension de|is an expansion|extension|expansion|erweiterung|espansione|dodatek|rozszerzen)\b/i.test(
+          folded
+        )
+      ) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function isAccessoryCategory(scope, rootDoc, profile, isPdp = false) {
+    return collectScopedTexts(
+      scope,
+      rootDoc,
+      profile?.accessory_category_selector,
+      isPdp
+    ).some(({ folded }) => folded && ACCESSORY_CATEGORY_RE.test(folded));
+  }
+
   function isPhilibertAccessory(card) {
     const raw = card?.getAttribute?.('data-datalayer-event');
     if (!raw) return false;
@@ -853,6 +1137,23 @@
     }
   }
 
+  function normalizeGtinsList(gtins, gtin) {
+    if (Array.isArray(gtins)) return gtins;
+    return gtin ? [gtin] : [];
+  }
+
+  function extractPdpMetadata(rootDoc, pageUrl) {
+    const gtins = extractGtinsFromDoc(rootDoc, pageUrl);
+    return {
+      gtins,
+      gtin: gtins[0] || null,
+      sku: extractSkuFromDoc(rootDoc, pageUrl),
+      publisher: extractPublisherFromDoc(rootDoc, pageUrl),
+      designer: extractDesignerFromDoc(rootDoc, pageUrl),
+      playerRange: extractPlayerRangeFromDoc(rootDoc, pageUrl),
+    };
+  }
+
   function finalizeItem(rawRecord, { filterAccessories, hostname, filterCfg, seen, includeRawName }) {
     const baseName = rawRecord.name;
     let finalName = baseName;
@@ -877,6 +1178,7 @@
       if (dedupeKey) seen.add(dedupeKey);
     }
 
+    const gtins = normalizeGtinsList(rawRecord.gtins, rawRecord.gtin);
     const item = {
       name: finalName,
       titleVariants: buildTitleVariants(finalName),
@@ -884,10 +1186,15 @@
       price: rawRecord.price ?? null,
       sale_price: rawRecord.sale_price ?? null,
       bgg_id: rawRecord.bgg_id ?? null,
-      gtin: rawRecord.gtin ?? null,
+      gtin: gtins[0] || null,
+      gtins,
+      sku: rawRecord.sku ?? null,
+      publisher: rawRecord.publisher ?? null,
       external_id: rawRecord.external_id ?? null,
+      is_expansion: Boolean(rawRecord.is_expansion),
       is_primary: Boolean(rawRecord.is_primary),
     };
+    if (rawRecord.is_accessory) item.is_accessory = true;
     if (includeRawName) item.rawName = rawRecord.rawName ?? baseName;
     if (rawRecord.playerRange) item.playerRange = rawRecord.playerRange;
     if (rawRecord.designer) item.designer = rawRecord.designer;
@@ -1011,17 +1318,19 @@
         }
         if (rawName) titleMatchesCount = 1;
         const bgg_id = extractBggId(rootDoc, rootDoc, bggSel);
-        const gtin = extractGtinFromDoc(rootDoc, pageUrl);
-        const external_id = extractExternalId(pageUrl, nameEl);
-        const designer = extractDesignerFromDoc(rootDoc);
-        const playerRange = extractPlayerRangeFromDoc(rootDoc);
-        if (rawName) {
+        const pdpMeta = extractPdpMetadata(rootDoc, pageUrl);
+        const external_id = extractExternalId(pageUrl, nameEl, profile);
+        const is_accessory = isAccessoryCategory(rootDoc, rootDoc, profile, true);
+        if (is_accessory && filterAccessories) {
+          excludedAccessories += 1;
+        } else if (rawName) {
+          const is_expansion = detectIsExpansion(rawName, rootDoc, rootDoc, profile, true);
           pushCandidate(rawName, {
             bgg_id,
-            gtin,
+            ...pdpMeta,
             external_id,
-            designer,
-            playerRange,
+            is_expansion,
+            ...(is_accessory ? { is_accessory: true } : {}),
             is_primary: true,
             ...(includeElements ? { element: nameEl || null, titleElement: nameEl || null } : {}),
           });
@@ -1032,9 +1341,16 @@
         cardsCount = cards.length;
         const imgSel = profile.image_selector || 'img';
         const bggSel = profile.bgg_id_selector || profile.product_overlay?.bgg_link_selector || null;
+        const isPdp = Boolean(profile.product_overlay || profile.page_type === 'product');
+        const pdpMeta = isPdp ? extractPdpMetadata(rootDoc, pageUrl) : null;
 
         for (const card of cards) {
           if (profile.domain === 'philibertnet.com' && isPhilibertAccessory(card)) {
+            excludedAccessories += 1;
+            continue;
+          }
+          const is_accessory = isAccessoryCategory(card, rootDoc, profile, isPdp);
+          if (is_accessory && filterAccessories) {
             excludedAccessories += 1;
             continue;
           }
@@ -1063,25 +1379,19 @@
             : null;
           const sale_price = salePriceEl ? salePriceEl.textContent.trim() : null;
 
-          const linkEl = card.querySelector?.('a[href]');
-          const cardHref = linkEl?.href || linkEl?.getAttribute?.('href') || '';
-          let cardUrl = '';
-          if (cardHref) {
-            try {
-              cardUrl = new URL(cardHref, baseUrl).href;
-            } catch {
-              cardUrl = cardHref;
-            }
-          }
-          const external_id = extractExternalId(cardUrl, card);
-
+          const cardUrl = resolveCardProductUrl(card, nameEl, baseUrl, profile);
           const bgg_id = extractBggId(card, rootDoc, bggSel);
-          let gtin = null;
-          if (profile.product_overlay || profile.page_type === 'product') {
-            gtin = extractGtinFromDoc(rootDoc, pageUrl);
-          } else if (profile.domain === 'philibertnet.com' && cardUrl) {
-            gtin = extractGtinFromUrl(cardUrl);
+          const external_id = isPdp
+            ? extractExternalId(pageUrl, nameEl || card, profile) ||
+              extractExternalId(cardUrl, card, profile)
+            : extractExternalId(cardUrl, card, profile);
+          let gtins = pdpMeta ? pdpMeta.gtins : [];
+          if (!pdpMeta && profile.domain === 'philibertnet.com' && cardUrl) {
+            const urlGtin = extractGtinFromUrl(cardUrl);
+            if (urlGtin) gtins = [urlGtin];
           }
+          const gtin = gtins[0] || null;
+          const is_expansion = detectIsExpansion(rawName, card, rootDoc, profile, isPdp);
 
           if (includeLinks) {
             recordLink(nameEl, baseUrl, linkSet);
@@ -1093,9 +1403,13 @@
             price,
             sale_price,
             bgg_id,
+            ...(pdpMeta || {}),
             gtin,
+            gtins,
             external_id,
-            is_primary: Boolean(profile.product_overlay || profile.page_type === 'product'),
+            is_expansion,
+            ...(is_accessory ? { is_accessory: true } : {}),
+            is_primary: isPdp,
             ...(includeElements
               ? { element: card, titleElement: nameEl, imageElement: imgEl || null }
               : {}),
@@ -1108,6 +1422,7 @@
         for (const el of elements) {
           if (includeLinks) recordLink(el, baseUrl, linkSet);
           pushCandidate(el.textContent, {
+            is_expansion: detectIsExpansion(el.textContent, el, rootDoc, profile, false),
             ...(includeElements ? { element: el, titleElement: el } : {}),
           });
         }
@@ -1182,17 +1497,23 @@
     // String & retail normalization
     cleanTitle,
     buildTitleVariants,
+    detectIsExpansion,
     normalizeName,
     normalizeExactTitle,
     cleanGameTitle,
 
     // Structured metadata & low-level helpers
     normalizeGtin14,
+    normalizeGtinsList,
     extractExternalId,
     extractGtinFromUrl,
+    extractGtinsFromDoc,
     extractGtinFromDoc,
+    collectPrimaryProductJsonLd,
     collectSingleProductJsonLd,
     extractDesignerFromDoc,
+    extractPublisherFromDoc,
+    extractSkuFromDoc,
     extractPlayerRangeFromDoc,
     extractJsonLdTitle,
     philibertProduct,
