@@ -45,6 +45,7 @@
       "card_selector": ".product-card",
       "catalog_badges": true,
       "domain": "philibertnet.com",
+      "external_id_pattern": "philibertnet\\.com/(?:fr|en|de|es|it)/[^/]+/(\\d+)-",
       "filters": {
         "deduplicate": true,
         "exclude": [],
@@ -66,6 +67,7 @@
       "card_selector": ".product-card",
       "catalog_badges": true,
       "domain": "philibertnet.com",
+      "external_id_pattern": "philibertnet\\.com/(?:fr|en|de|es|it)/[^/]+/(\\d+)-",
       "filters": {
         "deduplicate": true,
         "exclude": [],
@@ -87,6 +89,7 @@
       "card_selector": ".product-card",
       "catalog_badges": true,
       "domain": "philibertnet.com",
+      "external_id_pattern": "philibertnet\\.com/(?:fr|en|de|es|it)/[^/]+/(\\d+)-",
       "filters": {
         "deduplicate": true,
         "exclude": [],
@@ -105,8 +108,11 @@
       "url_pattern": "philibertnet\\.com/(?:fr|en|de|es|it)/?$"
     },
     {
+      "accessory_category_selector": ".breadcrumb a",
       "card_selector": "body#product, #center_column",
       "domain": "philibertnet.com",
+      "expansion_indicator_selector": "#linked-products-tabs [aria-controls]",
+      "external_id_pattern": "philibertnet\\.com/(?:fr|en|de|es|it)/[^/]+/(\\d+)-",
       "filters": {
         "deduplicate": true,
         "exclude": [],
@@ -148,6 +154,7 @@
       "card_selector": ".product-card",
       "catalog_badges": true,
       "domain": "philibertnet.com",
+      "external_id_pattern": "philibertnet\\.com/(?:fr|en|de|es|it)/[^/]+/(\\d+)-",
       "filters": {
         "deduplicate": true,
         "exclude": [],
@@ -167,6 +174,7 @@
     },
     {
       "domain": "amazon.com",
+      "external_id_pattern": "amazon\\.[^/]+/(?:[^?#]*/)?(?:dp|gp/product)/([A-Z0-9]{10})(?:[/?#]|$)",
       "filters": {
         "deduplicate": true,
         "exclude": [],
@@ -221,6 +229,7 @@
       "card_selector": "div[data-component-type=\"s-search-result\"]",
       "catalog_badges": true,
       "domain": "amazon.com",
+      "external_id_pattern": "amazon\\.[^/]+/(?:[^?#]*/)?(?:dp|gp/product)/([A-Z0-9]{10})(?:[/?#]|$)",
       "filters": {
         "deduplicate": true,
         "exclude": [
@@ -274,6 +283,7 @@
     {
       "card_selector": ".p13n-sc-uncoverable-faceout, .a-section",
       "domain": "amazon.com",
+      "external_id_pattern": "amazon\\.[^/]+/(?:[^?#]*/)?(?:dp|gp/product)/([A-Z0-9]{10})(?:[/?#]|$)",
       "filters": {
         "deduplicate": true,
         "exclude": [
@@ -382,7 +392,9 @@
       "url_pattern": "fnac\\.com"
     },
     {
+      "accessory_category_selector": ".breadcrumb a",
       "domain": "espritjeu.com",
+      "external_id_pattern": "espritjeu\\.com/([^/?#]+)\\.html",
       "filters": {
         "deduplicate": true,
         "exclude": [],
@@ -412,6 +424,7 @@
       "card_selector": ".product_box",
       "catalog_badges": true,
       "domain": "espritjeu.com",
+      "external_id_pattern": "espritjeu\\.com/([^/?#]+)\\.html",
       "filters": {
         "deduplicate": true,
         "exclude": [],
@@ -429,7 +442,9 @@
       "url_pattern": "espritjeu\\.com"
     },
     {
+      "accessory_category_selector": ".breadcrumb a",
       "domain": "ludum.fr",
+      "external_id_pattern": "ludum\\.fr/[^/]+/(\\d+)-",
       "filters": {
         "deduplicate": true,
         "exclude": [],
@@ -459,6 +474,7 @@
       "card_selector": ".product-miniature",
       "catalog_badges": true,
       "domain": "ludum.fr",
+      "external_id_pattern": "ludum\\.fr/[^/]+/(\\d+)-",
       "filters": {
         "deduplicate": true,
         "exclude": [],
@@ -734,6 +750,7 @@
       "bgg_id_selector": "a[href*='boardgamegeek.com/boardgame/']",
       "card_selector": "#main",
       "domain": "ludiprix.fr",
+      "external_id_pattern": "ludiprix\\.fr/item/show/(\\d+)",
       "filters": {
         "deduplicate": true,
         "exclude": [],
@@ -759,6 +776,7 @@
       "card_selector": ".searchinfocontainer",
       "catalog_badges": true,
       "domain": "ludiprix.fr",
+      "external_id_pattern": "ludiprix\\.fr/item/show/(\\d+)",
       "filters": {
         "deduplicate": true,
         "exclude": [],
@@ -780,6 +798,7 @@
       "card_selector": ".searchinfocontainer",
       "catalog_badges": true,
       "domain": "ludiprix.fr",
+      "external_id_pattern": "ludiprix\\.fr/item/show/(\\d+)",
       "filters": {
         "deduplicate": true,
         "exclude": [],
@@ -816,9 +835,39 @@
       "url_pattern": "coolstuffinc\\.com"
     },
     {
+      "accessory_category_selector": ".breadcrumb a",
+      "domain": "miniaturemarket.com",
+      "external_id_pattern": "miniaturemarket\\.com/([^/?#]+)\\.html",
+      "filters": {
+        "deduplicate": true,
+        "exclude": [],
+        "include": null,
+        "trim": true
+      },
+      "name": "Miniature Market Product Page",
+      "page_type": "product",
+      "product_overlay": {
+        "anchor_selector": "body",
+        "insert_position": "beforeend",
+        "title_fallbacks": [
+          {
+            "selector": "script[type=\"application/ld+json\"]",
+            "type": "json_ld"
+          },
+          "h1"
+        ]
+      },
+      "public": true,
+      "region": "US",
+      "selector": "h1.product-name, h1",
+      "threshold": 0.9,
+      "url_pattern": "miniaturemarket\\.com/(?!board-games\\.html|card-games\\.html|role-playing-games\\.html|miniatures\\.html|accessories\\.html|collectible-card-games\\.html|paints-and-modeling\\.html|deals\\.html|new-arrivals\\.html|pre-orders\\.html|restocks\\.html|searchresults)[^/?#]+\\.html(?:[?#]|$)"
+    },
+    {
       "card_selector": ".card.product-box",
       "catalog_badges": true,
       "domain": "miniaturemarket.com",
+      "external_id_pattern": "miniaturemarket\\.com/([^/?#]+)\\.html",
       "filters": {
         "deduplicate": true,
         "exclude": [],
@@ -836,7 +885,9 @@
       "url_pattern": "miniaturemarket\\.com"
     },
     {
+      "accessory_category_selector": ".breadcrumb a",
       "domain": "boardgamebliss.com",
+      "external_id_pattern": "boardgamebliss\\.com/(?:collections/[^/]+/)?products/([^/?#]+)",
       "filters": {
         "deduplicate": true,
         "exclude": [],
@@ -866,6 +917,7 @@
       "card_selector": ".card",
       "catalog_badges": true,
       "domain": "boardgamebliss.com",
+      "external_id_pattern": "boardgamebliss\\.com/(?:collections/[^/]+/)?products/([^/?#]+)",
       "filters": {
         "deduplicate": true,
         "exclude": [],
@@ -883,7 +935,9 @@
       "url_pattern": "boardgamebliss\\.com"
     },
     {
+      "accessory_category_selector": ".breadcrumb a",
       "domain": "board-game.co.uk",
+      "external_id_pattern": "(?:zatu\\.com/(?:[a-z]{2}(?:-[a-z]{2})?/)?products|board-game\\.co\\.uk/(?:products|product))/([^/?#]+)",
       "filters": {
         "deduplicate": true,
         "exclude": [],
@@ -917,6 +971,7 @@
       "card_selector": ".product-card",
       "catalog_badges": true,
       "domain": "board-game.co.uk",
+      "external_id_pattern": "(?:zatu\\.com/(?:[a-z]{2}(?:-[a-z]{2})?/)?products|board-game\\.co\\.uk/(?:products|product))/([^/?#]+)",
       "filters": {
         "deduplicate": true,
         "exclude": [],
@@ -939,9 +994,39 @@
       ]
     },
     {
+      "accessory_category_selector": ".breadcrumb a",
+      "domain": "gamenerdz.com",
+      "external_id_pattern": "gamenerdz\\.com/(?:products/)?([^/?#]+)",
+      "filters": {
+        "deduplicate": true,
+        "exclude": [],
+        "include": null,
+        "trim": true
+      },
+      "name": "GameNerdz Product Page",
+      "page_type": "product",
+      "product_overlay": {
+        "anchor_selector": "body",
+        "insert_position": "beforeend",
+        "title_fallbacks": [
+          {
+            "selector": "script[type=\"application/ld+json\"]",
+            "type": "json_ld"
+          },
+          "h1"
+        ]
+      },
+      "public": true,
+      "region": "US",
+      "selector": "h1.productView-title, h1",
+      "threshold": 0.9,
+      "url_pattern": "gamenerdz\\.com/(?!board-games(?:[/?#]|$)|card-games(?:[/?#]|$)|miniatures(?:[/?#]|$)|rpgs(?:[/?#]|$)|accessories(?:[/?#]|$)|supplies(?:[/?#]|$)|deals(?:[/?#]|$)|deal-of-the-day(?:[/?#]|$)|collections/|search|cart|account|pages/|blogs/)[^/?#]+(?:[?#]|$)"
+    },
+    {
       "card_selector": ".store-pass-product",
       "catalog_badges": true,
       "domain": "gamenerdz.com",
+      "external_id_pattern": "gamenerdz\\.com/(?:products/)?([^/?#]+)",
       "filters": {
         "deduplicate": true,
         "exclude": [],
@@ -1000,6 +1085,7 @@
     {
       "card_selector": ".product-cell.thumbnail",
       "domain": "fantasywelt.de",
+      "external_id_pattern": "fantasywelt\\.de/([^/?#]+)",
       "filters": {
         "deduplicate": true,
         "exclude": [],
@@ -1021,7 +1107,9 @@
       "url_pattern": "fantasywelt\\.de"
     },
     {
+      "accessory_category_selector": ".breadcrumb a",
       "domain": "spiele-offensive.de",
+      "external_id_pattern": "spiele-offensive\\.de/Spiel/[^?#]+-(\\d+)\\.html",
       "image_selector": "#bildwechsel img.abildg",
       "name": "Spiele-Offensive Product Page",
       "page_type": "product",
@@ -1047,9 +1135,11 @@
       "url_pattern": "spiele-offensive\\.de/Spiel/"
     },
     {
+      "accessory_category_selector": ".attr a[title]",
       "card_selector": "li.ala",
       "catalog_badges": true,
       "domain": "spiele-offensive.de",
+      "external_id_pattern": "spiele-offensive\\.de/Spiel/[^?#]+-(\\d+)\\.html",
       "filters": {
         "deduplicate": true,
         "exclude": [],
@@ -1180,6 +1270,7 @@
     },
     {
       "domain": "parkage.com",
+      "external_id_pattern": "parkage\\.com/(?:fr|en)/(\\d+)-",
       "filters": {
         "deduplicate": true,
         "trim": true
@@ -1200,6 +1291,7 @@
       "card_selector": ".MuiPaper-root:has(:is(a[href^=\"/fr/0\"],a[href^=\"/fr/1\"],a[href^=\"/fr/2\"],a[href^=\"/fr/3\"],a[href^=\"/fr/4\"],a[href^=\"/fr/5\"],a[href^=\"/fr/6\"],a[href^=\"/fr/7\"],a[href^=\"/fr/8\"],a[href^=\"/fr/9\"]))",
       "catalog_badges": true,
       "domain": "parkage.com",
+      "external_id_pattern": "parkage\\.com/(?:fr|en)/(\\d+)-",
       "filters": {
         "deduplicate": true,
         "trim": true
@@ -1216,7 +1308,9 @@
       "url_pattern": "parkage\\.com/fr/recherche"
     },
     {
+      "accessory_category_selector": ".breadcrumb a",
       "domain": "rebel.pl",
+      "external_id_pattern": "rebel\\.pl/[^?#]+-(\\d+)\\.html",
       "filters": {
         "deduplicate": true,
         "exclude": [],
@@ -1248,9 +1342,11 @@
       "url_pattern": "rebel\\.pl/(?!akcesoria/)[^?#]+-\\d+\\.html(?:[?#]|$)"
     },
     {
+      "accessory_category_selector": ".product__path",
       "card_selector": ".product",
       "catalog_badges": true,
       "domain": "rebel.pl",
+      "external_id_pattern": "rebel\\.pl/[^?#]+-(\\d+)\\.html",
       "filters": {
         "deduplicate": true,
         "exclude": [
@@ -1280,6 +1376,7 @@
       "bgg_id_selector": "a[href*='boardgamegeek.com/boardgame/']",
       "card_selector": "#box_danegry",
       "domain": "planszomania.pl",
+      "external_id_pattern": "planszomania\\.pl/(?:[^/]+/)*(\\d+)/",
       "filters": {
         "deduplicate": true,
         "exclude": [],
@@ -1313,6 +1410,7 @@
       "card_selector": "tr:has(td.td_itemlist_gamebox)",
       "catalog_badges": true,
       "domain": "planszomania.pl",
+      "external_id_pattern": "planszomania\\.pl/(?:[^/]+/)*(\\d+)/",
       "filters": {
         "deduplicate": true,
         "exclude": [
@@ -1340,7 +1438,9 @@
       "url_pattern": "planszomania\\.pl/(?!akcesoria/|karciane-kolekcjonerskie/|puzzle/|ksiazki-i-czasopisma/|cart/)"
     },
     {
+      "accessory_category_selector": ".breadcrumb a",
       "domain": "dungeondice.it",
+      "external_id_pattern": "dungeondice\\.it/(?:it/)?(?:[^/]+/)?(\\d+)-",
       "filters": {
         "deduplicate": true,
         "exclude": [],
@@ -1372,9 +1472,43 @@
       "url_pattern": "dungeondice\\.it/(?:it/)?(?:[^/]+/)?\\d+-[^/?#]+\\.html(?:[?#]|$)"
     },
     {
+      "accessory_category_selector": ".breadcrumb a",
       "card_selector": "article.js-product-miniature",
       "catalog_badges": true,
       "domain": "dungeondice.it",
+      "external_id_pattern": "dungeondice\\.it/(?:it/)?(?:[^/]+/)?(\\d+)-",
+      "filters": {
+        "deduplicate": true,
+        "exclude": [
+          "[Bb]ustine (?:protettive|(?:per )?carte)",
+          "[Ii]nserto (?:per |compatibile)",
+          "[Tt]appetino (?:da gioco|neoprene)",
+          "[Pp]ortamazzo|[Pp]ortadadi",
+          "[Rr]accoglitore (?:per )?carte",
+          "[Ss]et di dadi|[Tt]orre lanciadadi|[Vv]assoio lanciadadi",
+          "[Ss]egnalini (?:in legno|acrilici)",
+          "\\b[Bb]ooster\\b|\\b[Ss]leeves?\\b|\\b[Dd]eck [Bb]ox\\b"
+        ],
+        "include": null,
+        "trim": true
+      },
+      "image_selector": "img",
+      "name": "DungeonDice Offers",
+      "page_type": "promos",
+      "price_selector": ".e-list-product-price span[itemprop=\"price\"], .e-list-product-price",
+      "public": true,
+      "region": "IT",
+      "sale_price_selector": ".e-list-product-price .regular-price",
+      "selector": "h3.e-list-product-title",
+      "threshold": 0.8,
+      "url_pattern": "dungeondice\\.it/(?:it/)?\\d+-offerte"
+    },
+    {
+      "accessory_category_selector": ".breadcrumb a",
+      "card_selector": "article.js-product-miniature",
+      "catalog_badges": true,
+      "domain": "dungeondice.it",
+      "external_id_pattern": "dungeondice\\.it/(?:it/)?(?:[^/]+/)?(\\d+)-",
       "filters": {
         "deduplicate": true,
         "exclude": [
@@ -1402,7 +1536,9 @@
       "url_pattern": "dungeondice\\.it/(?!.*(?:bustine|accessori|dadi|tappetin))"
     },
     {
+      "accessory_category_selector": ".breadcrumb a",
       "domain": "play-in.com",
+      "external_id_pattern": "play-in\\.com/(?:fr|en)/(?:produit|product)/(\\d+)/",
       "filters": {
         "deduplicate": true,
         "exclude": [],
@@ -1437,6 +1573,31 @@
       "card_selector": "li:has(a[href*=\"/produit/\"]):has(img), li:has(a[href*=\"/product/\"]):has(img)",
       "catalog_badges": true,
       "domain": "play-in.com",
+      "external_id_pattern": "play-in\\.com/(?:fr|en)/(?:produit|product)/(\\d+)/",
+      "filters": {
+        "deduplicate": true,
+        "exclude": [
+          "\\b[Bb]ooster\\b|\\b[Dd]isplay\\b|\\b[Pp]ok[eé]box\\b|\\b[Tt]ripack\\b|\\bETB\\b|\\b[Cc]offret [Dd]resseur\\b",
+          "\\b[Dd]eck de [Dd][eé]marrage\\b|\\b[Dd]eck de [Ss]tructure\\b|\\b[Ss]tarter [Dd]eck\\b|\\b[Ss]tructure [Dd]eck\\b",
+          "\\b[Pp]rot[eè]ge[- ][Cc]artes?\\b|\\b[Ss]leeves?\\b|\\b[Pp]ortfolio\\b|\\b[Cc]lasseur\\b|\\b[Tt]apis de [Jj]eu\\b|\\b[Dd]eck [Bb]ox\\b|\\b[Bb]o[iî]te de [Rr]angement\\b"
+        ],
+        "include": null,
+        "trim": true
+      },
+      "image_selector": "img",
+      "name": "Playin Promotions",
+      "page_type": "promos",
+      "public": true,
+      "region": "FR",
+      "selector": "a[href*=\"/produit/\"], a[href*=\"/product/\"]",
+      "threshold": 0.8,
+      "url_pattern": "play-in\\.com/(?:fr|en)/offre/5[0-3]/"
+    },
+    {
+      "card_selector": "li:has(a[href*=\"/produit/\"]):has(img), li:has(a[href*=\"/product/\"]):has(img)",
+      "catalog_badges": true,
+      "domain": "play-in.com",
+      "external_id_pattern": "play-in\\.com/(?:fr|en)/(?:produit|product)/(\\d+)/",
       "filters": {
         "deduplicate": true,
         "exclude": [
@@ -1457,7 +1618,9 @@
       "url_pattern": "play-in\\.com/(?:fr|en)/(?:gamme/5/jeux-de-societe|categorie/(?:6|7|8|325|332)/|caracteristique/|offre/5[0-3]/)"
     },
     {
+      "accessory_category_selector": ".breadcrumb a",
       "domain": "chaoscards.co.uk",
+      "external_id_pattern": "chaoscards\\.co\\.uk/prod/[^/]+/([^/?#]+)",
       "filters": {
         "deduplicate": true,
         "exclude": [],
@@ -1492,6 +1655,7 @@
       "card_selector": ".prod-el",
       "catalog_badges": true,
       "domain": "chaoscards.co.uk",
+      "external_id_pattern": "chaoscards\\.co\\.uk/prod/[^/]+/([^/?#]+)",
       "filters": {
         "deduplicate": true,
         "exclude": [

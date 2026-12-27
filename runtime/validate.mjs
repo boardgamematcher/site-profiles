@@ -21,12 +21,15 @@ const VALID_INSERT_POSITIONS = new Set(['beforebegin', 'afterbegin', 'beforeend'
 const VALID_FALLBACK_TYPES = new Set(['selector', 'json_ld', 'meta']);
 
 const ALLOWED_PROFILE_KEYS = new Set([
+  'accessory_category_selector',
   'bgg_id_selector',
   'card_selector',
   'catalog_badges',
   'data_source',
   'domain',
   'domains',
+  'expansion_indicator_selector',
+  'external_id_pattern',
   'filters',
   'image_in_previous_sibling',
   'image_selector',
@@ -292,6 +295,20 @@ export function validateRegistry(profilesDoc, canaryDoc = null, options = {}) {
 
     if (p.threshold !== undefined && (typeof p.threshold !== 'number' || p.threshold < 0 || p.threshold > 1)) {
       errors.push({ code: 'SCHEMA_INVALID', path: `${path}.threshold`, message: 'threshold must be a number between 0 and 1' });
+    }
+
+    if (p.external_id_pattern !== undefined) {
+      checkRegex(p.external_id_pattern, `${path}.external_id_pattern`, errors);
+    }
+
+    for (const selKey of ['expansion_indicator_selector', 'accessory_category_selector']) {
+      if (p[selKey] !== undefined && (typeof p[selKey] !== 'string' || !p[selKey].trim())) {
+        errors.push({
+          code: 'SCHEMA_INVALID',
+          path: `${path}.${selKey}`,
+          message: `${selKey} must be a non-empty string`,
+        });
+      }
     }
 
     if (p.name_cleanup) {
