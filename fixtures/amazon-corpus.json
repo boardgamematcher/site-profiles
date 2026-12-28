@@ -1,0 +1,1378 @@
+{
+  "version": "1.0",
+  "description": "Frozen sanitized Amazon multi-locale QA corpus (>= 50 cases across 7 priority locales + amazon.com.be) for BGM-1796 / BGM-1798.",
+  "cases": [
+    {
+      "id": "fr-dp-azul-top",
+      "locale": "amazon.fr",
+      "page_type": "product",
+      "category": "pdp_game",
+      "url": "https://www.amazon.fr/dp/B07FCLL8JB",
+      "html": "<html><head><link rel=\"canonical\" href=\"https://www.amazon.fr/dp/B07FCLL8JB\" /></head><body><div id=\"wayfinding-breadcrumbs_feature_div\">Jeux et Jouets › Jeux de société › Jeux de plateau</div><a id=\"bylineInfo\">Visiter la boutique Asmodee</a><span id=\"productTitle\">Asmodee - Azul - Récompensé As d'or - Jeu de Société | Version Française</span><div id=\"detailBullets_feature_div\"><ul><li><span class=\"a-list-item\"><span class=\"a-text-bold\">Fabricant\u200f\u00a0:\u200e</span><span>Plan B Games</span></span></li><li><span class=\"a-list-item\"><span class=\"a-text-bold\">Numéro du modèle de l'article\u200f\u00a0:\u200e</span><span>NMG60010FR</span></span></li><li><span class=\"a-list-item\"><span class=\"a-text-bold\">EAN\u200f\u00a0:\u200e</span><span>0826956610106</span></span></li><li><span class=\"a-list-item\"><span class=\"a-text-bold\">ISBN-13\u200f\u00a0:\u200e</span><span>978-2-37896-123-7</span></span></li></ul></div></body></html>",
+      "expected": {
+        "profileName": "Amazon Product Page",
+        "external_id": "B07FCLL8JB",
+        "gtins": ["00826956610106", "09782378961237"],
+        "sku": "NMG60010FR",
+        "publisher": "Plan B Games",
+        "cleanedName": "Azul",
+        "is_expansion": false,
+        "is_bundle": false,
+        "is_boardgame_category": true,
+        "expectFilteredOut": false
+      }
+    },
+    {
+      "id": "fr-dp-wingspan-top",
+      "locale": "amazon.fr",
+      "page_type": "product",
+      "category": "pdp_game",
+      "url": "https://www.amazon.fr/Matagot-Wingspan/dp/B07PPHVY2C",
+      "html": "<html><body><div id=\"wayfinding-breadcrumbs_feature_div\">Jeux et Jouets › Jeux de société › Jeux de stratégie</div><a id=\"bylineInfo\">Visiter la boutique Matagot</a><span id=\"productTitle\">Matagot - Wingspan, Jeu de Société Stratégie, Version Française</span><table id=\"productDetails_techSpec_section_1\"><tr><th>Fabricant</th><td>Matagot</td></tr><tr><th>Référence fabricant</th><td>MAT-WIN-FR</td></tr><tr><th>EAN</th><td>3760146645790</td></tr></table></body></html>",
+      "expected": {
+        "profileName": "Amazon Product Page",
+        "external_id": "B07PPHVY2C",
+        "gtins": ["03760146645790"],
+        "sku": "MAT-WIN-FR",
+        "publisher": "Matagot",
+        "cleanedName": "Wingspan",
+        "is_expansion": false,
+        "is_bundle": false,
+        "is_boardgame_category": true,
+        "expectFilteredOut": false
+      }
+    },
+    {
+      "id": "fr-dp-skyjo-top",
+      "locale": "amazon.fr",
+      "page_type": "product",
+      "category": "pdp_game",
+      "url": "https://www.amazon.fr/dp/B01N24O4X8",
+      "html": "<html><body><div id=\"wayfinding-breadcrumbs_feature_div\">Jeux et Jouets › Jeux de société › Jeux de cartes</div><a id=\"bylineInfo\">Visiter la boutique Magilano</a><span id=\"productTitle\">Magilano - Skyjo, Jeu de Cartes Tactique</span><div id=\"productDetails_db_sections\"><table><tr><th>Fabricant</th><td>Magilano</td></tr><tr><th>Numéro du modèle de l'article</th><td>MAG-SKY-01</td></tr></table></div></body></html>",
+      "expected": {
+        "profileName": "Amazon Product Page",
+        "external_id": "B01N24O4X8",
+        "gtins": [],
+        "sku": "MAG-SKY-01",
+        "publisher": "Magilano",
+        "cleanedName": "Skyjo",
+        "is_expansion": false,
+        "is_bundle": false,
+        "is_boardgame_category": true,
+        "expectFilteredOut": false
+      }
+    },
+    {
+      "id": "fr-dp-7wonders-duel",
+      "locale": "amazon.fr",
+      "page_type": "product",
+      "category": "pdp_game",
+      "url": "https://www.amazon.fr/dp/B014DMSTXK",
+      "html": "<html><body><div id=\"wayfinding-breadcrumbs_feature_div\">Jeux et Jouets › Jeux de société</div><a id=\"bylineInfo\">Visiter la boutique Repos Production</a><span id=\"productTitle\">Repos Production - 7 Wonders Duel - Jeu de Société 2 Joueurs</span><div id=\"detailBullets_feature_div\"><ul><li><span class=\"a-list-item\"><span class=\"a-text-bold\">Numéro du modèle de l'article\u200f\u00a0:\u200e</span><span>SEV-DUEL-FR</span></span></li><li><span class=\"a-list-item\"><span class=\"a-text-bold\">EAN\u200f\u00a0:\u200e</span><span>3558380071235</span></span></li></ul></div></body></html>",
+      "expected": {
+        "profileName": "Amazon Product Page",
+        "external_id": "B014DMSTXK",
+        "gtins": ["03558380071235"],
+        "sku": "SEV-DUEL-FR",
+        "publisher": "Repos Production",
+        "cleanedName": "7 Wonders Duel",
+        "is_expansion": false,
+        "is_bundle": false,
+        "is_boardgame_category": true,
+        "expectFilteredOut": false
+      }
+    },
+    {
+      "id": "fr-dp-orichalque-byline",
+      "locale": "amazon.fr",
+      "page_type": "product",
+      "category": "pdp_game",
+      "url": "https://www.amazon.fr/dp/B0B1234567",
+      "html": "<html><body><div id=\"wayfinding-breadcrumbs_feature_div\">Jeux et Jouets › Jeux de société</div><a id=\"bylineInfo\">Visiter la boutique Studio H</a><span id=\"productTitle\">Studio H - Orichalque, Jeu de Société Stratégie</span><div id=\"productDetails_detailBullets_sections1\"><table><tr><th>Numéro du modèle de l'article</th><td>STH-ORI-01</td></tr></table></div></body></html>",
+      "expected": {
+        "profileName": "Amazon Product Page",
+        "external_id": "B0B1234567",
+        "gtins": [],
+        "sku": "STH-ORI-01",
+        "publisher": "Studio H",
+        "cleanedName": "Orichalque",
+        "is_expansion": false,
+        "is_bundle": false,
+        "is_boardgame_category": true,
+        "expectFilteredOut": false
+      }
+    },
+    {
+      "id": "fr-dp-twister-edition",
+      "locale": "amazon.fr",
+      "page_type": "product",
+      "category": "pdp_twister",
+      "url": "https://www.amazon.fr/dp/B099K434C4?th=1&psc=1",
+      "html": "<html><body><div id=\"wayfinding-breadcrumbs_feature_div\">Jeux et Jouets › Jeux de société</div><input id=\"ASIN\" value=\"B099K434C4\" /><a id=\"bylineInfo\">Visiter la boutique Lucky Duck Games</a><span id=\"productTitle\">Lucky Duck Games - Cascadia (Version Française)</span><table id=\"productDetails_techSpec_section_1\"><tr><th>Fabricant</th><td>Lucky Duck Games</td></tr><tr><th>Numéro du modèle de l'article</th><td>LDG-CAS-FR</td></tr></table></body></html>",
+      "expected": {
+        "profileName": "Amazon Product Page",
+        "external_id": "B099K434C4",
+        "gtins": [],
+        "sku": "LDG-CAS-FR",
+        "publisher": "Lucky Duck Games",
+        "cleanedName": "Cascadia",
+        "is_expansion": false,
+        "is_bundle": false,
+        "is_boardgame_category": true,
+        "expectFilteredOut": false
+      }
+    },
+    {
+      "id": "fr-dp-mobile-gp-aw-d",
+      "locale": "amazon.fr",
+      "page_type": "product",
+      "category": "pdp_mobile",
+      "url": "https://www.amazon.fr/gp/aw/d/B0CR1Q4TCJ?ref=mw_dp_a_ping",
+      "html": "<html><body><div id=\"wayfinding-breadcrumbs_feature_div\">Jeux et Jouets › Jeux de société</div><a id=\"bylineInfo\">Visiter la boutique Matagot</a><span id=\"productTitle\">Matagot - Wyrmspan, Jeu de Plateau</span><div id=\"detailBullets_feature_div\"><ul><li><span class=\"a-list-item\"><span class=\"a-text-bold\">EAN\u200f\u00a0:\u200e</span><span>3770023050203</span></span></li></ul></div></body></html>",
+      "expected": {
+        "profileName": "Amazon Product Page",
+        "external_id": "B0CR1Q4TCJ",
+        "gtins": ["03770023050203"],
+        "publisher": "Matagot",
+        "cleanedName": "Wyrmspan",
+        "is_expansion": false,
+        "is_bundle": false,
+        "is_boardgame_category": true,
+        "expectFilteredOut": false
+      }
+    },
+    {
+      "id": "fr-dp-expansion-wingspan-europe",
+      "locale": "amazon.fr",
+      "page_type": "product",
+      "category": "pdp_expansion",
+      "url": "https://www.amazon.fr/dp/B0822SGFB2",
+      "html": "<html><body><div id=\"wayfinding-breadcrumbs_feature_div\">Jeux et Jouets › Jeux de société</div><a id=\"bylineInfo\">Visiter la boutique Matagot</a><span id=\"productTitle\">Matagot - Wingspan : Extension Europe (Version Française)</span><table id=\"productDetails_techSpec_section_1\"><tr><th>Fabricant</th><td>Matagot</td></tr><tr><th>Numéro du modèle de l'article</th><td>MAT-WINEU-FR</td></tr></table></body></html>",
+      "expected": {
+        "profileName": "Amazon Product Page",
+        "external_id": "B0822SGFB2",
+        "sku": "MAT-WINEU-FR",
+        "publisher": "Matagot",
+        "is_expansion": true,
+        "is_bundle": false,
+        "is_boardgame_category": true,
+        "expectFilteredOut": false
+      }
+    },
+    {
+      "id": "fr-dp-bundle-catan-ext",
+      "locale": "amazon.fr",
+      "page_type": "product",
+      "category": "pdp_bundle",
+      "url": "https://www.amazon.fr/dp/B08BUNDLE1",
+      "html": "<html><body><div id=\"wayfinding-breadcrumbs_feature_div\">Jeux et Jouets › Jeux de société</div><span id=\"productTitle\">Catan + Extension 5-6 joueurs (Lot complet)</span></body></html>",
+      "expected": {
+        "profileName": "Amazon Product Page",
+        "external_id": "B08BUNDLE1",
+        "is_expansion": true,
+        "is_bundle": true,
+        "is_boardgame_category": true,
+        "expectFilteredOut": true
+      }
+    },
+    {
+      "id": "fr-dp-bundle-pack-jeux",
+      "locale": "amazon.fr",
+      "page_type": "product",
+      "category": "pdp_bundle",
+      "url": "https://www.amazon.fr/dp/B08BUNDLE2",
+      "html": "<html><body><div id=\"wayfinding-breadcrumbs_feature_div\">Jeux et Jouets › Jeux de société</div><span id=\"productTitle\">Lot de 2 jeux de société : Azul + Splendor</span></body></html>",
+      "expected": {
+        "profileName": "Amazon Product Page",
+        "external_id": "B08BUNDLE2",
+        "is_expansion": false,
+        "is_bundle": true,
+        "is_boardgame_category": true,
+        "expectFilteredOut": true
+      }
+    },
+    {
+      "id": "fr-dp-accessory-playmat",
+      "locale": "amazon.fr",
+      "page_type": "product",
+      "category": "pdp_accessory",
+      "url": "https://www.amazon.fr/dp/B08ACCFR01",
+      "html": "<html><body><div id=\"wayfinding-breadcrumbs_feature_div\">Jeux et Jouets › Jeux de société › Accessoires de jeux</div><span id=\"productTitle\">Tapis multijeux néoprène 90x60cm</span></body></html>",
+      "expected": {
+        "profileName": "Amazon Product Page",
+        "external_id": "B08ACCFR01",
+        "is_accessory": true,
+        "is_expansion": false,
+        "is_bundle": false,
+        "is_boardgame_category": true,
+        "expectFilteredOut": true
+      }
+    },
+    {
+      "id": "fr-dp-nongame-dune-book",
+      "locale": "amazon.fr",
+      "page_type": "product",
+      "category": "pdp_nongame",
+      "url": "https://www.amazon.fr/dp/2266320548",
+      "html": "<html><body><div id=\"wayfinding-breadcrumbs_feature_div\">Livres › Science-fiction › Space opera</div><span id=\"productTitle\">Dune</span><div id=\"detailBullets_feature_div\"><ul><li><span class=\"a-list-item\"><span class=\"a-text-bold\">ISBN-10\u200f\u00a0:\u200e</span><span>0441172717</span></span></li><li><span class=\"a-list-item\"><span class=\"a-text-bold\">ISBN-13\u200f\u00a0:\u200e</span><span>978-0-441-17271-9</span></span></li></ul></div></body></html>",
+      "expected": {
+        "profileName": "Amazon Product Page",
+        "external_id": "2266320548",
+        "gtins": ["09780441172719"],
+        "is_expansion": false,
+        "is_bundle": false,
+        "is_boardgame_category": false,
+        "expectFilteredOut": true
+      }
+    },
+    {
+      "id": "com-dp-wingspan-top",
+      "locale": "amazon.com",
+      "page_type": "product",
+      "category": "pdp_game",
+      "url": "https://www.amazon.com/dp/B07YQ641NQ",
+      "html": "<html><body><div id=\"wayfinding-breadcrumbs_feature_div\"><ul><li><a>Toys &amp; Games</a></li><li><a>Games &amp; Accessories</a></li><li><a>Board Games</a></li></ul></div><a id=\"bylineInfo\">Visit the Stonemaier Games Store</a><span id=\"productTitle\">Stonemaier Games: Wingspan by Elizabeth Hargrave</span><table id=\"productDetails_techSpec_section_1\"><tr><th>Item model number</th><td>STM910</td></tr><tr><th>Manufacturer</th><td>Stonemaier Games</td></tr><tr><th>UPC</th><td>653341028211</td></tr></table></body></html>",
+      "expected": {
+        "profileName": "Amazon Product Page",
+        "external_id": "B07YQ641NQ",
+        "gtins": ["00653341028211"],
+        "sku": "STM910",
+        "publisher": "Stonemaier Games",
+        "cleanedName": "Wingspan",
+        "is_accessory": false,
+        "is_expansion": false,
+        "is_bundle": false,
+        "is_boardgame_category": true,
+        "expectFilteredOut": false
+      }
+    },
+    {
+      "id": "com-dp-brass-roxley",
+      "locale": "amazon.com",
+      "page_type": "product",
+      "category": "pdp_game",
+      "url": "https://www.amazon.com/dp/B07KR4P41J",
+      "html": "<html><body><div id=\"wayfinding-breadcrumbs_feature_div\">Toys &amp; Games › Games &amp; Accessories › Board Games</div><a id=\"bylineInfo\">Brand: Roxley</a><span id=\"productTitle\">Roxley - Brass: Birmingham Board Game</span><table id=\"productDetails_techSpec_section_1\"><tr><th>Item model number</th><td>ROX101</td></tr></table></body></html>",
+      "expected": {
+        "profileName": "Amazon Product Page",
+        "external_id": "B07KR4P41J",
+        "sku": "ROX101",
+        "publisher": "Roxley",
+        "cleanedName": "Brass: Birmingham",
+        "is_expansion": false,
+        "is_bundle": false,
+        "is_boardgame_category": true,
+        "expectFilteredOut": false
+      }
+    },
+    {
+      "id": "com-dp-terraforming-mars",
+      "locale": "amazon.com",
+      "page_type": "product",
+      "category": "pdp_game",
+      "url": "https://www.amazon.com/dp/B01GSYA4K2",
+      "html": "<html><body><div id=\"wayfinding-breadcrumbs_feature_div\">Toys &amp; Games › Games &amp; Accessories › Board Games</div><a id=\"bylineInfo\">Visit the FryxGames Store</a><span id=\"productTitle\">FryxGames - Terraforming Mars Board Game</span><div id=\"productDetails_db_sections\"><table><tr><th>Manufacturer</th><td>Stronghold Games</td></tr><tr><th>Item model number</th><td>SG6005</td></tr></table></div></body></html>",
+      "expected": {
+        "profileName": "Amazon Product Page",
+        "external_id": "B01GSYA4K2",
+        "sku": "SG6005",
+        "publisher": "Stronghold Games",
+        "cleanedName": "Terraforming Mars",
+        "is_expansion": false,
+        "is_bundle": false,
+        "is_boardgame_category": true,
+        "expectFilteredOut": false
+      }
+    },
+    {
+      "id": "com-dp-azul-top",
+      "locale": "amazon.com",
+      "page_type": "product",
+      "category": "pdp_game",
+      "url": "https://www.amazon.com/dp/B077MZ2MPW",
+      "html": "<html><body><div id=\"wayfinding-breadcrumbs_feature_div\">Toys &amp; Games › Games &amp; Accessories › Board Games</div><a id=\"bylineInfo\">Visit the Next Move Games Store</a><span id=\"productTitle\">Next Move Games - Azul Board Game, Mosaic Tile-Placement Strategy Board Game</span><table id=\"productDetails_techSpec_section_1\"><tr><th>Manufacturer</th><td>Plan B Games</td></tr><tr><th>EAN</th><td>0826956610106</td></tr></table></body></html>",
+      "expected": {
+        "profileName": "Amazon Product Page",
+        "external_id": "B077MZ2MPW",
+        "gtins": ["00826956610106"],
+        "publisher": "Plan B Games",
+        "cleanedName": "Azul",
+        "is_expansion": false,
+        "is_bundle": false,
+        "is_boardgame_category": true,
+        "expectFilteredOut": false
+      }
+    },
+    {
+      "id": "com-dp-twister-deluxe",
+      "locale": "amazon.com",
+      "page_type": "product",
+      "category": "pdp_twister",
+      "url": "https://www.amazon.com/dp/B08DUNEIMP?th=1",
+      "html": "<html><body><div id=\"wayfinding-breadcrumbs_feature_div\">Toys &amp; Games › Games &amp; Accessories › Board Games</div><a id=\"bylineInfo\">Visit the Dire Wolf Digital Store</a><span id=\"productTitle\">Dire Wolf Digital - Dune: Imperium Board Game</span><table id=\"productDetails_techSpec_section_1\"><tr><th>Item model number</th><td>DWD1001</td></tr></table></body></html>",
+      "expected": {
+        "profileName": "Amazon Product Page",
+        "external_id": "B08DUNEIMP",
+        "sku": "DWD1001",
+        "publisher": "Dire Wolf Digital",
+        "cleanedName": "Dune: Imperium",
+        "is_expansion": false,
+        "is_bundle": false,
+        "is_boardgame_category": true,
+        "expectFilteredOut": false
+      }
+    },
+    {
+      "id": "com-dp-expansion-oceania",
+      "locale": "amazon.com",
+      "page_type": "product",
+      "category": "pdp_expansion",
+      "url": "https://www.amazon.com/dp/B08L9OCEAN",
+      "html": "<html><body><div id=\"wayfinding-breadcrumbs_feature_div\">Toys &amp; Games › Games &amp; Accessories › Board Games</div><a id=\"bylineInfo\">Visit the Stonemaier Games Store</a><span id=\"productTitle\">Stonemaier Games Wingspan: Oceania Expansion</span></body></html>",
+      "expected": {
+        "profileName": "Amazon Product Page",
+        "external_id": "B08L9OCEAN",
+        "publisher": "Stonemaier Games",
+        "cleanedName": "Wingspan: Oceania Expansion",
+        "is_expansion": true,
+        "is_bundle": false,
+        "is_boardgame_category": true,
+        "expectFilteredOut": false
+      }
+    },
+    {
+      "id": "com-dp-bundle-catan-56",
+      "locale": "amazon.com",
+      "page_type": "product",
+      "category": "pdp_bundle",
+      "url": "https://www.amazon.com/dp/B09CATANBD",
+      "html": "<html><body><div id=\"wayfinding-breadcrumbs_feature_div\">Toys &amp; Games › Games &amp; Accessories › Board Games</div><span id=\"productTitle\">Catan Base Game + 5-6 Player Extension Bundle</span></body></html>",
+      "expected": {
+        "profileName": "Amazon Product Page",
+        "external_id": "B09CATANBD",
+        "is_expansion": true,
+        "is_bundle": true,
+        "is_boardgame_category": true,
+        "expectFilteredOut": true
+      }
+    },
+    {
+      "id": "com-dp-accessory-sleeves",
+      "locale": "amazon.com",
+      "page_type": "product",
+      "category": "pdp_accessory",
+      "url": "https://www.amazon.com/dp/B07SLEEVE1",
+      "html": "<html><body><div id=\"wayfinding-breadcrumbs_feature_div\">Toys &amp; Games › Game Accessories › Card Sleeves</div><span id=\"productTitle\">Dragon Shield Matte Sleeves Standard Size 100ct</span></body></html>",
+      "expected": {
+        "profileName": "Amazon Product Page",
+        "external_id": "B07SLEEVE1",
+        "is_accessory": true,
+        "is_expansion": false,
+        "is_bundle": false,
+        "is_boardgame_category": true,
+        "expectFilteredOut": true
+      }
+    },
+    {
+      "id": "com-dp-nongame-heat-bluray",
+      "locale": "amazon.com",
+      "page_type": "product",
+      "category": "pdp_nongame",
+      "url": "https://www.amazon.com/dp/B09HEAT4KU",
+      "html": "<html><body><div id=\"wayfinding-breadcrumbs_feature_div\">Movies &amp; TV › Blu-ray › Action</div><span id=\"productTitle\">Heat (4K Ultra HD + Blu-ray)</span></body></html>",
+      "expected": {
+        "profileName": "Amazon Product Page",
+        "external_id": "B09HEAT4KU",
+        "is_expansion": false,
+        "is_bundle": false,
+        "is_boardgame_category": false,
+        "expectFilteredOut": true
+      }
+    },
+    {
+      "id": "de-dp-catan-top",
+      "locale": "amazon.de",
+      "page_type": "product",
+      "category": "pdp_game",
+      "url": "https://www.amazon.de/dp/B0002HL51Q",
+      "html": "<html><body><div id=\"wayfinding-breadcrumbs_feature_div\">Spielzeug › Spiele › Brettspiele</div><a id=\"bylineInfo\">Besuchen Sie den Kosmos-Store</a><span id=\"productTitle\">Kosmos - 684129 - Die Siedler von Catan, Strategiespiel für Erwachsene</span><table id=\"productDetails_techSpec_section_1\"><tr><th>Hersteller</th><td>Kosmos</td></tr><tr><th>Herstellerreferenz</th><td>684129</td></tr><tr><th>EAN</th><td>4002051684129</td></tr></table></body></html>",
+      "expected": {
+        "profileName": "Amazon Product Page",
+        "external_id": "B0002HL51Q",
+        "gtins": ["04002051684129"],
+        "sku": "684129",
+        "publisher": "Kosmos",
+        "is_expansion": false,
+        "is_bundle": false,
+        "is_boardgame_category": true,
+        "expectFilteredOut": false
+      }
+    },
+    {
+      "id": "de-dp-cascadia",
+      "locale": "amazon.de",
+      "page_type": "product",
+      "category": "pdp_game",
+      "url": "https://www.amazon.de/dp/B099K434C4",
+      "html": "<html><body><div id=\"wayfinding-breadcrumbs_feature_div\">Spielzeug › Spiele › Brettspiele</div><a id=\"bylineInfo\">Marke: Kosmos</a><span id=\"productTitle\">Kosmos - Cascadia, Strategiespiel, Nominiert zum Spiel des Jahres</span><table id=\"productDetails_techSpec_section_1\"><tr><th>Hersteller</th><td>Kosmos</td></tr><tr><th>Modellnummer</th><td>682651</td></tr></table></body></html>",
+      "expected": {
+        "profileName": "Amazon Product Page",
+        "external_id": "B099K434C4",
+        "sku": "682651",
+        "publisher": "Kosmos",
+        "cleanedName": "Cascadia",
+        "is_expansion": false,
+        "is_bundle": false,
+        "is_boardgame_category": true,
+        "expectFilteredOut": false
+      }
+    },
+    {
+      "id": "de-dp-quacksalber",
+      "locale": "amazon.de",
+      "page_type": "product",
+      "category": "pdp_game",
+      "url": "https://www.amazon.de/dp/B0791X9M7N",
+      "html": "<html><body><div id=\"wayfinding-breadcrumbs_feature_div\">Spielzeug › Spiele › Gesellschaftsspiele</div><a id=\"bylineInfo\">Besuche den Schmidt Spiele Store</a><span id=\"productTitle\">Schmidt Spiele - Die Quacksalber von Quedlinburg, Kennerspiel des Jahres</span><div id=\"detailBullets_feature_div\"><ul><li><span class=\"a-list-item\"><span class=\"a-text-bold\">Hersteller\u200f\u00a0:\u200e</span><span>Schmidt Spiele</span></span></li><li><span class=\"a-list-item\"><span class=\"a-text-bold\">Modellnummer\u200f\u00a0:\u200e</span><span>49343</span></span></li></ul></div></body></html>",
+      "expected": {
+        "profileName": "Amazon Product Page",
+        "external_id": "B0791X9M7N",
+        "sku": "49343",
+        "publisher": "Schmidt Spiele",
+        "is_expansion": false,
+        "is_bundle": false,
+        "is_boardgame_category": true,
+        "expectFilteredOut": false
+      }
+    },
+    {
+      "id": "de-dp-azul",
+      "locale": "amazon.de",
+      "page_type": "product",
+      "category": "pdp_game",
+      "url": "https://www.amazon.de/dp/B07BZ4T2M1",
+      "html": "<html><body><div id=\"wayfinding-breadcrumbs_feature_div\">Spielzeug › Spiele › Brettspiele</div><a id=\"bylineInfo\">Besuchen Sie den Next Move Games-Store</a><span id=\"productTitle\">Asmodee Azul Base Game, Family Board Game, Game of the Year 2018</span><table id=\"productDetails_techSpec_section_1\"><tr><th>EAN</th><td>4015566025790</td></tr></table></body></html>",
+      "expected": {
+        "profileName": "Amazon Product Page",
+        "external_id": "B07BZ4T2M1",
+        "gtins": ["04015566025790"],
+        "publisher": "Next Move Games",
+        "cleanedName": "Azul",
+        "is_expansion": false,
+        "is_bundle": false,
+        "is_boardgame_category": true,
+        "expectFilteredOut": false
+      }
+    },
+    {
+      "id": "de-dp-expansion-fluegelschlag",
+      "locale": "amazon.de",
+      "page_type": "product",
+      "category": "pdp_expansion",
+      "url": "https://www.amazon.de/dp/B07FLUGEU1",
+      "html": "<html><body><div id=\"wayfinding-breadcrumbs_feature_div\">Spielzeug › Spiele › Brettspiele</div><a id=\"bylineInfo\">Besuchen Sie den Feuerland-Store</a><span id=\"productTitle\">Feuerland - Flügelschlag: Europa-Erweiterung</span></body></html>",
+      "expected": {
+        "profileName": "Amazon Product Page",
+        "external_id": "B07FLUGEU1",
+        "publisher": "Feuerland",
+        "cleanedName": "Flügelschlag: Europa-Erweiterung",
+        "is_expansion": true,
+        "is_bundle": false,
+        "is_boardgame_category": true,
+        "expectFilteredOut": false
+      }
+    },
+    {
+      "id": "de-dp-bundle-catan-seefahrer",
+      "locale": "amazon.de",
+      "page_type": "product",
+      "category": "pdp_bundle",
+      "url": "https://www.amazon.de/dp/B08DEBNDL1",
+      "html": "<html><body><div id=\"wayfinding-breadcrumbs_feature_div\">Spielzeug › Spiele › Brettspiele</div><span id=\"productTitle\">Die Siedler von Catan Grundspiel + Seefahrer Erweiterung</span></body></html>",
+      "expected": {
+        "profileName": "Amazon Product Page",
+        "external_id": "B08DEBNDL1",
+        "is_expansion": true,
+        "is_bundle": true,
+        "is_boardgame_category": true,
+        "expectFilteredOut": true
+      }
+    },
+    {
+      "id": "de-dp-accessory-insert",
+      "locale": "amazon.de",
+      "page_type": "product",
+      "category": "pdp_accessory",
+      "url": "https://www.amazon.de/dp/B08DEACC01",
+      "html": "<html><body><div id=\"wayfinding-breadcrumbs_feature_div\">Spielzeug › Spiele › Spielzubehör</div><span id=\"productTitle\">Sortierkasten kompatibel mit Flügelschlag</span></body></html>",
+      "expected": {
+        "profileName": "Amazon Product Page",
+        "external_id": "B08DEACC01",
+        "is_accessory": true,
+        "is_expansion": false,
+        "is_bundle": false,
+        "is_boardgame_category": true,
+        "expectFilteredOut": true
+      }
+    },
+    {
+      "id": "de-dp-nongame-videogame-wingspan",
+      "locale": "amazon.de",
+      "page_type": "product",
+      "category": "pdp_nongame",
+      "url": "https://www.amazon.de/dp/B09SWWING1",
+      "html": "<html><body><div id=\"wayfinding-breadcrumbs_feature_div\">Games › Nintendo Switch › Videospiele</div><span id=\"productTitle\">Flügelschlag - Nintendo Switch</span></body></html>",
+      "expected": {
+        "profileName": "Amazon Product Page",
+        "external_id": "B09SWWING1",
+        "is_expansion": false,
+        "is_bundle": false,
+        "is_boardgame_category": false,
+        "expectFilteredOut": true
+      }
+    },
+    {
+      "id": "es-dp-virus-top",
+      "locale": "amazon.es",
+      "page_type": "product",
+      "category": "pdp_game",
+      "url": "https://www.amazon.es/dp/B015I4G3Z4",
+      "html": "<html><body><div id=\"wayfinding-breadcrumbs_feature_div\">Juguetes y juegos › Juegos de mesa › Juegos de cartas</div><a id=\"bylineInfo\">Visita la tienda de Zacatrus</a><span id=\"productTitle\">Zacatrus | Virus! | Juego de mesa</span><div id=\"productDetails_detailBullets_sections1\"><table><tr><th>Fabricante</th><td>Tranjis Games</td></tr><tr><th>Número de modelo del producto</th><td>TRJ001</td></tr><tr><th>EAN</th><td>8436017220100</td></tr></table></div></body></html>",
+      "expected": {
+        "profileName": "Amazon Product Page",
+        "external_id": "B015I4G3Z4",
+        "gtins": ["08436017220100"],
+        "sku": "TRJ001",
+        "publisher": "Tranjis Games",
+        "cleanedName": "Virus!",
+        "is_expansion": false,
+        "is_bundle": false,
+        "is_boardgame_category": true,
+        "expectFilteredOut": false
+      }
+    },
+    {
+      "id": "es-dp-catan",
+      "locale": "amazon.es",
+      "page_type": "product",
+      "category": "pdp_game",
+      "url": "https://www.amazon.es/dp/B006475890",
+      "html": "<html><body><div id=\"wayfinding-breadcrumbs_feature_div\">Juguetes y juegos › Juegos de mesa</div><a id=\"bylineInfo\">Marca: Devir</a><span id=\"productTitle\">Devir - Catán, Juego de mesa, Edición española</span><table id=\"productDetails_techSpec_section_1\"><tr><th>Fabricante</th><td>Devir Iberia</td></tr><tr><th>Referencia del fabricante</th><td>BGCATAN</td></tr></table></body></html>",
+      "expected": {
+        "profileName": "Amazon Product Page",
+        "external_id": "B006475890",
+        "sku": "BGCATAN",
+        "publisher": "Devir Iberia",
+        "cleanedName": "Catán",
+        "is_expansion": false,
+        "is_bundle": false,
+        "is_boardgame_category": true,
+        "expectFilteredOut": false
+      }
+    },
+    {
+      "id": "es-dp-azul",
+      "locale": "amazon.es",
+      "page_type": "product",
+      "category": "pdp_game",
+      "url": "https://www.amazon.es/dp/B07FCLL8JB",
+      "html": "<html><body><div id=\"wayfinding-breadcrumbs_feature_div\">Juguetes y juegos › Juegos de mesa</div><a id=\"bylineInfo\">Visita la tienda de Asmodee</a><span id=\"productTitle\">Asmodee - Azul, Juego de mesa</span><div id=\"detailBullets_feature_div\"><ul><li><span class=\"a-list-item\"><span class=\"a-text-bold\">Fabricante\u200f\u00a0:\u200e</span><span>Next Move Games</span></span></li></ul></div></body></html>",
+      "expected": {
+        "profileName": "Amazon Product Page",
+        "external_id": "B07FCLL8JB",
+        "publisher": "Next Move Games",
+        "cleanedName": "Azul",
+        "is_expansion": false,
+        "is_bundle": false,
+        "is_boardgame_category": true,
+        "expectFilteredOut": false
+      }
+    },
+    {
+      "id": "es-dp-expansion-catan-navegantes",
+      "locale": "amazon.es",
+      "page_type": "product",
+      "category": "pdp_expansion",
+      "url": "https://www.amazon.es/dp/B006475891",
+      "html": "<html><body><div id=\"wayfinding-breadcrumbs_feature_div\">Juguetes y juegos › Juegos de mesa</div><a id=\"bylineInfo\">Marca: Devir</a><span id=\"productTitle\">Devir - Catán: Navegantes Expansión</span></body></html>",
+      "expected": {
+        "profileName": "Amazon Product Page",
+        "external_id": "B006475891",
+        "publisher": "Devir",
+        "cleanedName": "Catán: Navegantes Expansión",
+        "is_expansion": true,
+        "is_bundle": false,
+        "is_boardgame_category": true,
+        "expectFilteredOut": false
+      }
+    },
+    {
+      "id": "es-dp-accessory-fundas",
+      "locale": "amazon.es",
+      "page_type": "product",
+      "category": "pdp_accessory",
+      "url": "https://www.amazon.es/dp/B08ESACC01",
+      "html": "<html><body><div id=\"wayfinding-breadcrumbs_feature_div\">Juguetes y juegos › Juegos de mesa › Accesorios</div><span id=\"productTitle\">Fundas protectoras para cartas 63.5x88mm</span></body></html>",
+      "expected": {
+        "profileName": "Amazon Product Page",
+        "external_id": "B08ESACC01",
+        "is_accessory": true,
+        "is_expansion": false,
+        "is_bundle": false,
+        "is_boardgame_category": true,
+        "expectFilteredOut": true
+      }
+    },
+    {
+      "id": "es-dp-nongame-music-azul",
+      "locale": "amazon.es",
+      "page_type": "product",
+      "category": "pdp_nongame",
+      "url": "https://www.amazon.es/dp/B08ESCD001",
+      "html": "<html><body><div id=\"wayfinding-breadcrumbs_feature_div\">Música › Pop latino › CDs</div><span id=\"productTitle\">Azul - Álbum de estudio</span></body></html>",
+      "expected": {
+        "profileName": "Amazon Product Page",
+        "external_id": "B08ESCD001",
+        "is_expansion": false,
+        "is_bundle": false,
+        "is_boardgame_category": false,
+        "expectFilteredOut": true
+      }
+    },
+    {
+      "id": "it-dp-wyrmspan-top",
+      "locale": "amazon.it",
+      "page_type": "product",
+      "category": "pdp_game",
+      "url": "https://www.amazon.it/dp/B0CR1Q4TCJ",
+      "html": "<html><body><div id=\"wayfinding-breadcrumbs_feature_div\">Giochi e giocattoli › Giochi da tavolo, di società e carte › Giochi da tavolo</div><a id=\"bylineInfo\">Visita lo Store di Ghenos Games</a><span id=\"productTitle\">Ghenos Games - Wyrmspan, Gioco da tavolo, Edizione Italiana</span><table id=\"productDetails_techSpec_section_1\"><tr><th>Produttore</th><td>Ghenos Games</td></tr><tr><th>Numero modello articolo</th><td>GGWYR01</td></tr><tr><th>EAN</th><td>8058341570012</td></tr></table></body></html>",
+      "expected": {
+        "profileName": "Amazon Product Page",
+        "external_id": "B0CR1Q4TCJ",
+        "gtins": ["08058341570012"],
+        "sku": "GGWYR01",
+        "publisher": "Ghenos Games",
+        "cleanedName": "Wyrmspan",
+        "is_expansion": false,
+        "is_bundle": false,
+        "is_boardgame_category": true,
+        "expectFilteredOut": false
+      }
+    },
+    {
+      "id": "it-dp-azul-cranio",
+      "locale": "amazon.it",
+      "page_type": "product",
+      "category": "pdp_game",
+      "url": "https://www.amazon.it/dp/B07FCLL8IT",
+      "html": "<html><body><div id=\"wayfinding-breadcrumbs_feature_div\">Giochi e giocattoli › Giochi da tavolo</div><a id=\"bylineInfo\">Marca: Asmodee Italia</a><span id=\"productTitle\">Asmodee Italia - Azul (edizione italiana)</span><div id=\"detailBullets_feature_div\"><ul><li><span class=\"a-list-item\"><span class=\"a-text-bold\">Riferimento produttore\u200f\u00a0:\u200e</span><span>AZUL-IT01</span></span></li></ul></div></body></html>",
+      "expected": {
+        "profileName": "Amazon Product Page",
+        "external_id": "B07FCLL8IT",
+        "sku": "AZUL-IT01",
+        "publisher": "Asmodee Italia",
+        "cleanedName": "Azul",
+        "is_expansion": false,
+        "is_bundle": false,
+        "is_boardgame_category": true,
+        "expectFilteredOut": false
+      }
+    },
+    {
+      "id": "it-dp-bang",
+      "locale": "amazon.it",
+      "page_type": "product",
+      "category": "pdp_game",
+      "url": "https://www.amazon.it/dp/B0018094B4",
+      "html": "<html><body><div id=\"wayfinding-breadcrumbs_feature_div\">Giochi e giocattoli › Giochi di carte</div><a id=\"bylineInfo\">Visita lo Store di DV Giochi</a><span id=\"productTitle\">DV Giochi - Bang!, Gioco da tavolo</span></body></html>",
+      "expected": {
+        "profileName": "Amazon Product Page",
+        "external_id": "B0018094B4",
+        "publisher": "DV Giochi",
+        "cleanedName": "Bang!",
+        "is_expansion": false,
+        "is_bundle": false,
+        "is_boardgame_category": true,
+        "expectFilteredOut": false
+      }
+    },
+    {
+      "id": "it-dp-expansion-carcassonne",
+      "locale": "amazon.it",
+      "page_type": "product",
+      "category": "pdp_expansion",
+      "url": "https://www.amazon.it/dp/B015CARCIT",
+      "html": "<html><body><div id=\"wayfinding-breadcrumbs_feature_div\">Giochi e giocattoli › Giochi da tavolo</div><a id=\"bylineInfo\">Visita lo Store di Giochi Uniti</a><span id=\"productTitle\">Giochi Uniti - Carcassonne: Locande &amp; Cattedrali Espansione</span></body></html>",
+      "expected": {
+        "profileName": "Amazon Product Page",
+        "external_id": "B015CARCIT",
+        "publisher": "Giochi Uniti",
+        "is_expansion": true,
+        "is_bundle": false,
+        "is_boardgame_category": true,
+        "expectFilteredOut": false
+      }
+    },
+    {
+      "id": "it-dp-accessory-tray",
+      "locale": "amazon.it",
+      "page_type": "product",
+      "category": "pdp_accessory",
+      "url": "https://www.amazon.it/dp/B08ITACC01",
+      "html": "<html><body><div id=\"wayfinding-breadcrumbs_feature_div\">Giochi e giocattoli › Accessori per giochi</div><span id=\"productTitle\">Vassoio lanciadadi pieghevole in pelle PU</span></body></html>",
+      "expected": {
+        "profileName": "Amazon Product Page",
+        "external_id": "B08ITACC01",
+        "is_accessory": true,
+        "is_expansion": false,
+        "is_bundle": false,
+        "is_boardgame_category": true,
+        "expectFilteredOut": true
+      }
+    },
+    {
+      "id": "it-dp-nongame-kitchen-cascade",
+      "locale": "amazon.it",
+      "page_type": "product",
+      "category": "pdp_nongame",
+      "url": "https://www.amazon.it/dp/B08ITKIT01",
+      "html": "<html><body><div id=\"wayfinding-breadcrumbs_feature_div\">Casa e cucina › Elettrodomestici</div><span id=\"productTitle\">Cascade Filtro Acqua</span></body></html>",
+      "expected": {
+        "profileName": "Amazon Product Page",
+        "external_id": "B08ITKIT01",
+        "is_expansion": false,
+        "is_bundle": false,
+        "is_boardgame_category": false,
+        "expectFilteredOut": true
+      }
+    },
+    {
+      "id": "uk-dp-cascadia-top",
+      "locale": "amazon.co.uk",
+      "page_type": "product",
+      "category": "pdp_game",
+      "url": "https://www.amazon.co.uk/dp/B093H29Q27",
+      "html": "<html><body><div id=\"wayfinding-breadcrumbs_feature_div\">Toys &amp; Games › Games &amp; Accessories › Board Games</div><a id=\"bylineInfo\">Visit the Flatout Games Store</a><span id=\"productTitle\">Flatout Games - Cascadia Board Game</span><table id=\"productDetails_techSpec_section_1\"><tr><th>Manufacturer reference</th><td>AEG7088</td></tr><tr><th>Manufacturer</th><td>Alderac Entertainment Group</td></tr><tr><th>EAN</th><td>5060402310010</td></tr></table></body></html>",
+      "expected": {
+        "profileName": "Amazon Product Page",
+        "external_id": "B093H29Q27",
+        "gtins": ["05060402310010"],
+        "sku": "AEG7088",
+        "publisher": "Alderac Entertainment Group",
+        "cleanedName": "Cascadia",
+        "is_accessory": false,
+        "is_expansion": false,
+        "is_bundle": false,
+        "is_boardgame_category": true,
+        "expectFilteredOut": false
+      }
+    },
+    {
+      "id": "uk-dp-mobile-azul",
+      "locale": "amazon.co.uk",
+      "page_type": "product",
+      "category": "pdp_mobile",
+      "url": "https://www.amazon.co.uk/gp/aw/d/B077MZ2MPW/ref=mw_dp_a_ping",
+      "html": "<html><body><div id=\"wayfinding-breadcrumbs_feature_div\">Toys &amp; Games › Games &amp; Accessories › Board Games</div><a id=\"bylineInfo\">Brand: Asmodee</a><span id=\"productTitle\">Asmodee | Azul |The Beautifully Tactile Tile-Laying Board Game</span></body></html>",
+      "expected": {
+        "profileName": "Amazon Product Page",
+        "external_id": "B077MZ2MPW",
+        "publisher": "Asmodee",
+        "cleanedName": "Azul",
+        "is_expansion": false,
+        "is_bundle": false,
+        "is_boardgame_category": true,
+        "expectFilteredOut": false
+      }
+    },
+    {
+      "id": "uk-dp-isbn10-edition",
+      "locale": "amazon.co.uk",
+      "page_type": "product",
+      "category": "pdp_game",
+      "url": "https://www.amazon.co.uk/dp/155860832X",
+      "html": "<html><body><div id=\"wayfinding-breadcrumbs_feature_div\">Toys &amp; Games › Games &amp; Accessories › Board Games</div><a id=\"bylineInfo\">Visit the Kosmos Store</a><span id=\"productTitle\">Kosmos - The Crew: Quest for Planet Nine</span><div id=\"detailBullets_feature_div\"><ul><li><span class=\"a-list-item\"><span class=\"a-text-bold\">ISBN-10\u200f\u00a0:\u200e</span><span>1-55860-832-X</span></span></li></ul></div></body></html>",
+      "expected": {
+        "profileName": "Amazon Product Page",
+        "external_id": "155860832X",
+        "gtins": ["09781558608320"],
+        "publisher": "Kosmos",
+        "cleanedName": "The Crew: Quest for Planet Nine",
+        "is_expansion": false,
+        "is_bundle": false,
+        "is_boardgame_category": true,
+        "expectFilteredOut": false
+      }
+    },
+    {
+      "id": "uk-dp-expansion-dune-immortality",
+      "locale": "amazon.co.uk",
+      "page_type": "product",
+      "category": "pdp_expansion",
+      "url": "https://www.amazon.co.uk/dp/B0B9DUNEIM",
+      "html": "<html><body><div id=\"wayfinding-breadcrumbs_feature_div\">Toys &amp; Games › Games &amp; Accessories › Board Games</div><span id=\"productTitle\">Dune: Imperium - Immortality Expansion</span></body></html>",
+      "expected": {
+        "profileName": "Amazon Product Page",
+        "external_id": "B0B9DUNEIM",
+        "cleanedName": "Dune: Imperium - Immortality Expansion",
+        "is_expansion": true,
+        "is_bundle": false,
+        "is_boardgame_category": true,
+        "expectFilteredOut": false
+      }
+    },
+    {
+      "id": "uk-dp-bundle-2game",
+      "locale": "amazon.co.uk",
+      "page_type": "product",
+      "category": "pdp_bundle",
+      "url": "https://www.amazon.co.uk/dp/B09UKBNDL1",
+      "html": "<html><body><div id=\"wayfinding-breadcrumbs_feature_div\">Toys &amp; Games › Games &amp; Accessories › Board Games</div><span id=\"productTitle\">2-Game Bundle: Azul + Splendor</span></body></html>",
+      "expected": {
+        "profileName": "Amazon Product Page",
+        "external_id": "B09UKBNDL1",
+        "is_expansion": false,
+        "is_bundle": true,
+        "is_boardgame_category": true,
+        "expectFilteredOut": true
+      }
+    },
+    {
+      "id": "uk-dp-accessory-coins",
+      "locale": "amazon.co.uk",
+      "page_type": "product",
+      "category": "pdp_accessory",
+      "url": "https://www.amazon.co.uk/dp/B07UKCOINS",
+      "html": "<html><body><div id=\"wayfinding-breadcrumbs_feature_div\">Toys &amp; Games › Games &amp; Accessories › Board Games</div><span id=\"productTitle\">Stonemaier Games, Scythe: Metal Coins Upgrade Pack, Board Game</span></body></html>",
+      "expected": {
+        "profileName": "Amazon Product Page",
+        "external_id": "B07UKCOINS",
+        "is_expansion": true,
+        "is_bundle": false,
+        "is_boardgame_category": true,
+        "expectFilteredOut": true
+      }
+    },
+    {
+      "id": "uk-dp-nongame-kindle-wingspan",
+      "locale": "amazon.co.uk",
+      "page_type": "product",
+      "category": "pdp_nongame",
+      "url": "https://www.amazon.co.uk/dp/B08UKKINDL",
+      "html": "<html><body><div id=\"wayfinding-breadcrumbs_feature_div\">Kindle Store › Kindle eBooks › Nature</div><span id=\"productTitle\">Wingspan: A Birding Memoir</span><div id=\"detailBullets_feature_div\"><ul><li><span class=\"a-list-item\"><span class=\"a-text-bold\">ISBN-10\u200f\u00a0:\u200e</span><span>0307277674</span></span></li></ul></div></body></html>",
+      "expected": {
+        "profileName": "Amazon Product Page",
+        "external_id": "B08UKKINDL",
+        "gtins": ["09780307277671"],
+        "is_expansion": false,
+        "is_bundle": false,
+        "is_boardgame_category": false,
+        "expectFilteredOut": true
+      }
+    },
+    {
+      "id": "ca-dp-arknova-top",
+      "locale": "amazon.ca",
+      "page_type": "product",
+      "category": "pdp_game",
+      "url": "https://www.amazon.ca/dp/B09KARKNOV",
+      "html": "<html><body><div id=\"wayfinding-breadcrumbs_feature_div\">Toys &amp; Games › Games &amp; Accessories › Board Games</div><a id=\"bylineInfo\">Visit the Capstone Games Store</a><span id=\"productTitle\">Capstone Games - Ark Nova Board Game</span><table id=\"productDetails_techSpec_section_1\"><tr><th>Manufacturer</th><td>Capstone Games</td></tr><tr><th>Item model number</th><td>CAP-ARK-01</td></tr><tr><th>EAN</th><td>4260402316918</td></tr></table></body></html>",
+      "expected": {
+        "profileName": "Amazon Product Page",
+        "external_id": "B09KARKNOV",
+        "gtins": ["04260402316918"],
+        "sku": "CAP-ARK-01",
+        "publisher": "Capstone Games",
+        "cleanedName": "Ark Nova",
+        "is_expansion": false,
+        "is_bundle": false,
+        "is_boardgame_category": true,
+        "expectFilteredOut": false
+      }
+    },
+    {
+      "id": "ca-dp-gp-product-everdell",
+      "locale": "amazon.ca",
+      "page_type": "product",
+      "category": "pdp_game",
+      "url": "https://www.amazon.ca/gp/product/B07KDV642X",
+      "html": "<html><body><div id=\"wayfinding-breadcrumbs_feature_div\">Toys &amp; Games › Games &amp; Accessories › Board Games</div><a id=\"bylineInfo\">Brand: Starling Games</a><span id=\"productTitle\">Starling Games - Everdell Board Game</span></body></html>",
+      "expected": {
+        "profileName": "Amazon Product Page",
+        "external_id": "B07KDV642X",
+        "publisher": "Starling Games",
+        "cleanedName": "Everdell",
+        "is_expansion": false,
+        "is_bundle": false,
+        "is_boardgame_category": true,
+        "expectFilteredOut": false
+      }
+    },
+    {
+      "id": "ca-dp-expansion-prelude",
+      "locale": "amazon.ca",
+      "page_type": "product",
+      "category": "pdp_expansion",
+      "url": "https://www.amazon.ca/dp/B07PRELUDE",
+      "html": "<html><body><div id=\"wayfinding-breadcrumbs_feature_div\">Toys &amp; Games › Games &amp; Accessories › Board Games</div><span id=\"productTitle\">Terraforming Mars: Prelude Expansion</span></body></html>",
+      "expected": {
+        "profileName": "Amazon Product Page",
+        "external_id": "B07PRELUDE",
+        "cleanedName": "Terraforming Mars: Prelude Expansion",
+        "is_expansion": true,
+        "is_bundle": false,
+        "is_boardgame_category": true,
+        "expectFilteredOut": false
+      }
+    },
+    {
+      "id": "ca-dp-bundle-wingspan-sleeves",
+      "locale": "amazon.ca",
+      "page_type": "product",
+      "category": "pdp_bundle",
+      "url": "https://www.amazon.ca/dp/B09CABNDL1",
+      "html": "<html><body><div id=\"wayfinding-breadcrumbs_feature_div\">Toys &amp; Games › Games &amp; Accessories › Board Games</div><span id=\"productTitle\">Wingspan + 200 Card Sleeves Bundle</span></body></html>",
+      "expected": {
+        "profileName": "Amazon Product Page",
+        "external_id": "B09CABNDL1",
+        "is_expansion": false,
+        "is_bundle": true,
+        "is_boardgame_category": true,
+        "expectFilteredOut": true
+      }
+    },
+    {
+      "id": "be-dp-skyjo-combe",
+      "locale": "amazon.com.be",
+      "page_type": "product",
+      "category": "pdp_game",
+      "url": "https://www.amazon.com.be/dp/B01N24O4X8",
+      "html": "<html><body><div id=\"wayfinding-breadcrumbs_feature_div\">Speelgoed › Bordspellen</div><a id=\"bylineInfo\">Bezoek de Magilano-store</a><span id=\"productTitle\">Magilano - Skyjo</span></body></html>",
+      "expected": {
+        "profileName": "Amazon Product Page",
+        "external_id": "B01N24O4X8",
+        "publisher": "Magilano",
+        "cleanedName": "Skyjo",
+        "is_expansion": false,
+        "is_bundle": false,
+        "is_boardgame_category": true,
+        "expectFilteredOut": false
+      }
+    },
+    {
+      "id": "fr-search-grid",
+      "locale": "amazon.fr",
+      "page_type": "catalog",
+      "category": "search_grid",
+      "url": "https://www.amazon.fr/s?k=wingspan",
+      "html": "<html><body><div class=\"s-main-slot\"><div data-component-type=\"s-search-result\" data-asin=\"B07PPHVY2C\"><img class=\"s-image\" src=\"/img/1.jpg\" /><div data-cy=\"title-recipe\"><div class=\"a-row\"><span>Matagot</span></div><a href=\"/dp/B07PPHVY2C\"><h2><span>Wingspan</span></h2></a></div></div><div data-component-type=\"s-search-result\" data-asin=\"B0822SGFB2\"><img class=\"s-image\" src=\"/img/2.jpg\" /><div data-cy=\"title-recipe\"><a href=\"/dp/B0822SGFB2\"><h2><span>Matagot - Wingspan : Extension Europe</span></h2></a></div></div><div data-component-type=\"s-search-result\" data-asin=\"B07SPONSFR\"><span class=\"puis-sponsored-label-text\">Sponsorisé</span><img class=\"s-image\" src=\"/img/sp.jpg\" /><div data-cy=\"title-recipe\"><a href=\"/dp/B07SPONSFR\"><h2><span>Jeu Sponsorisé Caché</span></h2></a></div></div><div data-component-type=\"s-search-result\" data-asin=\"\"><img class=\"s-image\" src=\"/img/empty.jpg\" /><h2><a href=\"/dp/B07EMPTY00\"><span>Widget Sans ASIN</span></a></h2></div><div data-component-type=\"s-search-result\" data-asin=\"B09BOOKFR1\"><img class=\"s-image\" src=\"/img/b.jpg\" /><div data-cy=\"title-recipe\"><a href=\"/dp/B09BOOKFR1\"><h2><span>Wingspan Guide</span></h2></a></div><span>Broché</span></div><div data-component-type=\"s-search-result\" data-asin=\"B08ACCFR01\"><img class=\"s-image\" src=\"/img/acc.jpg\" /><div data-cy=\"title-recipe\"><a href=\"/dp/B08ACCFR01\"><h2><span>Tapis multijeux néoprène</span></h2></a></div></div><div data-component-type=\"s-search-result\" data-asin=\"B08BNDLFR1\"><img class=\"s-image\" src=\"/img/bnd.jpg\" /><div data-cy=\"title-recipe\"><a href=\"/dp/B08BNDLFR1\"><h2><span>Pack Wingspan + Océanie</span></h2></a></div></div></div></body></html>",
+      "expected": {
+        "profileName": "Amazon Search Results",
+        "names": ["Wingspan", "Wingspan : Extension Europe"],
+        "external_ids": ["B07PPHVY2C", "B0822SGFB2"],
+        "expansionNames": ["Wingspan : Extension Europe"],
+        "forbiddenNames": [
+          "Matagot",
+          "Jeu Sponsorisé Caché",
+          "Widget Sans ASIN",
+          "Wingspan Guide",
+          "Tapis multijeux néoprène",
+          "Pack Wingspan + Océanie"
+        ]
+      }
+    },
+    {
+      "id": "com-search-grid",
+      "locale": "amazon.com",
+      "page_type": "catalog",
+      "category": "search_grid",
+      "url": "https://www.amazon.com/s?k=dune+board+game",
+      "html": "<html><body><div class=\"s-main-slot\"><div data-component-type=\"s-search-result\" data-asin=\"B08DUNEIMP\"><img class=\"s-image\" src=\"/img/1.jpg\" /><div data-cy=\"title-recipe\"><span>Dire Wolf Digital</span><a href=\"/dp/B08DUNEIMP\"><h2><span>Dune: Imperium</span></h2></a></div></div><div data-component-type=\"s-search-result\" data-asin=\"B0B9DUNEIM\"><img class=\"s-image\" src=\"/img/2.jpg\" /><div data-cy=\"title-recipe\"><a href=\"/dp/B0B9DUNEIM\"><h2><span>Dune: Imperium - Immortality Expansion</span></h2></a></div></div><div data-component-type=\"s-search-result\" data-asin=\"B09KINDLE1\"><img class=\"s-image\" src=\"/img/k.jpg\" /><div data-cy=\"title-recipe\"><a href=\"/dp/B09KINDLE1\"><h2><span>Dune</span></h2></a></div><span>Kindle Edition</span></div><div data-component-type=\"s-search-result\" data-asin=\"B09SPONUS1\" data-component-type-extra=\"sp\"><img class=\"s-image\" src=\"/img/sp.jpg\" /><h2><a href=\"/sspa/click?url=x\"><span>Sponsored Ad Game</span></a></h2></div></div></body></html>",
+      "expected": {
+        "profileName": "Amazon Search Results",
+        "names": ["Dune: Imperium", "Dune: Imperium - Immortality Expansion"],
+        "external_ids": ["B08DUNEIMP", "B0B9DUNEIM"],
+        "expansionNames": ["Dune: Imperium - Immortality Expansion"],
+        "forbiddenNames": ["Dire Wolf Digital", "Dune", "Sponsored Ad Game"]
+      }
+    },
+    {
+      "id": "de-search-grid",
+      "locale": "amazon.de",
+      "page_type": "catalog",
+      "category": "search_grid",
+      "url": "https://www.amazon.de/s?k=catan&i=toys",
+      "html": "<html><body><div class=\"s-main-slot\"><div data-component-type=\"s-search-result\" data-asin=\"B0002HL51Q\"><img class=\"s-image\" src=\"/img/1.jpg\" /><div data-cy=\"title-recipe\"><span>Kosmos</span><a href=\"/dp/B0002HL51Q\"><h2><span>Die Siedler von Catan</span></h2></a></div></div><div data-component-type=\"s-search-result\" data-asin=\"B0002HL51R\"><img class=\"s-image\" src=\"/img/2.jpg\" /><div data-cy=\"title-recipe\"><a href=\"/dp/B0002HL51R\"><h2><span>Catan - Seefahrer Erweiterung</span></h2></a></div></div><div data-component-type=\"s-search-result\" data-asin=\"B08DESP001\"><span class=\"puis-sponsored-label-text\">Gesponsert</span><img class=\"s-image\" src=\"/img/3.jpg\" /><div data-cy=\"title-recipe\"><a href=\"/dp/B08DESP001\"><h2><span>Werbung Brettspiel</span></h2></a></div></div><div data-component-type=\"s-search-result\" data-asin=\"B08DEBOOK1\"><img class=\"s-image\" src=\"/img/4.jpg\" /><div data-cy=\"title-recipe\"><a href=\"/dp/B08DEBOOK1\"><h2><span>Catan Roman</span></h2></a></div><span>Taschenbuch</span></div></div></body></html>",
+      "expected": {
+        "profileName": "Amazon Search Results",
+        "names": ["Die Siedler von Catan", "Catan - Seefahrer Erweiterung"],
+        "external_ids": ["B0002HL51Q", "B0002HL51R"],
+        "expansionNames": ["Catan - Seefahrer Erweiterung"],
+        "forbiddenNames": ["Kosmos", "Werbung Brettspiel", "Catan Roman"]
+      }
+    },
+    {
+      "id": "es-search-grid",
+      "locale": "amazon.es",
+      "page_type": "catalog",
+      "category": "search_grid",
+      "url": "https://www.amazon.es/s?k=catan",
+      "html": "<html><body><div class=\"s-main-slot\"><div data-component-type=\"s-search-result\" data-asin=\"B006475890\"><img class=\"s-image\" src=\"/img/1.jpg\" /><div data-cy=\"title-recipe\"><span>Devir</span><a href=\"/dp/B006475890\"><h2><span>Devir - Catán, Juego de mesa</span></h2></a></div></div><div data-component-type=\"s-search-result\" data-asin=\"B006475891\"><img class=\"s-image\" src=\"/img/2.jpg\" /><div data-cy=\"title-recipe\"><a href=\"/dp/B006475891\"><h2><span>Catán: Navegantes Expansión</span></h2></a></div></div><div data-component-type=\"s-search-result\" data-asin=\"B08ESSP001\"><span class=\"puis-sponsored-label-text\">Patrocinado</span><img class=\"s-image\" src=\"/img/sp.jpg\" /><div data-cy=\"title-recipe\"><a href=\"/dp/B08ESSP001\"><h2><span>Anuncio Oculto</span></h2></a></div></div></div></body></html>",
+      "expected": {
+        "profileName": "Amazon Search Results",
+        "names": ["Catán", "Catán: Navegantes Expansión"],
+        "external_ids": ["B006475890", "B006475891"],
+        "expansionNames": ["Catán: Navegantes Expansión"],
+        "forbiddenNames": ["Devir", "Anuncio Oculto"]
+      }
+    },
+    {
+      "id": "it-search-grid",
+      "locale": "amazon.it",
+      "page_type": "catalog",
+      "category": "search_grid",
+      "url": "https://www.amazon.it/s?k=azul",
+      "html": "<html><body><div class=\"s-main-slot\"><div data-component-type=\"s-search-result\" data-asin=\"B07FCLL8IT\"><img class=\"s-image\" src=\"/img/1.jpg\" /><div data-cy=\"title-recipe\"><span>Asmodee</span><a href=\"/dp/B07FCLL8IT\"><h2><span>Asmodee - Azul, Gioco da tavolo</span></h2></a></div></div><div data-component-type=\"s-search-result\" data-asin=\"B08ITACC02\"><img class=\"s-image\" src=\"/img/2.jpg\" /><div data-cy=\"title-recipe\"><a href=\"/dp/B08ITACC02\"><h2><span>Bustine protettive 63.5x88</span></h2></a></div></div><div data-component-type=\"s-search-result\" data-asin=\"B08ITSP001\"><div data-component-type=\"sp-sponsored-result\"></div><img class=\"s-image\" src=\"/img/3.jpg\" /><div data-cy=\"title-recipe\"><a href=\"/dp/B08ITSP001\"><h2><span>Gioco Sponsorizzato</span></h2></a></div></div></div></body></html>",
+      "expected": {
+        "profileName": "Amazon Search Results",
+        "names": ["Azul"],
+        "external_ids": ["B07FCLL8IT"],
+        "expansionNames": [],
+        "forbiddenNames": ["Asmodee", "Bustine protettive 63.5x88", "Gioco Sponsorizzato"]
+      }
+    },
+    {
+      "id": "uk-search-grid",
+      "locale": "amazon.co.uk",
+      "page_type": "catalog",
+      "category": "search_grid",
+      "url": "https://www.amazon.co.uk/s?k=cascadia",
+      "html": "<html><body><div class=\"s-main-slot\"><div data-component-type=\"s-search-result\" data-asin=\"B093H29Q27\"><img class=\"s-image\" src=\"/img/1.jpg\" /><div data-cy=\"title-recipe\"><span>Flatout Games</span><a href=\"/dp/B093H29Q27\"><h2><span>Cascadia</span></h2></a></div></div><div data-component-type=\"s-search-result\" data-asin=\"B09UKBOOK1\"><img class=\"s-image\" src=\"/img/2.jpg\" /><div data-cy=\"title-recipe\"><a href=\"/dp/B09UKBOOK1\"><h2><span>Cascadia Field Guide</span></h2></a></div><span>Paperback</span></div></div></body></html>",
+      "expected": {
+        "profileName": "Amazon Search Results",
+        "names": ["Cascadia"],
+        "external_ids": ["B093H29Q27"],
+        "expansionNames": [],
+        "forbiddenNames": ["Flatout Games", "Cascadia Field Guide"]
+      }
+    },
+    {
+      "id": "ca-search-grid",
+      "locale": "amazon.ca",
+      "page_type": "catalog",
+      "category": "search_grid",
+      "url": "https://www.amazon.ca/s?k=ark+nova",
+      "html": "<html><body><div class=\"s-main-slot\"><div data-component-type=\"s-search-result\" data-asin=\"B09KARKNOV\"><img class=\"s-image\" src=\"/img/1.jpg\" /><div data-cy=\"title-recipe\"><span>Capstone Games</span><a href=\"/dp/B09KARKNOV\"><h2><span>Ark Nova</span></h2></a></div></div><div data-component-type=\"s-search-result\" data-asin=\"B09CABNDL2\"><img class=\"s-image\" src=\"/img/2.jpg\" /><div data-cy=\"title-recipe\"><a href=\"/dp/B09CABNDL2\"><h2><span>Ark Nova + Marine Worlds Bundle</span></h2></a></div></div></div></body></html>",
+      "expected": {
+        "profileName": "Amazon Search Results",
+        "names": ["Ark Nova"],
+        "external_ids": ["B09KARKNOV"],
+        "expansionNames": [],
+        "forbiddenNames": ["Capstone Games", "Ark Nova + Marine Worlds Bundle"]
+      }
+    },
+    {
+      "id": "fr-dp-harmonies",
+      "locale": "amazon.fr",
+      "page_type": "product",
+      "category": "pdp_game",
+      "url": "https://www.amazon.fr/dp/B0CW1HARM1",
+      "html": "<html><body><div id=\"wayfinding-breadcrumbs_feature_div\">Jeux et Jouets › Jeux de société</div><a id=\"bylineInfo\">Visiter la boutique Libellud</a><span id=\"productTitle\">Libellud - Harmonies, Jeu de Société Stratégie</span></body></html>",
+      "expected": {
+        "profileName": "Amazon Product Page",
+        "external_id": "B0CW1HARM1",
+        "publisher": "Libellud",
+        "cleanedName": "Harmonies",
+        "is_expansion": false,
+        "is_bundle": false,
+        "is_boardgame_category": true,
+        "expectFilteredOut": false
+      }
+    },
+    {
+      "id": "fr-dp-nongame-prime-video",
+      "locale": "amazon.fr",
+      "page_type": "product",
+      "category": "pdp_nongame",
+      "url": "https://www.amazon.fr/dp/B09PVDUNE1",
+      "html": "<html><body><div id=\"wayfinding-breadcrumbs_feature_div\">Prime Video › Films</div><span id=\"productTitle\">Dune</span></body></html>",
+      "expected": {
+        "profileName": "Amazon Product Page",
+        "external_id": "B09PVDUNE1",
+        "is_expansion": false,
+        "is_bundle": false,
+        "is_boardgame_category": false,
+        "expectFilteredOut": true
+      }
+    },
+    {
+      "id": "com-dp-root",
+      "locale": "amazon.com",
+      "page_type": "product",
+      "category": "pdp_game",
+      "url": "https://www.amazon.com/dp/B07K8C4JRX",
+      "html": "<html><body><div id=\"wayfinding-breadcrumbs_feature_div\">Toys &amp; Games › Games &amp; Accessories › Board Games</div><a id=\"bylineInfo\">Visit the Leder Games Store</a><span id=\"productTitle\">Leder Games - Root Board Game</span></body></html>",
+      "expected": {
+        "profileName": "Amazon Product Page",
+        "external_id": "B07K8C4JRX",
+        "publisher": "Leder Games",
+        "cleanedName": "Root",
+        "is_expansion": false,
+        "is_bundle": false,
+        "is_boardgame_category": true,
+        "expectFilteredOut": false
+      }
+    },
+    {
+      "id": "de-dp-die-crew",
+      "locale": "amazon.de",
+      "page_type": "product",
+      "category": "pdp_game",
+      "url": "https://www.amazon.de/dp/B07XW28D1C",
+      "html": "<html><body><div id=\"wayfinding-breadcrumbs_feature_div\">Spielzeug › Spiele › Kartenspiele</div><a id=\"bylineInfo\">Besuchen Sie den Kosmos-Store</a><span id=\"productTitle\">Kosmos - Die Crew: Reist gemeinsam zum 9. Planeten, Kennerspiel des Jahres</span></body></html>",
+      "expected": {
+        "profileName": "Amazon Product Page",
+        "external_id": "B07XW28D1C",
+        "publisher": "Kosmos",
+        "is_expansion": false,
+        "is_bundle": false,
+        "is_boardgame_category": true,
+        "expectFilteredOut": false
+      }
+    },
+    {
+      "id": "es-dp-carcassonne",
+      "locale": "amazon.es",
+      "page_type": "product",
+      "category": "pdp_game",
+      "url": "https://www.amazon.es/dp/B00U123CAR",
+      "html": "<html><body><div id=\"wayfinding-breadcrumbs_feature_div\">Juguetes y juegos › Juegos de mesa</div><a id=\"bylineInfo\">Visita la tienda de Devir</a><span id=\"productTitle\">Devir - Carcassonne, Juego de mesa</span></body></html>",
+      "expected": {
+        "profileName": "Amazon Product Page",
+        "external_id": "B00U123CAR",
+        "publisher": "Devir",
+        "cleanedName": "Carcassonne",
+        "is_expansion": false,
+        "is_bundle": false,
+        "is_boardgame_category": true,
+        "expectFilteredOut": false
+      }
+    },
+    {
+      "id": "it-dp-ticket-to-ride",
+      "locale": "amazon.it",
+      "page_type": "product",
+      "category": "pdp_game",
+      "url": "https://www.amazon.it/dp/B000809TTR",
+      "html": "<html><body><div id=\"wayfinding-breadcrumbs_feature_div\">Giochi e giocattoli › Giochi da tavolo</div><a id=\"bylineInfo\">Visita lo Store di Days of Wonder</a><span id=\"productTitle\">Days of Wonder - Ticket to Ride: Europa, Gioco da tavolo</span></body></html>",
+      "expected": {
+        "profileName": "Amazon Product Page",
+        "external_id": "B000809TTR",
+        "publisher": "Days of Wonder",
+        "cleanedName": "Ticket to Ride: Europa",
+        "is_expansion": false,
+        "is_bundle": false,
+        "is_boardgame_category": true,
+        "expectFilteredOut": false
+      }
+    },
+    {
+      "id": "uk-dp-heat",
+      "locale": "amazon.co.uk",
+      "page_type": "product",
+      "category": "pdp_game",
+      "url": "https://www.amazon.co.uk/dp/B0BKHEAT01",
+      "html": "<html><body><div id=\"wayfinding-breadcrumbs_feature_div\">Toys &amp; Games › Games &amp; Accessories › Board Games</div><a id=\"bylineInfo\">Visit the Days of Wonder Store</a><span id=\"productTitle\">Days of Wonder - Heat: Pedal to the Metal Board Game</span></body></html>",
+      "expected": {
+        "profileName": "Amazon Product Page",
+        "external_id": "B0BKHEAT01",
+        "publisher": "Days of Wonder",
+        "cleanedName": "Heat: Pedal to the Metal",
+        "is_expansion": false,
+        "is_bundle": false,
+        "is_boardgame_category": true,
+        "expectFilteredOut": false
+      }
+    },
+    {
+      "id": "ca-dp-scout",
+      "locale": "amazon.ca",
+      "page_type": "product",
+      "category": "pdp_game",
+      "url": "https://www.amazon.ca/dp/B09SCOUT01",
+      "html": "<html><body><div id=\"wayfinding-breadcrumbs_feature_div\">Toys &amp; Games › Games &amp; Accessories › Card Games</div><a id=\"bylineInfo\">Brand: Oink Games</a><span id=\"productTitle\">Oink Games - SCOUT Card Game</span></body></html>",
+      "expected": {
+        "profileName": "Amazon Product Page",
+        "external_id": "B09SCOUT01",
+        "publisher": "Oink Games",
+        "cleanedName": "SCOUT",
+        "is_expansion": false,
+        "is_bundle": false,
+        "is_boardgame_category": true,
+        "expectFilteredOut": false
+      }
+    },
+    {
+      "id": "fr-dp-jsonld-primary",
+      "locale": "amazon.fr",
+      "page_type": "product",
+      "category": "pdp_game",
+      "url": "https://www.amazon.fr/dp/B08SPLDUEL",
+      "html": "<html><head><script type=\"application/ld+json\">{\"@type\":\"Product\",\"name\":\"Splendor Duel\",\"gtin13\":\"3558380071235\",\"sku\":\"SPACE-SD-FR\",\"brand\":{\"@type\":\"Brand\",\"name\":\"Space Cowboys\"}}</script></head><body><div id=\"wayfinding-breadcrumbs_feature_div\">Jeux et Jouets › Jeux de société</div><span id=\"productTitle\">Space Cowboys - Splendor Duel</span></body></html>",
+      "expected": {
+        "profileName": "Amazon Product Page",
+        "external_id": "B08SPLDUEL",
+        "gtins": ["03558380071235"],
+        "sku": "SPACE-SD-FR",
+        "publisher": "Space Cowboys",
+        "cleanedName": "Splendor Duel",
+        "is_expansion": false,
+        "is_bundle": false,
+        "is_boardgame_category": true,
+        "expectFilteredOut": false
+      }
+    },
+    {
+      "id": "com-dp-spirit-island",
+      "locale": "amazon.com",
+      "page_type": "product",
+      "category": "pdp_game",
+      "url": "https://www.amazon.com/dp/B01MUWE67H",
+      "html": "<html><body><div id=\"wayfinding-breadcrumbs_feature_div\">Toys &amp; Games › Games &amp; Accessories › Board Games</div><a id=\"bylineInfo\">Visit the Greater Than Games Store</a><span id=\"productTitle\">Greater Than Games - Spirit Island Board Game</span></body></html>",
+      "expected": {
+        "profileName": "Amazon Product Page",
+        "external_id": "B01MUWE67H",
+        "publisher": "Greater Than Games",
+        "cleanedName": "Spirit Island",
+        "is_expansion": false,
+        "is_bundle": false,
+        "is_boardgame_category": true,
+        "expectFilteredOut": false
+      }
+    },
+    {
+      "id": "de-dp-zug-um-zug",
+      "locale": "amazon.de",
+      "page_type": "product",
+      "category": "pdp_game",
+      "url": "https://www.amazon.de/dp/B000809ZUG",
+      "html": "<html><body><div id=\"wayfinding-breadcrumbs_feature_div\">Spielzeug › Spiele › Brettspiele</div><a id=\"bylineInfo\">Besuchen Sie den Days of Wonder-Store</a><span id=\"productTitle\">Days of Wonder - Zug um Zug: Europa, Brettspiel</span></body></html>",
+      "expected": {
+        "profileName": "Amazon Product Page",
+        "external_id": "B000809ZUG",
+        "publisher": "Days of Wonder",
+        "cleanedName": "Zug um Zug: Europa",
+        "is_expansion": false,
+        "is_bundle": false,
+        "is_boardgame_category": true,
+        "expectFilteredOut": false
+      }
+    },
+    {
+      "id": "es-dp-dixit",
+      "locale": "amazon.es",
+      "page_type": "product",
+      "category": "pdp_game",
+      "url": "https://www.amazon.es/dp/B004789DIX",
+      "html": "<html><body><div id=\"wayfinding-breadcrumbs_feature_div\">Juguetes y juegos › Juegos de mesa</div><a id=\"bylineInfo\">Visita la tienda de Libellud</a><span id=\"productTitle\">Libellud - Dixit, Juego de mesa</span></body></html>",
+      "expected": {
+        "profileName": "Amazon Product Page",
+        "external_id": "B004789DIX",
+        "publisher": "Libellud",
+        "cleanedName": "Dixit",
+        "is_expansion": false,
+        "is_bundle": false,
+        "is_boardgame_category": true,
+        "expectFilteredOut": false
+      }
+    },
+    {
+      "id": "it-dp-exploding-kittens",
+      "locale": "amazon.it",
+      "page_type": "product",
+      "category": "pdp_game",
+      "url": "https://www.amazon.it/dp/B075EXPLIT",
+      "html": "<html><body><div id=\"wayfinding-breadcrumbs_feature_div\">Giochi e giocattoli › Giochi di carte</div><a id=\"bylineInfo\">Visita lo Store di Asmodee</a><span id=\"productTitle\">Asmodee - Exploding Kittens (edizione italiana)</span></body></html>",
+      "expected": {
+        "profileName": "Amazon Product Page",
+        "external_id": "B075EXPLIT",
+        "publisher": "Asmodee",
+        "cleanedName": "Exploding Kittens",
+        "is_expansion": false,
+        "is_bundle": false,
+        "is_boardgame_category": true,
+        "expectFilteredOut": false
+      }
+    },
+    {
+      "id": "uk-dp-dobble",
+      "locale": "amazon.co.uk",
+      "page_type": "product",
+      "category": "pdp_game",
+      "url": "https://www.amazon.co.uk/dp/B005DOBBLE",
+      "html": "<html><body><div id=\"wayfinding-breadcrumbs_feature_div\">Toys &amp; Games › Games &amp; Accessories › Card Games</div><a id=\"bylineInfo\">Visit the Zygomatic Store</a><span id=\"productTitle\">Zygomatic - Dobble (Eco-Sleeve)</span></body></html>",
+      "expected": {
+        "profileName": "Amazon Product Page",
+        "external_id": "B005DOBBLE",
+        "publisher": "Zygomatic",
+        "cleanedName": "Dobble",
+        "is_expansion": false,
+        "is_bundle": false,
+        "is_boardgame_category": true,
+        "expectFilteredOut": false
+      }
+    },
+    {
+      "id": "ca-dp-codenames",
+      "locale": "amazon.ca",
+      "page_type": "product",
+      "category": "pdp_game",
+      "url": "https://www.amazon.ca/dp/B014Q1XX9S",
+      "html": "<html><body><div id=\"wayfinding-breadcrumbs_feature_div\">Toys &amp; Games › Games &amp; Accessories › Party Games</div><a id=\"bylineInfo\">Visit the Czech Games Edition Store</a><span id=\"productTitle\">Czech Games Edition - Codenames Board Game</span></body></html>",
+      "expected": {
+        "profileName": "Amazon Product Page",
+        "external_id": "B014Q1XX9S",
+        "publisher": "Czech Games Edition",
+        "cleanedName": "Codenames",
+        "is_expansion": false,
+        "is_bundle": false,
+        "is_boardgame_category": true,
+        "expectFilteredOut": false
+      }
+    },
+    {
+      "id": "com-dp-nongame-hightech",
+      "locale": "amazon.com",
+      "page_type": "product",
+      "category": "pdp_nongame",
+      "url": "https://www.amazon.com/dp/B09HIGHTEC",
+      "html": "<html><body><div id=\"wayfinding-breadcrumbs_feature_div\">Electronics › Computers &amp; Accessories</div><span id=\"productTitle\">USB-C Hub Adapter</span></body></html>",
+      "expected": {
+        "profileName": "Amazon Product Page",
+        "external_id": "B09HIGHTEC",
+        "is_expansion": false,
+        "is_bundle": false,
+        "is_boardgame_category": false,
+        "expectFilteredOut": true
+      }
+    },
+    {
+      "id": "fr-dp-missing-breadcrumbs-game",
+      "locale": "amazon.fr",
+      "page_type": "product",
+      "category": "pdp_game",
+      "url": "https://www.amazon.fr/dp/B08NOBREAD",
+      "html": "<html><body><a id=\"bylineInfo\">Visiter la boutique Iello</a><span id=\"productTitle\">Iello - King of Tokyo, Jeu de Société</span></body></html>",
+      "expected": {
+        "profileName": "Amazon Product Page",
+        "external_id": "B08NOBREAD",
+        "publisher": "Iello",
+        "cleanedName": "King of Tokyo",
+        "is_expansion": false,
+        "is_bundle": false,
+        "is_boardgame_category": null,
+        "expectFilteredOut": false
+      }
+    }
+  ]
+}

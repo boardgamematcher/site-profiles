@@ -17,6 +17,18 @@ describe('validateRegistry', () => {
     assert.equal(report.errors.length, 0);
     assert.equal(report.warnings.length, 0, JSON.stringify(report.warnings, null, 2));
     assert.ok(report.manifestTargets.domains.length >= 60);
+    assert.ok(report.manifestTargets.domains.includes('amazon.com.be'));
+
+    const amazonPdp = profilesDoc.profiles.find((p) => p.name === 'Amazon Product Page');
+    assert.equal(amazonPdp?.accessory_category_selector, '#wayfinding-breadcrumbs_feature_div');
+    assert.ok(amazonPdp?.domains?.includes('amazon.com.be'));
+
+    const amazonSearch = profilesDoc.profiles.find((p) => p.name === 'Amazon Search Results');
+    assert.ok(amazonSearch?.domains?.includes('amazon.com.be'));
+    assert.equal(
+      amazonSearch?.selector,
+      'div[data-cy="title-recipe"] a h2 span, h2 a span, a[href*="/dp/"] h2 span'
+    );
   });
 
   it('rejects unknown profile properties, duplicate names, and invalid regexes', () => {

@@ -14,7 +14,8 @@
   "scripts": {
     "validate": "node runtime/validate.mjs",
     "test": "node --test tests/*.test.mjs",
-    "canary": "node scripts/check-live-shops.mjs"
+    "canary": "node scripts/check-live-shops.mjs",
+    "qa:amazon": "node scripts/qa-amazon.mjs"
   },
   "engines": {
     "node": ">=20.0.0"

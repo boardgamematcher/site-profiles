@@ -173,8 +173,9 @@
       "url_pattern": "philibertnet\\.com/"
     },
     {
+      "accessory_category_selector": "#wayfinding-breadcrumbs_feature_div",
       "domain": "amazon.com",
-      "external_id_pattern": "amazon\\.[^/]+/(?:[^?#]*/)?(?:dp|gp/product)/([A-Z0-9]{10})(?:[/?#]|$)",
+      "external_id_pattern": "amazon\\.[^/]+/(?:[^?#]*/)?(?:dp|gp/product|gp/aw/d)/([A-Z0-9]{10})(?:[/?#]|$)",
       "filters": {
         "deduplicate": true,
         "exclude": [],
@@ -203,7 +204,7 @@
       "region": "GLOBAL",
       "selector": "#productTitle",
       "threshold": 0.9,
-      "url_pattern": "amazon\\.(?:com|fr|de|co\\.uk|es|it|nl|se|pl|ca|com\\.au|co\\.jp|be|at|com\\.mx|com\\.br|in|sg)/(?:[^?#]*/)?(?:dp|gp/product)/[A-Z0-9]{10}(?:[/?#]|$)",
+      "url_pattern": "amazon\\.(?:com|fr|de|co\\.uk|es|it|nl|se|pl|ca|com\\.au|co\\.jp|be|com\\.be|at|com\\.mx|com\\.br|in|sg)/(?:[^?#]*/)?(?:dp|gp/product|gp/aw/d)/[A-Z0-9]{10}(?:[/?#]|$)",
       "domains": [
         "amazon.com",
         "amazon.fr",
@@ -218,6 +219,7 @@
         "amazon.com.au",
         "amazon.co.jp",
         "amazon.be",
+        "amazon.com.be",
         "amazon.at",
         "amazon.com.mx",
         "amazon.com.br",
@@ -229,7 +231,7 @@
       "card_selector": "div[data-component-type=\"s-search-result\"]",
       "catalog_badges": true,
       "domain": "amazon.com",
-      "external_id_pattern": "amazon\\.[^/]+/(?:[^?#]*/)?(?:dp|gp/product)/([A-Z0-9]{10})(?:[/?#]|$)",
+      "external_id_pattern": "amazon\\.[^/]+/(?:[^?#]*/)?(?:dp|gp/product|gp/aw/d)/([A-Z0-9]{10})(?:[/?#]|$)",
       "filters": {
         "deduplicate": true,
         "exclude": [
@@ -256,9 +258,9 @@
       "public": true,
       "region": "GLOBAL",
       "sale_price_selector": ".a-price[data-a-strike] .a-offscreen",
-      "selector": "h2 span",
+      "selector": "div[data-cy=\"title-recipe\"] a h2 span, h2 a span, a[href*=\"/dp/\"] h2 span",
       "threshold": 0.8,
-      "url_pattern": "amazon\\.(com|fr|de|co\\.uk|es|it|nl|se|pl|ca|com\\.au|co\\.jp|be|at|com\\.mx|com\\.br|in|sg)/s\\?",
+      "url_pattern": "amazon\\.(com|fr|de|co\\.uk|es|it|nl|se|pl|ca|com\\.au|co\\.jp|be|com\\.be|at|com\\.mx|com\\.br|in|sg)/s\\?",
       "domains": [
         "amazon.com",
         "amazon.fr",
@@ -273,6 +275,7 @@
         "amazon.com.au",
         "amazon.co.jp",
         "amazon.be",
+        "amazon.com.be",
         "amazon.at",
         "amazon.com.mx",
         "amazon.com.br",
@@ -283,7 +286,7 @@
     {
       "card_selector": ".p13n-sc-uncoverable-faceout, .a-section",
       "domain": "amazon.com",
-      "external_id_pattern": "amazon\\.[^/]+/(?:[^?#]*/)?(?:dp|gp/product)/([A-Z0-9]{10})(?:[/?#]|$)",
+      "external_id_pattern": "amazon\\.[^/]+/(?:[^?#]*/)?(?:dp|gp/product|gp/aw/d)/([A-Z0-9]{10})(?:[/?#]|$)",
       "filters": {
         "deduplicate": true,
         "exclude": [
@@ -310,7 +313,7 @@
       "region": "GLOBAL",
       "selector": "h2 span, .p13n-sc-truncate-desktop-type2",
       "threshold": 0.8,
-      "url_pattern": "amazon\\.(com|fr|de|co\\.uk|es|it|nl|se|pl|ca|com\\.au|co\\.jp|be|at|com\\.mx|com\\.br|in|sg)/(gp/|Best-Sellers|b[/\\?])",
+      "url_pattern": "amazon\\.(com|fr|de|co\\.uk|es|it|nl|se|pl|ca|com\\.au|co\\.jp|be|com\\.be|at|com\\.mx|com\\.br|in|sg)/(gp/|Best-Sellers|b[/\\?])",
       "domains": [
         "amazon.com",
         "amazon.fr",
@@ -325,6 +328,7 @@
         "amazon.com.au",
         "amazon.co.jp",
         "amazon.be",
+        "amazon.com.be",
         "amazon.at",
         "amazon.com.mx",
         "amazon.com.br",

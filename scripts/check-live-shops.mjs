@@ -33,7 +33,7 @@ const ENGINE_SCRIPT_PATH = resolve(ROOT, 'runtime/profile-engine.js');
 const DEFAULT_BGM_API = process.env.BGM_API_URL || 'https://boardgamematcher.com';
 const DEFAULT_PDP_LIMIT = 10;
 const MAX_MISSES_PER_PAGE = 25;
-const PREVIEW_BATCH_SIZE = 100;
+const RESOLVE_BATCH_SIZE = 60;
 const BGM_USER_AGENT = 'BGM-SiteProfiles-Canary/1.0';
 const BGM_MIN_INTERVAL_MS = 650;
 const BGM_WINDOW_10S_MS = 10_500;
@@ -119,14 +119,21 @@ export function filterCandidates(rawCandidates, profile, hostname) {
   let excludedAccessories = 0;
 
   for (const item of rawCandidates) {
-    if (item?.is_accessory) {
+    if (item?.is_accessory || item?.is_bundle) {
+      excludedAccessories += 1;
+      continue;
+    }
+    if (item?.is_boardgame_category === false && !item?.bgg_id) {
       excludedAccessories += 1;
       continue;
     }
     const baseName = String(item.name || '').trim();
     if (!baseName) continue;
 
-    const retailClean = cleanRetailTitle(baseName, hostname);
+    const retailClean = cleanRetailTitle(baseName, hostname, {
+      brandHints: item.brandHints,
+      publisher: item.publisher,
+    });
     if (!retailClean) {
       excludedAccessories += 1;
       continue;
@@ -134,6 +141,14 @@ export function filterCandidates(rawCandidates, profile, hostname) {
 
     const gtins = normalizeGtinsList(item.gtins, item.gtin);
     const primaryGtin = gtins[0] || null;
+    const computedVariants = buildTitleVariants(retailClean, {
+      brandHints: item.brandHints,
+      publisher: item.publisher,
+      hostname,
+    });
+    const titleVariants = Array.isArray(item.titleVariants) && item.titleVariants.length > 0
+      ? [...new Set([...computedVariants, ...item.titleVariants])]
+      : computedVariants;
 
     const key = dedup
       ? item.bgg_id
@@ -148,13 +163,19 @@ export function filterCandidates(rawCandidates, profile, hostname) {
     kept.push({
       rawName: baseName,
       cleanedName: retailClean,
+      titleVariants,
       bgg_id: item.bgg_id ?? null,
       gtin: primaryGtin,
       gtins,
       sku: item.sku ?? null,
       publisher: item.publisher ?? null,
+      designer: item.designer ?? null,
+      playerRange: item.playerRange ?? null,
       external_id: item.external_id ?? null,
       is_expansion: Boolean(item.is_expansion || detectIsExpansion(retailClean)),
+      is_bundle: Boolean(item.is_bundle),
+      is_boardgame_category:
+        item.is_boardgame_category === undefined ? null : item.is_boardgame_category,
     });
   }
 
@@ -205,8 +226,15 @@ export function createPlaywrightDocumentAdapter(page, { enginePath = ENGINE_SCRI
             gtins: window.ProfileEngine.normalizeGtinsList(it.gtins, it.gtin),
             sku: it.sku ?? null,
             publisher: it.publisher ?? null,
+            ...(Array.isArray(it.brandHints) && it.brandHints.length > 0 ? { brandHints: it.brandHints } : {}),
+            designer: it.designer ?? null,
+            playerRange: it.playerRange ?? null,
             external_id: it.external_id ?? null,
             is_expansion: Boolean(it.is_expansion),
+            is_bundle: Boolean(it.is_bundle),
+            is_boardgame_category:
+              it.is_boardgame_category === undefined ? null : it.is_boardgame_category,
+            titleVariants: Array.isArray(it.titleVariants) ? it.titleVariants : [],
             ...(it.is_accessory ? { is_accessory: true } : {}),
           }));
           return {
@@ -246,14 +274,13 @@ function parseRetryAfterMs(headerVal, fallbackMs = 11_000) {
 }
 
 /**
- * Rate-paced, retry-capable client for BGM API calls.
- * Stays under Cloudflare's 20 req/10s edge limit and the origin's 60 req/60s burst limit,
- * deduplicates Pass 3 search queries across shops, and backs off on HTTP 429 / 5xx.
+ * Rate-paced, retry-capable client for BGM POST /api/companion/resolve calls.
+ * Stays under Cloudflare's 20 req/10s edge limit and the origin's 120 req/60s limit,
+ * batches up to 60 candidates per request, and backs off on HTTP 429 / 5xx.
  */
 export function createBgmClient(bgmApi) {
   const baseUrl = bgmApi.replace(/\/+$/, '');
   const timestamps = [];
-  const searchCache = new Map();
   let lastRequestAt = 0;
   let blockedUntil = 0;
   let queue = Promise.resolve();
@@ -352,31 +379,73 @@ export function createBgmClient(bgmApi) {
   }
 
   return {
-    async preview(sourceUrl, items) {
-      const data = await fetchJsonWithRetry('/api/extract/preview', {
-        method: 'POST',
-        body: { url: sourceUrl || '', games: items },
-        timeoutMs: 30_000,
-      });
-      return Array.isArray(data?.games) ? data.games : [];
-    },
-    async search(query) {
-      const cacheKey = query.trim().toLowerCase();
-      if (searchCache.has(cacheKey)) {
-        return searchCache.get(cacheKey);
+    async resolve(items, { shopDomain = null, pageType = 'unknown' } = {}) {
+      const list = Array.isArray(items) ? items : [];
+      if (list.length === 0) return [];
+      const allResults = [];
+      for (let start = 0; start < list.length; start += RESOLVE_BATCH_SIZE) {
+        const chunk = list.slice(start, start + RESOLVE_BATCH_SIZE);
+        const data = await fetchJsonWithRetry('/api/companion/resolve', {
+          method: 'POST',
+          body: {
+            ...(shopDomain ? { shop_domain: shopDomain } : {}),
+            page_type: pageType || 'unknown',
+            items: chunk,
+          },
+          timeoutMs: 30_000,
+        });
+        const batchItems = Array.isArray(data?.items) ? data.items : [];
+        for (let i = 0; i < chunk.length; i += 1) {
+          allResults.push(batchItems[i] || { matched: false, slug: null, resolved_by: 'miss' });
+        }
       }
-      const data = await fetchJsonWithRetry(`/api/games/search?q=${encodeURIComponent(query)}`, {
-        method: 'GET',
-        timeoutMs: 10_000,
-      });
-      const games = Array.isArray(data?.games) ? data.games : [];
-      searchCache.set(cacheKey, games);
-      return games;
+      return allResults;
     },
   };
 }
 
-export async function resolveCandidatesWithBgm(candidates, { bgmApi, bgmClient, sourceUrl }) {
+function buildResolveItemPayload(candidate, nameOverride = null) {
+  const payload = {
+    name: nameOverride || candidate.cleanedName,
+    is_expansion: Boolean(candidate.is_expansion),
+  };
+  if (Array.isArray(candidate.titleVariants) && candidate.titleVariants.length > 0) {
+    payload.title_variants = candidate.titleVariants;
+  }
+  if (candidate.bgg_id) payload.bgg_id = candidate.bgg_id;
+  if (Array.isArray(candidate.gtins) && candidate.gtins.length > 0) {
+    payload.gtins = candidate.gtins;
+  }
+  if (candidate.external_id) payload.external_id = candidate.external_id;
+  if (candidate.sku) payload.sku = candidate.sku;
+  if (candidate.publisher) payload.publisher = candidate.publisher;
+  if (candidate.designer) payload.designer = candidate.designer;
+  if (candidate.playerRange) payload.player_range = candidate.playerRange;
+  if (candidate.is_bundle) payload.is_bundle = true;
+  if (typeof candidate.is_boardgame_category === 'boolean') {
+    payload.is_boardgame_category = candidate.is_boardgame_category;
+  }
+  return payload;
+}
+
+async function runResolvePass(client, entries, { shopDomain, pageType }, matchedFlags) {
+  if (!entries.length) return;
+  const results = await client.resolve(
+    entries.map((e) => buildResolveItemPayload(e.candidate, e.name)),
+    { shopDomain, pageType }
+  );
+  for (let i = 0; i < entries.length; i += 1) {
+    const r = results[i];
+    if (r && r.matched && r.slug) {
+      matchedFlags[entries[i].idx] = true;
+    }
+  }
+}
+
+export async function resolveCandidatesWithBgm(
+  candidates,
+  { bgmApi, bgmClient, sourceUrl, shopDomain, pageType }
+) {
   if (!candidates || candidates.length === 0) {
     return {
       candidate_count: 0,
@@ -387,78 +456,39 @@ export async function resolveCandidatesWithBgm(candidates, { bgmApi, bgmClient, 
   }
 
   const client = bgmClient || createBgmClient(bgmApi);
+  const resolvedShopDomain =
+    shopDomain || (sourceUrl ? extractHostname(sourceUrl).replace(/^www\./, '') : null) || null;
+  const resolvedPageType = pageType || 'catalog';
   const matchedFlags = new Array(candidates.length).fill(false);
 
-  // Pass 1: batch POST /api/extract/preview with bgg_id, gtin, and cleanedName
-  for (let start = 0; start < candidates.length; start += PREVIEW_BATCH_SIZE) {
-    const slice = candidates.slice(start, start + PREVIEW_BATCH_SIZE);
-    const payload = slice.map((c) => ({
-      name: c.cleanedName,
-      ...(c.bgg_id ? { bgg_id: c.bgg_id } : {}),
-      ...(c.gtin ? { gtin: c.gtin } : {}),
-      ...(c.external_id ? { external_id: c.external_id } : {}),
-    }));
-    const results = await client.preview(sourceUrl, payload);
-    for (let i = 0; i < slice.length; i += 1) {
-      const r = results[i];
-      if (r && r.status !== 'unrecognised' && r.slug) {
-        matchedFlags[start + i] = true;
-      }
-    }
-  }
+  // Pass 1: batch POST /api/companion/resolve with all extracted signals & title_variants
+  const pass1Entries = candidates.map((candidate, idx) => ({ idx, candidate, name: null }));
+  await runResolvePass(
+    client,
+    pass1Entries,
+    { shopDomain: resolvedShopDomain, pageType: resolvedPageType },
+    matchedFlags
+  );
 
-  // Pass 2: retry unmatched titles with cleaned catalog variants (publisher/language/blurb stripped)
+  // Pass 2: retry unmatched titles using strictest cleaned variant (publisher/note stripped)
   const retryEntries = [];
   for (let i = 0; i < candidates.length; i += 1) {
-    if (matchedFlags[i]) continue;
-    const variants = buildTitleVariants(candidates[i].cleanedName).filter(
-      (v) => v !== candidates[i].cleanedName
-    );
-    if (variants.length > 0) {
-      retryEntries.push({ idx: i, name: variants[variants.length - 1] });
+    if (matchedFlags[i] || candidates[i].is_bundle) continue;
+    const variants =
+      Array.isArray(candidates[i].titleVariants) && candidates[i].titleVariants.length > 0
+        ? candidates[i].titleVariants
+        : buildTitleVariants(candidates[i].cleanedName, { publisher: candidates[i].publisher });
+    const strictest = variants[variants.length - 1];
+    if (strictest && strictest !== candidates[i].cleanedName) {
+      retryEntries.push({ idx: i, candidate: candidates[i], name: strictest });
     }
   }
-
-  for (let start = 0; start < retryEntries.length; start += PREVIEW_BATCH_SIZE) {
-    const slice = retryEntries.slice(start, start + PREVIEW_BATCH_SIZE);
-    const results = await client.preview(
-      sourceUrl,
-      slice.map((r) => ({ name: r.name }))
-    );
-    for (let i = 0; i < slice.length; i += 1) {
-      const r = results[i];
-      if (r && r.status !== 'unrecognised' && r.slug) {
-        matchedFlags[slice[i].idx] = true;
-      }
-    }
-  }
-
-  // Pass 3: fallback GET /api/games/search for remaining misses that have a subtitle separator
-  // Never truncate expansions (is_expansion = true) to avoid base-game substitution false positives.
-  const searchTargets = [];
-  for (let i = 0; i < candidates.length; i += 1) {
-    if (matchedFlags[i] || candidates[i].is_expansion) continue;
-    const base = buildTitleVariants(candidates[i].cleanedName).pop() || candidates[i].cleanedName;
-    const sepMatch = base.match(/^(.{3,}?)(?:\s*:\s+|\s+[-–—|]\s+)/);
-    if (sepMatch && sepMatch[1].trim().length >= 3) {
-      searchTargets.push({ idx: i, query: sepMatch[1].trim() });
-    }
-  }
-
-  for (const { idx, query } of searchTargets) {
-    try {
-      const games = await client.search(query);
-      const wanted = normalizeExactTitle(query);
-      const hit = games.some(
-        (g) =>
-          normalizeExactTitle(g.name) === wanted ||
-          (g.matched_name && normalizeExactTitle(g.matched_name) === wanted)
-      );
-      if (hit) matchedFlags[idx] = true;
-    } catch {
-      // ignore transient search error after retries
-    }
-  }
+  await runResolvePass(
+    client,
+    retryEntries,
+    { shopDomain: resolvedShopDomain, pageType: resolvedPageType },
+    matchedFlags
+  );
 
   const matchedCount = matchedFlags.filter(Boolean).length;
   const candidateCount = candidates.length;
@@ -724,6 +754,8 @@ async function checkShop(
           bgmApi,
           bgmClient,
           sourceUrl: entry.url,
+          shopDomain: domain,
+          pageType,
         });
         sampleSource = 'fixture';
         validItems = fxMetrics.validItems;
@@ -754,6 +786,8 @@ async function checkShop(
       bgmApi,
       bgmClient,
       sourceUrl: pdpUrls[0] || entry.url,
+      shopDomain: domain,
+      pageType,
     });
     const minItems = entry.minItems ?? 1;
     const status = rawItems.length >= minItems ? 'OK' : 'BROKEN';
@@ -833,6 +867,8 @@ async function checkShop(
           bgmApi,
           bgmClient,
           sourceUrl: entry.url,
+          shopDomain: domain,
+          pageType,
         });
         sampleSource = 'fixture';
         validItems = fxMetrics.validItems;
@@ -870,6 +906,8 @@ async function checkShop(
       bgmApi,
       bgmClient,
       sourceUrl: entry.url,
+      shopDomain: domain,
+      pageType,
     });
     detail = `${coverage.matched_count}/${coverage.candidate_count} matched (${coverage.discovery_pct ?? 0}%)${excludedAccessories > 0 ? `, -${excludedAccessories} acc` : ''}`;
   }
