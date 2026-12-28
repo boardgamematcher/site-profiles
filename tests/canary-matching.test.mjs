@@ -1,9 +1,11 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { createServer } from 'node:http';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
+  createBgmClient,
   deriveShopIdentity,
   filterCandidates,
   findFixturePath,
@@ -16,8 +18,8 @@ import { parseHtmlDocument } from './helpers/html-dom.mjs';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, '..');
 
-describe('canary BGM matching (in-memory BgmCatalogAdapter)', () => {
-  it('filters accessories and resolves across Pass 1, Pass 2 variants, and Pass 3 subtitle search', async () => {
+describe('canary BGM matching (POST /api/companion/resolve)', () => {
+  it('filters accessories/bundles/non-game items and resolves via POST /api/companion/resolve', async () => {
     const profile = {
       name: 'Amazon Search Results',
       domain: 'amazon.com',
@@ -26,50 +28,106 @@ describe('canary BGM matching (in-memory BgmCatalogAdapter)', () => {
 
     const raw = [
       { name: 'Wingspan', bgg_id: 266192, gtin: null },
-      { name: 'Asmodee - Azul (it)', bgg_id: null, gtin: null },
-      { name: 'Heat: Retail Edition', bgg_id: null, gtin: null },
+      { name: 'Asmodee - Azul (it)', bgg_id: null, gtin: null, publisher: 'Asmodee' },
+      { name: 'Studio H - Orichalque', bgg_id: null, gtin: null, publisher: 'Studio H' },
+      {
+        name: 'Distributeur X - Splendor',
+        bgg_id: null,
+        gtin: null,
+        publisher: 'Space Cowboys',
+        brandHints: ['Distributeur X', 'Space Cowboys'],
+      },
       { name: 'Cascadia: Landmarks Expansion', bgg_id: null, gtin: null, is_expansion: true },
       { name: 'Dune: Imperium - Promo Pack', bgg_id: null, gtin: null },
       { name: 'Dragon Shield Sleeves Standard', bgg_id: null, gtin: null },
+      { name: 'Catan + Extension 5-6', bgg_id: null, gtin: null, is_bundle: true },
+      { name: 'Dune (Roman)', bgg_id: null, gtin: null, is_boardgame_category: false },
       { name: 'Unknown Indie Prototype', bgg_id: null, gtin: null },
     ];
 
     const filtered = filterCandidates(raw, profile, 'www.amazon.it');
-    assert.equal(filtered.excludedAccessories, 1);
-    assert.equal(filtered.candidates.length, 6);
+    assert.equal(filtered.excludedAccessories, 3);
+    assert.equal(filtered.candidates.length, 7);
+    assert.equal(filtered.candidates.find((c) => c.rawName === 'Distributeur X - Splendor')?.cleanedName, 'Splendor');
     assert.equal(filtered.candidates.find((c) => c.rawName === 'Cascadia: Landmarks Expansion')?.is_expansion, true);
     assert.equal(filtered.candidates.find((c) => c.rawName === 'Dune: Imperium - Promo Pack')?.is_expansion, true);
 
-    // Fake in-memory BgmCatalogAdapter (zero network)
+    const resolveCalls = [];
     const fakeBgmClient = {
-      async preview(_sourceUrl, payload) {
-        return payload.map((item) => {
-          if (item.bgg_id === 266192) return { status: 'matched', slug: 'wingspan' };
-          if (item.name === 'Azul') return { status: 'matched', slug: 'azul' };
-          return { status: 'unrecognised', slug: null };
+      async resolve(items, opts) {
+        resolveCalls.push({ items, opts });
+        return items.map((item) => {
+          if (item.bgg_id === 266192) return { matched: true, slug: 'wingspan', resolved_by: 'bgg_id' };
+          if (item.name === 'Azul') return { matched: true, slug: 'azul', resolved_by: 'title_exact' };
+          if (item.name === 'Orichalque') return { matched: true, slug: 'orichalque', resolved_by: 'title_exact' };
+          return { matched: false, slug: null, resolved_by: 'miss' };
         });
-      },
-      async search(query) {
-        if (query === 'Heat') return [{ name: 'Heat', slug: 'heat' }];
-        if (query === 'Cascadia') return [{ name: 'Cascadia', slug: 'cascadia' }];
-        if (query === 'Dune: Imperium' || query === 'Dune') return [{ name: 'Dune: Imperium', slug: 'dune-imperium' }];
-        return [];
       },
     };
 
     const coverage = await resolveCandidatesWithBgm(filtered.candidates, {
       bgmClient: fakeBgmClient,
       sourceUrl: 'https://www.amazon.it/s?k=board+games',
+      shopDomain: 'amazon.it',
+      pageType: 'catalog',
     });
 
-    assert.equal(coverage.candidate_count, 6);
+    assert.ok(resolveCalls.length >= 1);
+    assert.equal(resolveCalls[0].opts.shopDomain, 'amazon.it');
+    assert.equal(resolveCalls[0].opts.pageType, 'catalog');
+    const studioHPass1 = resolveCalls[0].items.find((i) => i.name.includes('Orichalque'));
+    assert.ok(Array.isArray(studioHPass1?.title_variants));
+    assert.ok(studioHPass1.title_variants.includes('Orichalque'));
+
+    assert.equal(coverage.candidate_count, 7);
     assert.equal(coverage.matched_count, 3);
-    assert.equal(coverage.discovery_pct, 50);
+    assert.equal(coverage.discovery_pct, 42.9);
     assert.deepEqual(coverage.misses, [
+      'Distributeur X - Splendor',
       'Cascadia: Landmarks Expansion',
       'Dune: Imperium - Promo Pack',
       'Unknown Indie Prototype',
     ]);
+  });
+
+  it('createBgmClient posts batches <= 60 to /api/companion/resolve', async () => {
+    const fetchCalls = [];
+    const server = createServer((req, res) => {
+      const chunks = [];
+      req.on('data', (chunk) => chunks.push(chunk));
+      req.on('end', () => {
+        const body = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+        fetchCalls.push({ url: req.url, method: req.method, body });
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(
+          JSON.stringify({
+            items: body.items.map((_it, idx) => ({
+              matched: idx === 0,
+              slug: idx === 0 ? 'wingspan' : null,
+              resolved_by: idx === 0 ? 'title_exact' : 'miss',
+            })),
+          })
+        );
+      });
+    });
+
+    await new Promise((resolveListen) => server.listen(0, '127.0.0.1', resolveListen));
+    const { port } = server.address();
+    try {
+      const client = createBgmClient(`http://127.0.0.1:${port}`);
+      const items = Array.from({ length: 65 }, (_, i) => ({ name: `Game ${i}`, is_expansion: false }));
+      const results = await client.resolve(items, { shopDomain: 'amazon.fr', pageType: 'catalog' });
+      assert.equal(results.length, 65);
+      assert.equal(fetchCalls.length, 2);
+      assert.equal(fetchCalls[0].url, '/api/companion/resolve');
+      assert.equal(fetchCalls[0].method, 'POST');
+      assert.equal(fetchCalls[0].body.shop_domain, 'amazon.fr');
+      assert.equal(fetchCalls[0].body.page_type, 'catalog');
+      assert.equal(fetchCalls[0].body.items.length, 60);
+      assert.equal(fetchCalls[1].body.items.length, 5);
+    } finally {
+      await new Promise((resolveClose) => server.close(resolveClose));
+    }
   });
 });
 
@@ -233,22 +291,26 @@ describe('WAF fallback fixtures & Amazon Search catalog_badges', () => {
       filterAccessories: false,
     });
     const ddFiltered = filterCandidates(ddRes.items, ddRes.profile, 'www.dungeondice.it');
-    const searchQueries = [];
+    const resolvedQueries = [];
     const noHitClient = {
-      async preview(_u, payload) {
-        return payload.map(() => ({ status: 'unrecognised', slug: null }));
-      },
-      async search(q) {
-        searchQueries.push(q);
-        return [{ name: q, slug: q.toLowerCase() }];
+      async resolve(items) {
+        for (const it of items) {
+          resolvedQueries.push(it.name);
+        }
+        return items.map(() => ({ matched: false, slug: null, resolved_by: 'miss' }));
       },
     };
-    await resolveCandidatesWithBgm(ddFiltered.candidates, { bgmClient: noHitClient, sourceUrl: ddUrl });
+    await resolveCandidatesWithBgm(ddFiltered.candidates, {
+      bgmClient: noHitClient,
+      sourceUrl: ddUrl,
+      shopDomain: 'dungeondice.it',
+      pageType: 'promos',
+    });
     const expansionTitles = ddFiltered.candidates.filter((c) => c.is_expansion).map((c) => c.cleanedName);
     assert.ok(expansionTitles.length > 0);
     for (const expTitle of expansionTitles) {
       const prefix = expTitle.split(/\s*[:\-–—|]\s*/)[0].trim();
-      assert.ok(!searchQueries.includes(prefix), `Expansion "${expTitle}" must NOT trigger Pass 3 truncation search for "${prefix}"`);
+      assert.ok(!resolvedQueries.includes(prefix), `Expansion "${expTitle}" must NOT trigger base-game lookup for "${prefix}"`);
     }
   });
 });

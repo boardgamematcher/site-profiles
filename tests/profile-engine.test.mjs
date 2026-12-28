@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ProfileEngine from '../runtime/index.mjs';
+import { parseHtmlDocument } from './helpers/html-dom.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, '..');
@@ -79,6 +80,41 @@ describe('ProfileEngine.matchProfile & deriveManifestDomains', () => {
     );
     assert.equal(pdp?.name, 'Amazon Product Page');
 
+    const mobilePdp = ProfileEngine.matchProfile(
+      profilesDoc.profiles,
+      'https://www.amazon.fr/gp/aw/d/B07FCLL8JB?ref=mw_dp_a_ping'
+    );
+    assert.equal(mobilePdp?.name, 'Amazon Product Page');
+
+    const bePdp = ProfileEngine.matchProfile(
+      profilesDoc.profiles,
+      'https://www.amazon.com.be/dp/B07FCLL8JB'
+    );
+    assert.equal(bePdp?.name, 'Amazon Product Page');
+
+    const beSearch = ProfileEngine.matchProfile(
+      profilesDoc.profiles,
+      'https://www.amazon.com.be/s?k=azul'
+    );
+    assert.equal(beSearch?.name, 'Amazon Search Results');
+
+    assert.equal(
+      ProfileEngine.extractExternalId(
+        'https://www.amazon.co.uk/gp/aw/d/B077MZ2MPW/ref=mw_dp',
+        null,
+        mobilePdp
+      ),
+      'B077MZ2MPW'
+    );
+    assert.equal(
+      ProfileEngine.extractExternalId(
+        'https://www.amazon.com.be/gp/aw/d/B07FCLL8JB',
+        null,
+        null
+      ),
+      'B07FCLL8JB'
+    );
+
     const zatu = ProfileEngine.matchProfile(
       profilesDoc.profiles,
       'https://zatu.com/en-fr/products/pandemic-2013',
@@ -113,6 +149,7 @@ describe('ProfileEngine.matchProfile & deriveManifestDomains', () => {
     const derived = ProfileEngine.deriveManifestDomains(profilesDoc.profiles);
     assert.ok(derived.domains.includes('amazon.in'));
     assert.ok(derived.domains.includes('amazon.sg'));
+    assert.ok(derived.domains.includes('amazon.com.be'));
     assert.ok(derived.domains.includes('privalia.com'));
     assert.ok(derived.domains.includes('zatu.com'));
     assert.ok(derived.wildcardDomains.includes('privalia.com'));
@@ -417,6 +454,35 @@ describe('ProfileEngine.extractPage', () => {
     assert.equal(ProfileEngine.normalizeGtin14('0000000000000'), null);
   });
 
+  it('converts valid ISBN-10 (including X check digit) to EAN-13 / GTIN-14 and extracts ISBN-10 labels', () => {
+    assert.equal(ProfileEngine.normalizeGtin14('0441172717'), '09780441172719');
+    assert.equal(ProfileEngine.normalizeGtin14('0-441-17271-7'), '09780441172719');
+    assert.equal(ProfileEngine.normalizeGtin14('1-55860-832-x'), '09781558608320');
+    assert.equal(ProfileEngine.normalizeGtin14('0441172718'), null);
+    assert.equal(ProfileEngine.normalizeGtin14('0000000000'), null);
+
+    const isbn10Label = makeElement({ tagName: 'SPAN', textContent: 'ISBN-10\u200f\u00a0:\u200e' });
+    const isbn10Val = makeElement({ tagName: 'SPAN', textContent: '\u200e1-55860-832-X' });
+    isbn10Label.nextElementSibling = isbn10Val;
+    const bullet = makeElement({ selectorMap: { 'span.a-text-bold': [isbn10Label] } });
+    const doc = makeDoc({
+      url: 'https://www.amazon.co.uk/dp/155860832X',
+      selectorMap: {
+        '#productTitle': [makeElement({ textContent: 'Test Gamebook' })],
+        'script[type="application/ld+json"]': [],
+        '[itemprop="gtin14"], [itemprop="gtin13"], [itemprop="gtin12"], [itemprop="gtin8"], [itemprop="gtin"], [itemprop="isbn"]': [],
+        tr: [],
+        dt: [],
+        '.product-features li, .data-sheet li': [],
+        '#detailBullets_feature_div li .a-list-item, .detail-bullet-list li .a-list-item': [bullet],
+      },
+    });
+    assert.deepEqual(
+      ProfileEngine.extractGtinsFromDoc(doc, doc.location.href),
+      ['09781558608320']
+    );
+  });
+
   it('normalizes GTINs with spaces/hyphens and extracts ISBN-13 from JSON-LD, microdata, and spec tables', () => {
     assert.equal(ProfileEngine.normalizeGtin14('401-5566-025790'), '04015566025790');
     assert.equal(ProfileEngine.normalizeGtin14('978-2-37896-123-7'), '09782378961237');
@@ -626,6 +692,75 @@ describe('ProfileEngine.extractPage', () => {
     });
     assert.equal(specRes.items[0].sku, 'NMG-AZU-FR');
     assert.equal(specRes.items[0].publisher, 'Next Move Games');
+  });
+
+  it('extracts #productDetails_* tables, multi-locale labels, and #bylineInfo with dynamic prefix decapitation', () => {
+    const deHtml = `
+      <html><body>
+        <a id="bylineInfo">Besuchen Sie den Kosmos-Store</a>
+        <span id="productTitle">Kosmos - 684129 - Die Siedler von Catan, Strategiespiel für Erwachsene</span>
+        <table id="productDetails_techSpec_section_1">
+          <tr><th>Hersteller</th><td>\u200eKosmos\u00a0Verlag</td></tr>
+          <tr><th>Herstellerreferenz</th><td>684129</td></tr>
+          <tr><td>EAN</td><td>\u200f4002051684129</td></tr>
+        </table>
+      </body></html>
+    `;
+    const deDoc = parseHtmlDocument(deHtml, 'https://www.amazon.de/dp/B0002HL51Q');
+    const deRes = ProfileEngine.extractPage(deDoc, deDoc.location.href, profilesDoc.profiles);
+    assert.equal(deRes.count, 1);
+    assert.equal(deRes.items[0].publisher, 'Kosmos Verlag');
+    assert.equal(deRes.items[0].sku, '684129');
+    assert.equal(deRes.items[0].gtin, '04002051684129');
+
+    // Unknown publisher from #bylineInfo dynamically stripped from title
+    const frHtml = `
+      <html><body>
+        <a id="bylineInfo">Visiter la boutique Studio H</a>
+        <span id="productTitle">Studio H - Orichalque, Jeu de Société Stratégie</span>
+        <div id="productDetails_db_sections">
+          <table>
+            <tr><th>Numéro du modèle de l'article</th><td>STH-ORI-01</td></tr>
+          </table>
+        </div>
+      </body></html>
+    `;
+    const frDoc = parseHtmlDocument(frHtml, 'https://www.amazon.fr/dp/B0B1234567');
+    const frRes = ProfileEngine.extractPage(frDoc, frDoc.location.href, profilesDoc.profiles);
+    assert.equal(frRes.count, 1);
+    assert.equal(frRes.items[0].publisher, 'Studio H');
+    assert.equal(frRes.items[0].sku, 'STH-ORI-01');
+    assert.equal(frRes.items[0].name, 'Orichalque');
+
+    // ES / IT / EN #bylineInfo + #productDetails_detailBullets_sections1
+    const esHtml = `
+      <html><body>
+        <a id="bylineInfo">Visita la tienda de Zacatrus</a>
+        <span id="productTitle">Zacatrus | Virus! | Juego de mesa</span>
+        <div id="productDetails_detailBullets_sections1">
+          <table>
+            <tr><th>Fabricante</th><td>Tranjis Games</td></tr>
+            <tr><th>Número de modelo del producto</th><td>TRJ001</td></tr>
+          </table>
+        </div>
+      </body></html>
+    `;
+    const esDoc = parseHtmlDocument(esHtml, 'https://www.amazon.es/dp/B015I4G3Z4');
+    const esRes = ProfileEngine.extractPage(esDoc, esDoc.location.href, profilesDoc.profiles);
+    assert.equal(esRes.items[0].publisher, 'Tranjis Games');
+    assert.equal(esRes.items[0].sku, 'TRJ001');
+    assert.equal(esRes.items[0].name, 'Virus!');
+
+    const comHtml = `
+      <html><body>
+        <a id="bylineInfo">Brand: Roxley</a>
+        <span id="productTitle">Roxley - Brass: Birmingham</span>
+      </body></html>
+    `;
+    const comDoc = parseHtmlDocument(comHtml, 'https://www.amazon.com/dp/B07KR4P41J');
+    const comRes = ProfileEngine.extractPage(comDoc, comDoc.location.href, profilesDoc.profiles);
+    assert.equal(comRes.items[0].publisher, 'Roxley');
+    assert.equal(comRes.items[0].name, 'Brass: Birmingham');
   });
 
   it('extracts external_id using declarative external_id_pattern on cards and product pages', () => {
@@ -889,5 +1024,107 @@ describe('ProfileEngine.extractPage', () => {
       ProfileEngine.extractGtinsFromDoc(combinedDoc, combinedDoc.location.href),
       ['00826956610106', '09782378961237']
     );
+  });
+
+  it('detects Amazon is_boardgame_category, preserves Games & Accessories parent, and flags is_bundle', () => {
+    const usGameHtml = `
+      <html><body>
+        <div id="wayfinding-breadcrumbs_feature_div">
+          <ul>
+            <li><a href="/b">Toys &amp; Games</a></li>
+            <li><a href="/b">Games &amp; Accessories</a></li>
+            <li><a href="/b">Board Games</a></li>
+          </ul>
+        </div>
+        <span id="productTitle">Wingspan Board Game</span>
+      </body></html>
+    `;
+    const usDoc = parseHtmlDocument(usGameHtml, 'https://www.amazon.com/dp/B07YQ641NQ');
+    const usRes = ProfileEngine.extractPage(usDoc, usDoc.location.href, profilesDoc.profiles);
+    assert.equal(usRes.count, 1);
+    assert.equal(usRes.items[0].is_boardgame_category, true);
+    assert.equal(usRes.items[0].is_bundle, false);
+
+    const bookHtml = `
+      <html><body>
+        <div id="wayfinding-breadcrumbs_feature_div">
+          <ul>
+            <li><a href="/b">Livres</a></li>
+            <li><a href="/b">Science-fiction</a></li>
+          </ul>
+        </div>
+        <span id="productTitle">Dune</span>
+      </body></html>
+    `;
+    const bookDoc = parseHtmlDocument(bookHtml, 'https://www.amazon.fr/dp/2266320548');
+    const bookDefault = ProfileEngine.extractPage(bookDoc, bookDoc.location.href, profilesDoc.profiles);
+    assert.equal(bookDefault.count, 0);
+    const bookUnfiltered = ProfileEngine.extractPage(bookDoc, bookDoc.location.href, profilesDoc.profiles, {
+      filterAccessories: false,
+    });
+    assert.equal(bookUnfiltered.count, 1);
+    assert.equal(bookUnfiltered.items[0].is_boardgame_category, false);
+
+    const bundleHtml = `
+      <html><body>
+        <div id="wayfinding-breadcrumbs_feature_div">Jeux et Jouets › Jeux de société</div>
+        <span id="productTitle">Catan + Extension 5-6 joueurs</span>
+      </body></html>
+    `;
+    const bundleDoc = parseHtmlDocument(bundleHtml, 'https://www.amazon.fr/dp/B08BUNDLE1');
+    const bundleDefault = ProfileEngine.extractPage(bundleDoc, bundleDoc.location.href, profilesDoc.profiles);
+    assert.equal(bundleDefault.count, 0);
+    const bundleUnfiltered = ProfileEngine.extractPage(bundleDoc, bundleDoc.location.href, profilesDoc.profiles, {
+      filterAccessories: false,
+    });
+    assert.equal(bundleUnfiltered.items[0].is_bundle, true);
+    assert.equal(bundleUnfiltered.items[0].is_boardgame_category, true);
+
+    assert.equal(ProfileEngine.detectIsBundle('Pack Wingspan + Océanie', 'amazon.fr'), true);
+    assert.equal(ProfileEngine.detectIsBundle('Wingspan: Oceania Expansion', 'amazon.com'), false);
+    assert.equal(ProfileEngine.detectIsBundle('Catan: Cities & Knights', 'amazon.com'), false);
+  });
+
+  it('hardens Amazon /s? extraction against brand capture, missing ASIN, sponsored DOM markers, and book formats', () => {
+    const searchHtml = `
+      <html><body>
+        <div class="s-main-slot">
+          <div data-component-type="s-search-result" data-asin="B07PPHVY2C">
+            <img class="s-image" src="/img/wingspan.jpg" />
+            <div data-cy="title-recipe">
+              <div class="a-row"><span class="a-size-base-plus">Matagot</span></div>
+              <a href="/dp/B07PPHVY2C"><h2><span>Wingspan</span></h2></a>
+            </div>
+          </div>
+          <div data-component-type="s-search-result" data-asin="">
+            <img class="s-image" src="/img/carousel.jpg" />
+            <h2><a href="/dp/B000000001"><span>Carousel Widget Item</span></a></h2>
+          </div>
+          <div data-component-type="s-search-result" data-asin="B08SPONS01" data-component-type-extra="sp">
+            <span class="puis-sponsored-label-text">Sponsorisé</span>
+            <img class="s-image" src="/img/sp.jpg" />
+            <div data-cy="title-recipe">
+              <a href="/dp/B08SPONS01"><h2><span>Ad Game Without Prefix</span></h2></a>
+            </div>
+          </div>
+          <div data-component-type="s-search-result" data-asin="B08SPONS02">
+            <img class="s-image" src="/img/sp2.jpg" />
+            <h2><a href="/sspa/click?url=abc"><span>Hidden Sponsored Link</span></a></h2>
+          </div>
+          <div data-component-type="s-search-result" data-asin="B09BOOK001">
+            <img class="s-image" src="/img/dune-book.jpg" />
+            <div data-cy="title-recipe">
+              <a href="/dp/B09BOOK001"><h2><span>Dune</span></h2></a>
+            </div>
+            <div class="a-row"><a class="a-text-bold" href="/dp/B09BOOK001">Format Kindle</a></div>
+          </div>
+        </div>
+      </body></html>
+    `;
+    const searchDoc = parseHtmlDocument(searchHtml, 'https://www.amazon.fr/s?k=wingspan');
+    const searchRes = ProfileEngine.extractPage(searchDoc, searchDoc.location.href, profilesDoc.profiles);
+    assert.equal(searchRes.count, 1);
+    assert.equal(searchRes.items[0].name, 'Wingspan');
+    assert.equal(searchRes.items[0].external_id, 'B07PPHVY2C');
   });
 });
