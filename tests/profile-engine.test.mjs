@@ -130,6 +130,46 @@ describe('ProfileEngine.matchProfile & deriveManifestDomains', () => {
     assert.equal(veepee?.name, 'Veepee Catalog');
   });
 
+  it('routes Philibert editorial/awards URLs to catalog_badges and keeps .html URLs on Philibert Product Page (BGM-1874)', () => {
+    for (const nonProductUrl of [
+      'https://www.philibertnet.com/fr/awards/3-as-d-or',
+      'https://www.philibertnet.com/en/awards/1-spiel-des-jahres',
+      'https://www.philibertnet.com/fr/content/12-qui-sommes-nous',
+    ]) {
+      const matched = ProfileEngine.matchProfile(profilesDoc.profiles, nonProductUrl);
+      assert.equal(matched?.name, 'Philibert Search / Category', `Expected catalog profile for ${nonProductUrl}`);
+      assert.equal(matched?.page_type, 'catalog');
+      assert.equal(matched?.catalog_badges, true);
+    }
+
+    for (const pdpUrl of [
+      'https://www.philibertnet.com/fr/matagot/81887-wingspan-3760146645790.html',
+      'https://www.philibertnet.com/en/matagot/81887-wingspan-3760146645790.html?search_query=wingspan',
+      'https://www.philibertnet.com/de/matagot/81887-wingspan-3760146645790.html#description',
+      'https://www.philibertnet.com/es/matagot/81887-wingspan.html',
+      'https://www.philibertnet.com/it/matagot/81887-wingspan.html',
+    ]) {
+      const matched = ProfileEngine.matchProfile(profilesDoc.profiles, pdpUrl);
+      assert.equal(matched?.name, 'Philibert Product Page', `Expected product profile for ${pdpUrl}`);
+      assert.equal(matched?.page_type, 'product');
+    }
+
+    const awardsUrl = 'https://www.philibertnet.com/fr/awards/3-as-d-or';
+    const awardsHtml = readFileSync(resolve(ROOT, 'fixtures/philibert-awards-2026-12-30.html'), 'utf8');
+    const awardsDoc = parseHtmlDocument(awardsHtml, awardsUrl);
+    const res = ProfileEngine.extractPage(awardsDoc, awardsUrl, profilesDoc.profiles);
+    assert.equal(res.profile?.name, 'Philibert Search / Category');
+    assert.equal(res.profile?.catalog_badges, true);
+    assert.deepEqual(
+      res.items.map((item) => item.name),
+      ['Toy Battle', "L'île des Mookies", 'Zenith', 'Civolution']
+    );
+    assert.deepEqual(
+      res.items.map((item) => item.external_id),
+      ['150101', '150102', '150103', '150104']
+    );
+  });
+
   it('supports allowDomainFallback across multi-TLD domains[]', () => {
     const strict = ProfileEngine.matchProfile(
       profilesDoc.profiles,
