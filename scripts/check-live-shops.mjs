@@ -172,6 +172,7 @@ export function filterCandidates(rawCandidates, profile, hostname) {
       designer: item.designer ?? null,
       playerRange: item.playerRange ?? null,
       external_id: item.external_id ?? null,
+      product_url: item.product_url ?? null,
       is_expansion: Boolean(item.is_expansion || detectIsExpansion(retailClean)),
       is_bundle: Boolean(item.is_bundle),
       is_boardgame_category:
@@ -230,6 +231,7 @@ export function createPlaywrightDocumentAdapter(page, { enginePath = ENGINE_SCRI
             designer: it.designer ?? null,
             playerRange: it.playerRange ?? null,
             external_id: it.external_id ?? null,
+            product_url: it.product_url ?? null,
             is_expansion: Boolean(it.is_expansion),
             is_bundle: Boolean(it.is_bundle),
             is_boardgame_category:
@@ -417,6 +419,7 @@ function buildResolveItemPayload(candidate, nameOverride = null) {
     payload.gtins = candidate.gtins;
   }
   if (candidate.external_id) payload.external_id = candidate.external_id;
+  if (candidate.product_url) payload.product_url = candidate.product_url;
   if (candidate.sku) payload.sku = candidate.sku;
   if (candidate.publisher) payload.publisher = candidate.publisher;
   if (candidate.designer) payload.designer = candidate.designer;
@@ -452,6 +455,7 @@ export async function resolveCandidatesWithBgm(
       matched_count: 0,
       discovery_pct: null,
       misses: [],
+      miss_urls: {},
     };
   }
 
@@ -493,10 +497,14 @@ export async function resolveCandidatesWithBgm(
   const matchedCount = matchedFlags.filter(Boolean).length;
   const candidateCount = candidates.length;
   const misses = [];
+  const missUrls = {};
   const seenMisses = new Set();
   for (let i = 0; i < candidates.length; i += 1) {
     if (matchedFlags[i]) continue;
     const title = candidates[i].rawName;
+    if (candidates[i].product_url && !missUrls[title]) {
+      missUrls[title] = candidates[i].product_url;
+    }
     if (!seenMisses.has(title)) {
       seenMisses.add(title);
       misses.push(title);
@@ -510,6 +518,7 @@ export async function resolveCandidatesWithBgm(
     discovery_pct:
       candidateCount > 0 ? Math.round((1000 * matchedCount) / candidateCount) / 10 : null,
     misses,
+    miss_urls: missUrls,
   };
 }
 
@@ -664,6 +673,7 @@ async function checkShop(
     excluded_accessories: 0,
     discovery_pct: null,
     misses: [],
+    miss_urls: {},
     error_detail: null,
     measured_at: measuredAt,
   };
@@ -972,6 +982,7 @@ function buildCoverageReport(results) {
       excluded_accessories: r.excluded_accessories,
       discovery_pct: r.discovery_pct,
       misses: r.misses,
+      miss_urls: r.miss_urls || {},
       error_detail: r.error_detail,
       measured_at: r.measured_at,
     })),

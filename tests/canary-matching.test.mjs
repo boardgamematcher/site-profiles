@@ -258,6 +258,10 @@ describe('WAF fallback fixtures & Amazon Search catalog_badges', () => {
       const res = ProfileEngine.extractPage(doc, c.url, profiles);
       assert.ok(res.count >= c.minCount, `${c.slug}-${c.type}: expected >= ${c.minCount} items, got ${res.count}`);
       assert.ok(res.items.every((it) => Boolean(it.external_id)), `${c.slug}-${c.type}: every item must have external_id`);
+      assert.ok(
+        res.items.every((it) => typeof it.product_url === 'string' && /^https?:\/\//i.test(it.product_url)),
+        `${c.slug}-${c.type}: every item must carry an absolute http(s) product_url`
+      );
       if (c.checkFirstExternalId) {
         assert.equal(res.items[0].external_id, c.checkFirstExternalId);
       }
@@ -278,6 +282,7 @@ describe('WAF fallback fixtures & Amazon Search catalog_badges', () => {
     const amzDpRes = ProfileEngine.extractPage(amzDpDoc, amzDpUrl, profiles);
     assert.equal(amzDpRes.count, 1);
     assert.equal(amzDpRes.items[0].external_id, 'B07FCLL8JB');
+    assert.equal(amzDpRes.items[0].product_url, amzDpUrl);
     assert.deepEqual(amzDpRes.items[0].gtins, ['00826956610106', '09782378961237']);
     assert.equal(amzDpRes.items[0].gtin, '00826956610106');
     assert.equal(amzDpRes.items[0].sku, 'NMG60010FR');
@@ -292,20 +297,34 @@ describe('WAF fallback fixtures & Amazon Search catalog_badges', () => {
     });
     const ddFiltered = filterCandidates(ddRes.items, ddRes.profile, 'www.dungeondice.it');
     const resolvedQueries = [];
+    const resolvedPayloads = [];
     const noHitClient = {
       async resolve(items) {
         for (const it of items) {
           resolvedQueries.push(it.name);
+          resolvedPayloads.push(it);
         }
         return items.map(() => ({ matched: false, slug: null, resolved_by: 'miss' }));
       },
     };
-    await resolveCandidatesWithBgm(ddFiltered.candidates, {
+    const ddCoverage = await resolveCandidatesWithBgm(ddFiltered.candidates, {
       bgmClient: noHitClient,
       sourceUrl: ddUrl,
       shopDomain: 'dungeondice.it',
       pageType: 'promos',
     });
+    assert.equal(
+      ddCoverage.miss_urls['Azul'],
+      'https://www.dungeondice.it/28001-azul.html'
+    );
+    assert.equal(
+      ddCoverage.miss_urls['Cascadia: Punti di Riferimento - Espansione'],
+      'https://www.dungeondice.it/28004-cascadia-espansione.html'
+    );
+    assert.ok(
+      resolvedPayloads.every((it) => typeof it.product_url === 'string' && it.product_url.startsWith('https://www.dungeondice.it/')),
+      'resolve payloads must carry extracted product_url'
+    );
     const expansionTitles = ddFiltered.candidates.filter((c) => c.is_expansion).map((c) => c.cleanedName);
     assert.ok(expansionTitles.length > 0);
     for (const expTitle of expansionTitles) {
