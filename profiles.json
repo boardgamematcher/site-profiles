@@ -148,7 +148,7 @@
       "sale_price_selector": ".product-prices .price-old, #old_price_display",
       "selector": "h1.product-title, h1#product-title, h1#product_name",
       "threshold": 0.9,
-      "url_pattern": "philibertnet\\.com/(?:fr|en|de|es|it)/[^/]+/\\d+-"
+      "url_pattern": "philibertnet\\.com/(?:fr|en|de|es|it)/[^/]+/\\d+-[^/?#]+\\.html(?:$|[?#])"
     },
     {
       "card_selector": ".product-card",
