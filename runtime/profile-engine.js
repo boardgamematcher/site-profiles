@@ -762,12 +762,19 @@
   function resolveCardProductUrl(card, nameEl, baseUrl, profile) {
     const rawCandidates = [];
     const pushLink = (linkEl) => {
-      const href = linkEl?.href || linkEl?.getAttribute?.('href') || '';
+      const href =
+        (typeof linkEl?.getAttribute === 'function' ? linkEl.getAttribute('href') : '') ||
+        linkEl?.href ||
+        '';
       if (!href || href.startsWith('#') || href.startsWith('javascript:')) return;
+      let resolved = href;
       try {
-        rawCandidates.push(new URL(href, baseUrl).href);
+        resolved = new URL(href, baseUrl).href;
       } catch {
-        rawCandidates.push(href);
+        // keep raw href
+      }
+      if (/^https?:\/\//i.test(resolved)) {
+        rawCandidates.push(resolved);
       }
     };
     if (nameEl) {
@@ -1464,6 +1471,7 @@
     if (rawRecord.is_accessory) item.is_accessory = true;
     if (brandHints.length > 0) item.brandHints = brandHints;
     if (includeRawName) item.rawName = rawRecord.rawName ?? baseName;
+    if (rawRecord.product_url) item.product_url = rawRecord.product_url;
     if (rawRecord.playerRange) item.playerRange = rawRecord.playerRange;
     if (rawRecord.designer) item.designer = rawRecord.designer;
     if (rawRecord.element) item.element = rawRecord.element;
@@ -1599,6 +1607,7 @@
             bgg_id,
             ...pdpMeta,
             external_id,
+            product_url: /^https?:\/\//i.test(pageUrl) ? pageUrl : null,
             is_expansion,
             is_bundle,
             is_boardgame_category,
@@ -1693,6 +1702,7 @@
             gtin,
             gtins,
             external_id,
+            product_url: (isPdp && /^https?:\/\//i.test(pageUrl) ? pageUrl : cardUrl) || null,
             is_expansion,
             is_bundle,
             is_boardgame_category: cardIsNonGame ? false : is_boardgame_category,
@@ -1710,6 +1720,7 @@
         for (const el of elements) {
           if (includeLinks) recordLink(el, baseUrl, linkSet);
           pushCandidate(el.textContent, {
+            product_url: resolveCardProductUrl(null, el, baseUrl, profile) || null,
             is_expansion: detectIsExpansion(el.textContent, el, rootDoc, profile, false),
             ...(includeElements ? { element: el, titleElement: el } : {}),
           });
