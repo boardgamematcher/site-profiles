@@ -982,6 +982,30 @@
       }
     },
     {
+      "id": "fr-search-wingspan-live",
+      "locale": "amazon.fr",
+      "page_type": "catalog",
+      "category": "search_grid",
+      "url": "https://www.amazon.fr/s?k=wingspan&ref=nb_sb_noss",
+      "html": "<html><body><div class=\"s-main-slot\"><div data-component-type=\"s-search-result\" data-asin=\"B0876V46Q9\"><img class=\"s-image\" src=\"/img/oc.jpg\" /><div data-cy=\"title-recipe\"><a href=\"/dp/B0876V46Q9\"><h2><span>Stonemaier Games, Wingspan: Oceania Expansion, Board Game, Ages 14+, 1-5 Players</span></h2></a></div></div><div data-component-type=\"s-search-result\" data-asin=\"B0C9LOTFR1\"><img class=\"s-image\" src=\"/img/lot.jpg\" /><div data-cy=\"title-recipe\"><a href=\"/dp/B0C9LOTFR1\"><h2><span>Lot Wingspan Asie + Booster Les Oiseaux d'Asie en Français + 1 Decap Blumie</span></h2></a></div></div><div data-component-type=\"s-search-result\" data-asin=\"B0822SGFB2\"><img class=\"s-image\" src=\"/img/eu.jpg\" /><div data-cy=\"title-recipe\"><a href=\"/dp/B0822SGFB2\"><h2><span>Matagot Wingspan Extension Europe - Collection Bird pour 1 à 5 Joueurs dès 10 ans (édition française)</span></h2></a></div></div><div data-component-type=\"s-search-result\" data-asin=\"B0D9POCKET\"><img class=\"s-image\" src=\"/img/pk.jpg\" /><div data-cy=\"title-recipe\"><a href=\"/dp/B0D9POCKET\"><h2><span>Wingspan Pocket - Jeu de société Famille - en Français</span></h2></a></div></div></div></body></html>",
+      "expected": {
+        "profileName": "Amazon Search Results",
+        "names": [
+          "Wingspan: Oceania Expansion",
+          "Wingspan Extension Europe",
+          "Wingspan Pocket"
+        ],
+        "external_ids": ["B0876V46Q9", "B0822SGFB2", "B0D9POCKET"],
+        "expansionNames": [
+          "Wingspan: Oceania Expansion",
+          "Wingspan Extension Europe"
+        ],
+        "forbiddenNames": [
+          "Lot Wingspan Asie + Booster Les Oiseaux d'Asie en Français + 1 Decap Blumie"
+        ]
+      }
+    },
+    {
       "id": "com-search-grid",
       "locale": "amazon.com",
       "page_type": "catalog",
