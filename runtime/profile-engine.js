@@ -94,16 +94,16 @@
   ]);
   const AMAZON_GAME_DEPT_PARAMS = new Set(['toys', 'toys-and-games']);
   const AMAZON_IMPRINT_RE =
-    /^(?:Catch Up Games|Lucky Egg|Unstable Games|Educational Insights|Stonemaier Games|USAopoly|Spin Master(?: Games)?|Dynamite Games|Big Potato|ATM Gaming|ThinkFun|Hasbro(?!\s+(?:Gaming|Games)\b)|Jumbo(?!\s+Spiele\b)|Gigamic|Iello|Matagot|Days of Wonder|Repos Production|Libellud|Space Cowboys|Game Factory|Piatnik|Pegasus(?: Spiele)?|NSV|Asmodee(?:\s+Italia)?|Rebel|CMYK|CGE|Czech Games Edition|Z-Man Games|Devir|Portal Games|Lucky Duck Games|Cranio Creations|Ghenos Games|DV Giochi|Hans im Gl[üu]ck|Feuerland|Queen Games|Lookout(?: Spiele)?|Exploding Kittens)(?:\s*[-–—|:,]\s*|\s+)(?:\d{4,}[a-z]?(?:\s*[-–—|:]\s*|\s+))?/i;
+    /^(?:Catch Up Games|Lucky Egg|Unstable Games|Educational Insights|Stonemaier Games|USAopoly|Spin Master(?: Games)?|Dynamite Games|Big Potato|ATM Gaming|ThinkFun|Hasbro(?!\s+(?:Gaming|Games)\b)|Jumbo(?!\s+Spiele\b)|Gigamic|Iello|Matagot|Days of Wonder|Repos Production|Libellud|Space Cowboys|Super Meeple|Pixie Games|Bombyx|Lumberjacks(?:\s+Studio)?|Game Factory|Piatnik|Pegasus(?: Spiele)?|NSV|Asmodee(?:\s+Italia)?|Rebel|CMYK|CGE|Czech Games Edition|Z-Man Games|Devir|Portal Games|Lucky Duck Games|Cranio Creations|Ghenos Games|DV Giochi|Hans im Gl[üu]ck|Feuerland|Queen Games|Lookout(?: Spiele)?|Exploding Kittens)(?:\s*[-–—|:,]\s*|\s+)(?:\d{4,}[a-z]?(?:\s*[-–—|:]\s*|\s+))?/i;
   const AMAZON_BLURB_RE =
-    /(?:\s*[,;|]\s*|\s+[-–—]\s+|\s+I\s+)(?:version fran[çc]aise\s*\||versione italiana|edici[oó]n(?: en)? espa[nñ]ol[a]?|versi[oó]n(?: en)? espa[nñ]ol[a]?|jeu(?:x)? (?:de soci[ée]t[ée]|de cartes|de plateau|de strat[ée]gie|de dessin|[àa] identit[ée] secr[èe]te|d['’]ambiance)|[àa] partir de \d+ ans|(?:(?:r[eé]compens[eé]|nomm[ée](?:\s+(?:pour|à)\s+l['’])?)\s+)?as\s+d['’]or(?:\s+\d{4})?|(?:nominiert\s+zum\s+)?(?:kenner)?spiel\s+des\s+jahres(?:\s+\d{4})?|game of the year(?:\s+\d{4})?|family board game|familien quizspiel|aktionsspiel|der spieleklassiker|(?:das (?:\p{L}+ )?)?(?:partyspiel|familienspiel|kartenspiel|strategiespiel|brettspiel|gesellschaftsspiel|w[uü]rfelspiel)|a trivia game|gra planszowa|gra rodzinna|wiek \d+\+|\d+-\d+ graczy|czas rozgrywki|gioco da tavolo|gioco di societ[àa]|juego(?:s)? (?:de mesa|de cartas|de tablero|familiar)|the beautifully [^\n|]+board game)(?!\p{L})/iu;
+    /(?:\s*[,;|]\s*|\s+[-–—]\s+|\s+I\s+)(?:version fran[çc]aise\s*\||[ée]dition fran[çc]aise\s*\||versione italiana|edici[oó]n(?: en)? espa[nñ]ol[a]?|versi[oó]n(?: en)? espa[nñ]ol[a]?|collection\s+[^-–—|]+?\s+pour\s+\d+\s*[àa]\s*\d+\s+joueurs|pour\s+\d+\s*[àa]\s*\d+\s+joueurs|jeu(?:x)? (?:de soci[ée]t[ée]|de cartes|de plateau|de strat[ée]gie|de dessin|[àa] identit[ée] secr[èe]te|d['’]ambiance)|[àa] partir de \d+ ans|d[eè]s \d+ ans|(?:(?:r[eé]compens[eé]|nomm[ée](?:\s+(?:pour|à)\s+l['’])?)\s+)?as\s+d['’]or(?:\s+\d{4})?|(?:nominiert\s+zum\s+)?(?:kenner)?spiel\s+des\s+jahres(?:\s+\d{4})?|game of the year(?:\s+\d{4})?|family board game|familien quizspiel|aktionsspiel|der spieleklassiker|(?:das (?:\p{L}+ )?)?(?:partyspiel|familienspiel|kartenspiel|strategiespiel|brettspiel|gesellschaftsspiel|w[uü]rfelspiel)|a trivia game|gra planszowa|gra rodzinna|wiek \d+\+|\d+-\d+ graczy|czas rozgrywki|gioco da tavolo|gioco di societ[àa]|juego(?:s)? (?:de mesa|de cartas|de tablero|familiar)|the beautifully [^\n|]+board game)(?!\p{L})/iu;
   const AMAZON_GAME_TYPE_RE =
     /\s+(?:(?:party classic |classic |party |base |(?:mosaic tile-placement )?strategy )?board game|(?:fast family )?card game|base game|kinderspiel|ratespiel|rasantes kartenspiel|brettspiel|gesellschaftsspiel|strategiespiel|familienspiel|kartenspiel|partyspiel|w[uü]rfelspiel|jeu de cartes (?:science-fiction|tactique)|jeu de soci[ée]t[ée]|gra planszowa|gioco da tavolo|juego de mesa)(?=\s*(?:$|[,;|]|for\b|f[uü]r\b|pour\b|avec\b|para\b|with classic characters\b|family and kids\b|\d+\s*[-–]\s*\d+\s+joueurs\b))/i;
   const AMAZON_EDITION_PAREN_RE =
-    /\s+\((?:edycja polska|polska edycja|nowa edycja|edizione italiana|nuova edizione|deutsche ausgabe|version fran[çc]aise|edici[oó]n espa[nñ]ola|versi[oó]n espa[nñ]ola|english edition|french edition|german edition|italian edition|spanish edition|polish edition)\)\s*$/i;
+    /\s+\((?:edycja polska|polska edycja|nowa edycja|edizione italiana|nuova edizione|deutsche ausgabe|version fran[çc]aise|[ée]dition fran[çc]aise|edici[oó]n espa[nñ]ola|versi[oó]n espa[nñ]ola|english edition|french edition|german edition|italian edition|spanish edition|polish edition)\)\s*$/i;
 
   const CATALOG_PUBLISHER_RE =
-    /^(?:Official\s+)?(?:Blackrock Games|Blue Orange|Mattel Games|Kosmos|Jumbo Spiele(?: Original)?|Schmidt Spiele(?:\s+\d{4,})?|CGE|Czech Games Edition|Asmodee|CMYK|Hasbro (?:Gaming|Games)|Ravensburger(?:\s+(?:Gesellschaftsspiel|Brettspiel|Kartenspiel))?(?:\s+\d{4,})?)(?:\s*[,|:]\s*|\s*[-–—]\s+|\s+)/i;
+    /^(?:Official\s+)?(?:Blackrock Games|Blue Orange|Mattel Games|Kosmos|Jumbo Spiele(?: Original)?|Schmidt Spiele(?:\s+\d{4,})?|CGE|Czech Games Edition|Asmodee|CMYK|Hasbro (?:Gaming|Games)|Ravensburger(?:\s+(?:Gesellschaftsspiel|Brettspiel|Kartenspiel))?(?:\s+\d{4,})?|Matagot|Iello|Gigamic|Repos Production|Space Cowboys|Libellud|Days of Wonder|Super Meeple|Pixie Games|Lucky Duck Games|Catch Up Games|Bombyx|Lumberjacks(?:\s+Studio)?)(?:\s*[,|:]\s*|\s*[-–—]\s+|\s+)/i;
   const CATALOG_NOTE_RE =
     /\s+(?:[-–—|]\s*|[[(]\s*)?(?:en stock|rupture de stock|pr[ée]commande|hors stock|pre[- ]?order|see price in cart|deutsche version|version fran[çc]aise|version anglaise|english version|german edition|edycja polska|polska edycja|nowa edycja|edycja jubileuszowa|edizione italiana|nuova edizione|deutsche ausgabe|franz[öo]sische ausgabe)[)\]]?$|\s+[[(](?:fr|en|de|it|pl|es|vf|vo|uk|ita|eng|engl\.?|dt\.?|frz\.?|ital\.?|poln\.?|englisch|deutsch|fran[çc]ais|polski|polska|italiano|multilingual|(?:\d+\.|2nd|3rd|revised|deluxe|retail)\s+edition)[)\]]$|(?:\s*[-–—]\s*|\s+)(?:engl|de|dt|fr|it|pl)\.$|\s*(?::|[-–—])\s*gra planszowa$|\s+\+\s+[^+]+\bomaggio$|\s+\(UK\)\s+The Official Board Game$/i;
   const CATALOG_MARKETING_RE =
@@ -169,6 +169,7 @@
 
   function cleanAmazonTitle(name, brandHints = []) {
     const title = stripBrandPrefix(name, AMAZON_IMPRINT_RE, brandHints)
+      .replace(AMAZON_EDITION_PAREN_RE, '')
       .replace(/\s+by\s+\p{Lu}\p{L}+\s+\p{Lu}\p{L}+$/u, '')
       .replace(/\s+spiel(?=,\s*partyspiel\b)/i, '')
       .replace(/\s+I\s+kompetitives kommunikations-spiel$/i, '')
@@ -184,7 +185,7 @@
         ? title
         : title
             .slice(0, cut)
-            .replace(/\s+[-–—:|]$/, '')
+            .replace(/[\s,\-–—:|]+$/, '')
             .trim()
       : title;
     return trimmed.replace(AMAZON_EDITION_PAREN_RE, '').trim();

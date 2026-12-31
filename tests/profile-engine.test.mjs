@@ -257,6 +257,28 @@ describe('ProfileEngine retail normalization & title variants', () => {
       ),
       'Wingspan Board Game Oceania Expansion'
     );
+    assert.equal(
+      ProfileEngine.cleanTitle(
+        'Matagot Wingspan Extension Europe - Collection Bird pour 1 à 5 Joueurs dès 10 ans (édition française)',
+        'www.amazon.fr'
+      ),
+      'Wingspan Extension Europe'
+    );
+    assert.equal(
+      ProfileEngine.cleanTitle(
+        'Wingspan Pocket - Jeu de société Famille - en Français',
+        'www.amazon.fr'
+      ),
+      'Wingspan Pocket'
+    );
+    for (const [raw, expected] of [
+      ['Super Meeple - Ark Nova - Jeu de Société', 'Ark Nova'],
+      ['Pixie Games - Mindbug - Jeu de Cartes', 'Mindbug'],
+      ['Bombyx - Sea Salt & Paper - Jeu de Société', 'Sea Salt & Paper'],
+      ['Lumberjacks - Trek 12 - Jeu de Société', 'Trek 12'],
+    ]) {
+      assert.equal(ProfileEngine.cleanTitle(raw, 'www.amazon.fr'), expected);
+    }
   });
 
   it('strips multilingual catalog notes including it/pl/es/de/uk and generates variants', () => {
