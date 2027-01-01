@@ -130,6 +130,7 @@ describe('validateRegistry', () => {
           region: 'FR',
           public: true,
           external_id_pattern: 'shopa\\.example/p/(\\d+)',
+          badge_corner: 'top-left',
           expansion_indicator_selector: '.badge-expansion',
           accessory_category_selector: '.breadcrumb a',
         },
@@ -149,10 +150,12 @@ describe('validateRegistry', () => {
           region: 'FR',
           public: true,
           external_id_pattern: '[unclosed',
+          badge_corner: 'middle-center',
         },
       ],
     });
     assert.equal(badReport.ok, false);
     assert.ok(badReport.errors.some((e) => e.code === 'INVALID_REGEX' && e.path.includes('external_id_pattern')));
+    assert.ok(badReport.errors.some((e) => e.code === 'SCHEMA_INVALID' && e.path.includes('badge_corner')));
   });
 });

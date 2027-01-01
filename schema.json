@@ -43,6 +43,16 @@
           "description": "Optional CSS selector targeting breadcrumb or category links used to detect and exclude non-game accessory categories on product pages or cards.",
           "type": "string"
         },
+        "badge_corner": {
+          "description": "Optional corner of the card image wrapper where catalog badges are anchored to avoid overlapping native shop overlays (defaults to 'top-right').",
+          "enum": [
+            "top-right",
+            "top-left",
+            "bottom-right",
+            "bottom-left"
+          ],
+          "type": "string"
+        },
         "card_selector": {
           "description": "Optional CSS selector for the product card container wrapping title, image, and price elements.",
           "type": "string"

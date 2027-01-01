@@ -737,7 +737,8 @@
       if (re) {
         const m = url.match(re);
         if (m) {
-          const val = String(m[1] ?? m[0] ?? '')
+          const captured = m.slice(1).find((g) => g != null);
+          const val = String(captured ?? m[0] ?? '')
             .replace(/\/+$/, '')
             .trim();
           if (val) return val;

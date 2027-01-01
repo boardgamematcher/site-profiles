@@ -63,8 +63,16 @@
       "region": "FR",
       "page_type": "catalog",
       "public": true,
-      "url": "https://www.ludum.fr/12-jeux-de-societe",
+      "url": "https://www.ludum.fr/8600-jeux-en-famille",
       "minItems": 5
+    },
+    {
+      "name": "Ludum Product Page",
+      "region": "FR",
+      "page_type": "product",
+      "public": true,
+      "url": "https://www.ludum.fr/jeux-d-ambiance-en-famille/flip-7-8516",
+      "minItems": 1
     },
     {
       "name": "Playin Board Games",
@@ -87,7 +95,7 @@
       "region": "UK",
       "page_type": "catalog",
       "public": true,
-      "url": "https://www.board-game.co.uk/category/board-games/",
+      "url": "https://zatu.com/collections/board-games",
       "minItems": 5
     },
     {
