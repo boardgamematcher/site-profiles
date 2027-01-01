@@ -448,7 +448,7 @@
     {
       "accessory_category_selector": ".breadcrumb a",
       "domain": "ludum.fr",
-      "external_id_pattern": "ludum\\.fr/[^/]+/(\\d+)-",
+      "external_id_pattern": "(?:ludum\\.fr/[^/]+/(\\d+)-[^/?#]+\\.html|ludum\\.fr/[^/]+/[^/?#]+?-(\\d+)(?:-v\\d+)?(?:[/?#]|$))",
       "filters": {
         "deduplicate": true,
         "exclude": [],
@@ -472,26 +472,27 @@
       "region": "FR",
       "selector": "h1",
       "threshold": 0.9,
-      "url_pattern": "ludum\\.fr/[^/]+/\\d+-[^/?#]+\\.html"
+      "url_pattern": "ludum\\.fr/(?!blog/|module/|content/|panier|commande|mon-compte)[^/]+/(?:\\d+-[^/?#]+\\.html|[^/?#]+-\\d+(?:-v\\d+)?(?:[/?#]|$))"
     },
     {
+      "badge_corner": "bottom-right",
       "card_selector": ".product-miniature",
       "catalog_badges": true,
       "domain": "ludum.fr",
-      "external_id_pattern": "ludum\\.fr/[^/]+/(\\d+)-",
+      "external_id_pattern": "(?:ludum\\.fr/[^/]+/(\\d+)-[^/?#]+\\.html|ludum\\.fr/[^/]+/[^/?#]+?-(\\d+)(?:-v\\d+)?(?:[/?#]|$))",
       "filters": {
         "deduplicate": true,
         "exclude": [],
         "include": null,
         "trim": true
       },
-      "image_selector": "img",
+      "image_selector": "picture.cover-image img, img",
       "name": "Ludum",
       "page_type": "catalog",
       "price_selector": ".price",
       "public": true,
       "region": "FR",
-      "selector": "h2",
+      "selector": ".product-title a, h2",
       "threshold": 0.8,
       "url_pattern": "ludum\\.fr"
     },
@@ -940,8 +941,8 @@
     },
     {
       "accessory_category_selector": ".breadcrumb a",
-      "domain": "board-game.co.uk",
-      "external_id_pattern": "(?:zatu\\.com/(?:[a-z]{2}(?:-[a-z]{2})?/)?products|board-game\\.co\\.uk/(?:products|product))/([^/?#]+)",
+      "domain": "zatu.com",
+      "external_id_pattern": "(?:zatu\\.com/(?:[a-z]{2}(?:-[a-z]{2})?/)?(?:collections/[^/]+/)?products|board-game\\.co\\.uk/(?:products|product))/([^/?#]+)",
       "filters": {
         "deduplicate": true,
         "exclude": [],
@@ -965,24 +966,25 @@
       "region": "UK",
       "selector": "h1.product__title, h1",
       "threshold": 0.9,
-      "url_pattern": "(?:zatu\\.com/(?:[a-z]{2}(?:-[a-z]{2})?/)?products/|board-game\\.co\\.uk/product/)[^/?#]+",
+      "url_pattern": "(?:zatu\\.com/(?:[a-z]{2}(?:-[a-z]{2})?/)?(?:collections/[^/]+/)?products/|board-game\\.co\\.uk/product/)[^/?#]+",
       "domains": [
-        "board-game.co.uk",
-        "zatu.com"
+        "zatu.com",
+        "board-game.co.uk"
       ]
     },
     {
+      "badge_corner": "top-left",
       "card_selector": ".product-card",
       "catalog_badges": true,
-      "domain": "board-game.co.uk",
-      "external_id_pattern": "(?:zatu\\.com/(?:[a-z]{2}(?:-[a-z]{2})?/)?products|board-game\\.co\\.uk/(?:products|product))/([^/?#]+)",
+      "domain": "zatu.com",
+      "external_id_pattern": "(?:zatu\\.com/(?:[a-z]{2}(?:-[a-z]{2})?/)?(?:collections/[^/]+/)?products|board-game\\.co\\.uk/(?:products|product))/([^/?#]+)",
       "filters": {
         "deduplicate": true,
         "exclude": [],
         "include": null,
         "trim": true
       },
-      "image_selector": "img",
+      "image_selector": ".product-card__image--main img, .product-card__image img, img",
       "name": "Zatu Games",
       "page_type": "catalog",
       "price_selector": ".f-price-item--sale",
@@ -993,8 +995,8 @@
       "threshold": 0.8,
       "url_pattern": "(?:zatu\\.com|board-game\\.co\\.uk)",
       "domains": [
-        "board-game.co.uk",
-        "zatu.com"
+        "zatu.com",
+        "board-game.co.uk"
       ]
     },
     {

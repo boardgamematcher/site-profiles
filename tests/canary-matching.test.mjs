@@ -199,6 +199,7 @@ describe('WAF fallback fixtures & Amazon Search catalog_badges', () => {
     const expectedFixtures = [
       ['philibert', 'catalog'],
       ['ludum', 'catalog'],
+      ['zatu-games', 'catalog'],
       ['gamenerdz', 'catalog'],
       ['chaos-cards', 'catalog'],
       ['playin', 'catalog'],
@@ -234,12 +235,13 @@ describe('WAF fallback fixtures & Amazon Search catalog_badges', () => {
     assert.equal(amazonSearch.public, true);
   });
 
-  it('runs ProfileEngine.extractPage against all 12 real HTML fixtures and extracts identifiers & expansion flags', async () => {
+  it('runs ProfileEngine.extractPage against all 13 real HTML fixtures and extracts identifiers & expansion flags', async () => {
     const { profiles } = JSON.parse(readFileSync(resolve(ROOT, 'profiles.json'), 'utf8'));
 
     const cases = [
       { slug: 'philibert', type: 'catalog', url: 'https://www.philibertnet.com/fr/10808-jeux-de-societe', minCount: 12, checkFirstExternalId: '81887', checkFirstGtin: '03760146645790' },
-      { slug: 'ludum', type: 'catalog', url: 'https://www.ludum.fr/12-jeux-de-societe', minCount: 12, checkFirstExternalId: '101' },
+      { slug: 'ludum', type: 'catalog', url: 'https://www.ludum.fr/8600-jeux-en-famille', minCount: 10, checkFirstExternalId: '14322', checkExpansion: true },
+      { slug: 'zatu-games', type: 'catalog', url: 'https://zatu.com/collections/board-games', minCount: 12, checkFirstExternalId: 'pandemic-2013' },
       { slug: 'gamenerdz', type: 'catalog', url: 'https://www.gamenerdz.com/board-games', minCount: 12, checkFirstExternalId: 'wingspan' },
       { slug: 'chaos-cards', type: 'catalog', url: 'https://www.chaoscards.co.uk/shop/board-games/all-board-games', minCount: 12, checkFirstExternalId: 'wingspan' },
       { slug: 'playin', type: 'catalog', url: 'https://www.play-in.com/fr/gamme/5/jeux-de-societe/catalogue', minCount: 5, checkExpansion: true },

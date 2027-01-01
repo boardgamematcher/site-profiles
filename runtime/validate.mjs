@@ -19,9 +19,11 @@ const VALID_PAGE_TYPES = new Set(['homepage', 'catalog', 'promos', 'product']);
 const VALID_REGIONS = new Set(['FR', 'DE', 'PL', 'IT', 'US', 'UK', 'CA', 'EU', 'GLOBAL']);
 const VALID_INSERT_POSITIONS = new Set(['beforebegin', 'afterbegin', 'beforeend', 'afterend']);
 const VALID_FALLBACK_TYPES = new Set(['selector', 'json_ld', 'meta']);
+const VALID_BADGE_CORNERS = new Set(['top-right', 'top-left', 'bottom-right', 'bottom-left']);
 
 const ALLOWED_PROFILE_KEYS = new Set([
   'accessory_category_selector',
+  'badge_corner',
   'bgg_id_selector',
   'card_selector',
   'catalog_badges',
@@ -299,6 +301,14 @@ export function validateRegistry(profilesDoc, canaryDoc = null, options = {}) {
 
     if (p.external_id_pattern !== undefined) {
       checkRegex(p.external_id_pattern, `${path}.external_id_pattern`, errors);
+    }
+
+    if (p.badge_corner !== undefined && !VALID_BADGE_CORNERS.has(p.badge_corner)) {
+      errors.push({
+        code: 'SCHEMA_INVALID',
+        path: `${path}.badge_corner`,
+        message: `Invalid badge_corner ${JSON.stringify(p.badge_corner)}`,
+      });
     }
 
     for (const selKey of ['expansion_indicator_selector', 'accessory_category_selector']) {

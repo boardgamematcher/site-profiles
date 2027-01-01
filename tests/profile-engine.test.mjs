@@ -121,6 +121,58 @@ describe('ProfileEngine.matchProfile & deriveManifestDomains', () => {
       { requireFeature: 'product_overlay' }
     );
     assert.equal(zatu?.name, 'Zatu Games Product Page');
+    assert.equal(zatu?.domain, 'zatu.com');
+
+    const zatuCollectionPdp = ProfileEngine.matchProfile(
+      profilesDoc.profiles,
+      'https://zatu.com/collections/board-games/products/pandemic-2013'
+    );
+    assert.equal(zatuCollectionPdp?.name, 'Zatu Games Product Page');
+    assert.equal(
+      ProfileEngine.extractExternalId(
+        'https://zatu.com/collections/board-games/products/pandemic-2013',
+        null,
+        zatuCollectionPdp
+      ),
+      'pandemic-2013'
+    );
+
+    const zatuCat = ProfileEngine.matchProfile(
+      profilesDoc.profiles,
+      'https://zatu.com/collections/board-games'
+    );
+    assert.equal(zatuCat?.name, 'Zatu Games');
+    assert.equal(zatuCat?.domain, 'zatu.com');
+    assert.equal(zatuCat?.badge_corner, 'top-left');
+
+    const ludumPdp = ProfileEngine.matchProfile(
+      profilesDoc.profiles,
+      'https://www.ludum.fr/jeux-d-ambiance-en-famille/flip-7-8516'
+    );
+    assert.equal(ludumPdp?.name, 'Ludum Product Page');
+    assert.equal(
+      ProfileEngine.extractExternalId(
+        'https://www.ludum.fr/jeux-d-ambiance-en-famille/flip-7-8516',
+        null,
+        ludumPdp
+      ),
+      '8516'
+    );
+    assert.equal(
+      ProfileEngine.extractExternalId(
+        'https://www.ludum.fr/sleeves-deck-box/protege-carte-zacatrus-sleeves-4650-v250#/146-tailles-ocean_premium_635_x_88_mm_zf010',
+        null,
+        ludumPdp
+      ),
+      '4650'
+    );
+
+    const ludumCat = ProfileEngine.matchProfile(
+      profilesDoc.profiles,
+      'https://www.ludum.fr/8600-jeux-en-famille'
+    );
+    assert.equal(ludumCat?.name, 'Ludum');
+    assert.equal(ludumCat?.badge_corner, 'bottom-right');
 
     const veepee = ProfileEngine.matchProfile(
       profilesDoc.profiles,
