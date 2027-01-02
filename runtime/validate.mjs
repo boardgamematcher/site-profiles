@@ -7,7 +7,7 @@
  *   node runtime/validate.mjs [--profiles profiles.json] [--schema schema.json] [--canaries canary-urls.json]
  */
 
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import ProfileEngine from './index.mjs';
@@ -443,16 +443,39 @@ export function validateRegistry(profilesDoc, canaryDoc = null, options = {}) {
   };
 }
 
+function findSiblingWebSchema() {
+  const candidates = [
+    resolve(ROOT, '../web/src/boardgamematcher/data/schema.json'),
+    resolve(ROOT, '../../web/src/boardgamematcher/data/schema.json'),
+  ];
+  return candidates.find((p) => existsSync(p)) || null;
+}
+
+function checkWebSchemaParity(localSchemaPath, webSchemaPath) {
+  if (!webSchemaPath || !existsSync(localSchemaPath) || !existsSync(webSchemaPath)) {
+    return [];
+  }
+  const localSchema = JSON.parse(readFileSync(localSchemaPath, 'utf8'));
+  const webSchema = JSON.parse(readFileSync(webSchemaPath, 'utf8'));
+  const localProps = Object.keys(localSchema?.properties?.profiles?.items?.properties || {});
+  const webProps = new Set(Object.keys(webSchema?.properties?.profiles?.items?.properties || {}));
+  return localProps.filter((k) => !webProps.has(k));
+}
+
 function parseCliArgs(argv) {
   const out = {
     profiles: resolve(ROOT, 'profiles.json'),
+    schema: resolve(ROOT, 'schema.json'),
     canaries: resolve(ROOT, 'canary-urls.json'),
     noCanaries: false,
+    strictWebSchema: false,
   };
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === '--profiles' && argv[i + 1]) out.profiles = resolve(argv[++i]);
+    else if (argv[i] === '--schema' && argv[i + 1]) out.schema = resolve(argv[++i]);
     else if (argv[i] === '--canaries' && argv[i + 1]) out.canaries = resolve(argv[++i]);
     else if (argv[i] === '--no-canaries') out.noCanaries = true;
+    else if (argv[i] === '--strict-web-schema') out.strictWebSchema = true;
   }
   return out;
 }
@@ -465,6 +488,18 @@ if (isDirectRun) {
   const profilesDoc = JSON.parse(readFileSync(args.profiles, 'utf8'));
   const canaryDoc = args.noCanaries ? null : JSON.parse(readFileSync(args.canaries, 'utf8'));
   const report = validateRegistry(profilesDoc, canaryDoc);
+
+  const webSchemaPath = findSiblingWebSchema();
+  const missingInWeb = checkWebSchemaParity(args.schema, webSchemaPath);
+  if (missingInWeb.length > 0) {
+    const msg = `schema.json declares properties missing from sibling web/src/boardgamematcher/data/schema.json: ${missingInWeb.join(', ')}. Update and deploy web first or Sync profiles.json to BGM web will return HTTP 422.`;
+    if (args.strictWebSchema) {
+      report.errors.push({ code: 'WEB_SCHEMA_DRIFT', path: 'schema.json', message: msg });
+      report.ok = false;
+    } else {
+      report.warnings.push({ code: 'WEB_SCHEMA_DRIFT', path: 'schema.json', message: msg });
+    }
+  }
 
   for (const w of report.warnings) {
     console.warn(`WARN [${w.code}] ${w.path}: ${w.message}`);

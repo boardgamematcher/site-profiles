@@ -49,3 +49,11 @@ jobs:
 
       - name: Run unit tests
         run: npm test
+
+      - name: Warn when schema.json changes on PR
+        if: github.event_name == 'pull_request'
+        run: |
+          git fetch origin "${{ github.base_ref }}" --depth=1
+          if ! git diff --quiet "origin/${{ github.base_ref }}" -- schema.json; then
+            echo "::warning file=schema.json::schema.json changed — update and deploy boardgamematcher/web/src/boardgamematcher/data/schema.json BEFORE merging, otherwise Sync profiles.json to BGM web will fail with HTTP 422."
+          fi
