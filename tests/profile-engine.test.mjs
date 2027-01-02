@@ -345,6 +345,45 @@ describe('ProfileEngine retail normalization & title variants', () => {
     assert.equal(ProfileEngine.buildTitleVariants('Cryo de.').at(-1), 'Cryo');
     assert.equal(ProfileEngine.buildTitleVariants('Pandemic (2013)').at(-1), 'Pandemic');
     assert.equal(ProfileEngine.buildTitleVariants('Heroes of Might and Magic III: Gra planszowa').at(-1), 'Heroes of Might and Magic III');
+    assert.deepEqual(
+      ProfileEngine.buildTitleVariants(
+        'Stonemaier Games , Wingspan 2nd Edition , Board Game , Ages 14+, 1-5 Players , 40-70 Minutes',
+        { hostname: 'www.amazon.fr' }
+      ),
+      [
+        'Stonemaier Games , Wingspan 2nd Edition , Board Game , Ages 14+, 1-5 Players , 40-70 Minutes',
+        'Wingspan 2nd Edition , Board Game , Ages 14+, 1-5 Players , 40-70 Minutes',
+        'Wingspan 2nd Edition',
+        'Wingspan',
+      ]
+    );
+    assert.equal(
+      ProfileEngine.cleanTitle(
+        'Stonemaier Games , Wingspan 2nd Edition , Board Game , Ages 14+, 1-5 Players , 40-70 Minutes',
+        'www.amazon.fr'
+      ),
+      'Wingspan 2nd Edition'
+    );
+    assert.equal(
+      ProfileEngine.cleanTitle(
+        'Stonemaier Games , Wingspan 2nd Edition , Ages 14+, 1-5 Players',
+        'www.amazon.fr'
+      ),
+      'Wingspan 2nd Edition'
+    );
+    assert.deepEqual(ProfileEngine.buildTitleVariants('Wingspan 2nd Edition'), [
+      'Wingspan 2nd Edition',
+      'Wingspan',
+    ]);
+    assert.deepEqual(ProfileEngine.buildTitleVariants('Wingspan (2nd Edition)'), [
+      'Wingspan (2nd Edition)',
+      'Wingspan',
+    ]);
+    assert.deepEqual(ProfileEngine.buildTitleVariants('Wingspan - 2ème édition'), [
+      'Wingspan - 2ème édition',
+      'Wingspan',
+    ]);
+    assert.deepEqual(ProfileEngine.buildTitleVariants('2nd Edition'), ['2nd Edition']);
   });
 
   it('strips suffix before prefix in cleanGameTitle', () => {
